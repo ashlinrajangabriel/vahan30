@@ -30,3 +30,24 @@ Proposed:
 6. Every step is visible; a breach escalates to the supervisor automatically.
 
 The time limits above are proposed targets. Statutory limits are set by each state.
+
+## Audit of this prototype
+
+### Closed
+
+- A returned file needs a reply from the applicant, and the timeline shows each step.
+- Officers see files waiting on applicants.
+- The registering authority can record a system outage, which excuses that stage.
+- Complaints can be raised before any officer has acted; findings are recorded and shown to the applicant.
+- Officers can see their own figures and file a written reply.
+- A vacancy can be filled.
+
+### Still open
+
+- No document upload, fee payment or receipt.
+- No proof that the applicant owns the vehicle, and no buyer confirmation for transfers.
+- No notifications; people must look.
+- Improvement plan check-ins at 30, 60 and 90 days are not recorded.
+- The appeal is decided by the same role that issued the order; a separate appellate authority is needed.
+- No work reassignment to a named officer; files sit in a role queue.
+- Approval does not update any vehicle record or issue a certificate.

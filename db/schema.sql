@@ -25,6 +25,7 @@ create table applications (
   stage_started_at timestamptz not null,
   submitted_at timestamptz not null default now(),
   note text,
+  outage text,
   version int not null default 1
 );
 create unique index one_open_request on applications (vehicle, service)
@@ -35,6 +36,7 @@ create table stage_history (
   id bigserial primary key,
   application_no text not null references applications(no),
   role text not null,
+  action text not null check (action in ('forward','return','reject','resubmit')),
   actor_id uuid not null references users(id),
   started_at timestamptz not null,
   ended_at timestamptz not null,
@@ -45,12 +47,13 @@ create index stage_history_actor on stage_history (actor_id, ended_at);
 
 create table complaints (
   id uuid primary key default gen_random_uuid(),
-  officer_id uuid not null references users(id),
+  officer_id uuid references users(id),
   application_no text not null references applications(no),
   raised_by uuid not null references users(id),
   body text not null check (length(body) <= 500),
   status text not null default 'open' check (status in ('open','confirmed','dismissed')),
-  decided_by uuid references users(id)
+  decided_by uuid references users(id),
+  finding text
 );
 
 create table performance_cases (
@@ -77,5 +80,6 @@ create table vacancies (
   office_code text not null references offices(code),
   case_id uuid not null references performance_cases(id),
   opened_at timestamptz not null default now(),
-  filled_at timestamptz
+  filled_at timestamptz,
+  filled_by uuid references users(id)
 );

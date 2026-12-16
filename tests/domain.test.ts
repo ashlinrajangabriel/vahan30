@@ -4,7 +4,7 @@ import { seed } from "../src/lib/data/store.ts";
 import { advanceCase, assess, type PerformanceCase } from "../src/lib/domain/performance.ts";
 import { normaliseVehicle, officesByState, SERVICES, STATES } from "../src/lib/domain/reference.ts";
 import { addWorkingDays, slaState } from "../src/lib/domain/sla.ts";
-import { canAct, transition } from "../src/lib/domain/workflow.ts";
+import { canAct, markOutage, transition } from "../src/lib/domain/workflow.ts";
 
 const at = (s: string) => new Date(s);
 const store = seed();
@@ -42,7 +42,10 @@ test("a returned file goes back to the applicant", () => {
   const back = transition(app, service, user("clerk1"), { action: "return", note: "Address proof unclear", expectedVersion: 1 });
   assert.equal(back.status, "with_applicant");
   assert.equal(canAct(back, service, user("clerk1")), false);
-  assert.equal(transition(back, service, user("citizen1"), { action: "resubmit", expectedVersion: 2 }).status, "in_progress");
+  assert.throws(() => transition(back, service, user("citizen1"), { action: "resubmit", expectedVersion: 2 }), /corrected/);
+  const again = transition(back, service, user("citizen1"), { action: "resubmit", note: "New proof", expectedVersion: 2 });
+  assert.equal(again.status, "in_progress");
+  assert.deepEqual(again.history.map((h) => h.action), ["return", "resubmit"]);
 });
 
 test("performance signal ignores excused stages and open complaints", () => {
@@ -73,4 +76,20 @@ test("reference data is consistent", () => {
   assert.equal(new Set(SERVICES.map((s) => s.slug)).size, SERVICES.length);
   assert.equal(normaliseVehicle("tn 01 ab 1234"), "TN01AB1234");
   assert.equal(normaliseVehicle("<script>"), null);
+});
+
+test("a recorded outage excuses the stage once", () => {
+  const app = store.applications[1]!;
+  const service = SERVICES.find((s) => s.slug === app.service)!;
+  assert.throws(() => markOutage(app, user("clerk1"), "down", 1), /registering authority/);
+  const marked = markOutage(app, user("rto1"), "Identity service down", 1);
+  const next = transition(marked, service, user("clerk1"), { action: "forward", expectedVersion: 2 });
+  assert.equal(next.history[0]!.excused, true);
+  assert.equal(next.outage, null);
+});
+
+test("an officer may only file a reply on their own case", () => {
+  const c: PerformanceCase = { id: "P9", officerId: "clerk2", step: "show_cause", openedBy: "hr1", orderedAt: null, log: [] };
+  assert.equal(advanceCase(c, user("clerk2"), "record_reply", "My reply").step, "reply_received");
+  assert.throws(() => advanceCase({ ...c, step: "review" }, user("clerk2"), "dismiss", "x"), /Not allowed/);
 });

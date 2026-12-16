@@ -27,7 +27,7 @@ npm run typecheck
 npm run build
 ```
 
-Open `/en/demo` to switch between roles.
+Use the demo user list in the header to switch between roles.
 
 ## Status
 

@@ -8,7 +8,7 @@
 | Tracking | Several status checkers | `/{lang}/track?no={applicationNo}` |
 | Officer work | Separate logins | `/{lang}/workbench` |
 | Administration | Separate logins | `/{lang}/admin` |
-| Demo roles | n/a | `/{lang}/demo` (demo mode only) |
+| Officer's own record | n/a | `/{lang}/record` |
 | Health | n/a | `/api/v1/health` |
 | Offices API | n/a | `/api/v1/offices/{state}` |
 

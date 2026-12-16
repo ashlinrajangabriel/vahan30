@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apply } from "../../../actions.ts";
 import { serviceBySlug, serviceName } from "../../../../lib/domain/reference.ts";
@@ -41,7 +40,7 @@ export default async function ServicePage({ params, searchParams }: {
           <button>{t("apply")}</button>
         </form>
       ) : (
-        <p><Link href={`/${locale}/demo`}>{t("signInDemo")}</Link></p>
+        <p className="hint">{t("signInDemo")}</p>
       )}
     </>
   );

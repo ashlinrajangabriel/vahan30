@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { caseEvent, decideComplaint, openCase } from "../../actions.ts";
+import { caseEvent, decideComplaint, hire, openCase } from "../../actions.ts";
 import { db } from "../../../lib/data/store.ts";
 import { assess, availableEvents, CASE_RULES, THRESHOLDS } from "../../../lib/domain/performance.ts";
 import { currentUser } from "../../../lib/session-user.ts";
@@ -13,7 +13,7 @@ export default async function Admin({ params, searchParams }: {
   const user = await currentUser();
   if (!user || !["rto", "vigilance", "hr", "state_admin"].includes(user.role)) notFound();
   const { users, applications, complaints, cases, vacancies } = db();
-  const name = (id: string) => users.find((u) => u.id === id)?.name ?? id;
+  const name = (id: string | null) => (id ? users.find((u) => u.id === id)?.name ?? id : "Office (no officer yet)");
   const staff = users.filter((u) => ["clerk", "inspector", "approver"].includes(u.role) && (!user.office || u.office === user.office));
   const hidden = <input type="hidden" name="locale" value={locale} />;
 
@@ -37,7 +37,7 @@ export default async function Admin({ params, searchParams }: {
                   <td>{r.confirmed}</td>
                   <td>
                     {r.signal}
-                    {user.role === "hr" && u.active && r.signal === "review" && !cases.some((c) => c.officerId === u.id && c.step !== "closed") && (
+                    {user.role === "hr" && u.active && r.signal === "review" && !cases.some((c) => c.officerId === u.id && c.step !== "closed" && c.step !== "offboarded") && (
                       <form className="row" action={openCase}>
                         {hidden}<input type="hidden" name="officerId" value={u.id} />
                         <label>Reason<input name="reason" required maxLength={500} /></label>
@@ -57,9 +57,11 @@ export default async function Admin({ params, searchParams }: {
         <section className="card" key={c.id}>
           <p><strong>{c.id}</strong> · {name(c.officerId)} · {c.applicationNo} · {c.status}</p>
           <p>{c.text}</p>
+          {c.finding && <p className="hint">Finding: {c.finding}</p>}
           {user.role === "vigilance" && c.status === "open" && (
             <form className="row" action={decideComplaint}>
               {hidden}<input type="hidden" name="id" value={c.id} />
+              <label>Finding<input name="finding" required maxLength={500} /></label>
               <button name="decision" value="confirmed">Confirm after inquiry</button>
               <button name="decision" value="dismissed">Dismiss</button>
             </form>
@@ -85,7 +87,14 @@ export default async function Admin({ params, searchParams }: {
 
       <h2>Vacancies</h2>
       {vacancies.length === 0 ? <p>No vacancies.</p> : (
-        <ul>{vacancies.map((v) => <li key={v.id}>{v.role} at {v.office}, open since {v.openedAt.slice(0, 10)} (case {v.caseId})</li>)}</ul>
+        <ul className="list">{vacancies.map((v) => (
+          <li key={v.id}>
+            {v.role} at {v.office}, opened {v.openedAt.slice(0, 10)} (case {v.caseId}) · {v.filledBy ? `filled by ${name(v.filledBy)}` : "open"}
+            {user.role === "hr" && !v.filledBy && (
+              <form className="row" action={hire}>{hidden}<input type="hidden" name="id" value={v.id} /><button>Record hire</button></form>
+            )}
+          </li>
+        ))}</ul>
       )}
     </>
   );

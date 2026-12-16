@@ -3,15 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Icon } from "../../components/icon.tsx";
+import { RoleSwitcher } from "../../components/role-switcher.tsx";
 import { Nav } from "../../components/nav.tsx";
 import { RegisterServiceWorker } from "../../components/register-sw.tsx";
-import { DEMO_OFFICE } from "../../lib/data/store.ts";
+import { db, DEMO_OFFICE } from "../../lib/data/store.ts";
 import { isLocale, isTranslated, language, translator } from "../../lib/i18n/index.ts";
 import { currentUser } from "../../lib/session-user.ts";
 import { demoMode } from "../../lib/security/session.ts";
-import "@fontsource/alata/400.css";
-import "@fontsource-variable/instrument-sans/wght.css";
-import "@fontsource/spline-sans-mono/500.css";
+// Noto Sans, as specified by the government's UX4G design system. Each script downloads only when used.
+import "@fontsource-variable/noto-sans/wght.css";
+import "@fontsource-variable/noto-sans-tamil/wght.css";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default async function Layout({ children, params }: { children: ReactNode
     ["/track", t("track"), "track"], ["/offices", t("offices"), "office"],
   ];
   if (user && ["clerk", "inspector", "approver", "rto"].includes(user.role)) nav.push(["/workbench", t("workbench"), "work"]);
+  if (user && ["clerk", "inspector", "approver"].includes(user.role)) nav.push(["/record", t("myRecord"), "file"]);
   if (user && ["rto", "vigilance", "hr", "state_admin"].includes(user.role)) nav.push(["/admin", t("admin"), "admin"]);
 
   return (
@@ -47,9 +49,8 @@ export default async function Layout({ children, params }: { children: ReactNode
             <div className="actions">
               <Link className="pill" href={`/${locale}/language`}><Icon name="globe" /> {language(locale).nativeName}</Link>
               {demoMode() && (
-                <Link className="pill accent" href={`/${locale}/demo`}>
-                  <Icon name="users" /> {user?.name ?? t("demo")}
-                </Link>
+                <RoleSwitcher locale={locale} current={user?.id ?? ""} label={t("demo")} signOut={t("signOut")}
+                  users={db().users.map((u) => ({ id: u.id, label: u.name, active: u.active }))} />
               )}
             </div>
           </div>
@@ -63,7 +64,6 @@ export default async function Layout({ children, params }: { children: ReactNode
         <footer className="footer">
           <div className="wrap">
             <p>{t("footer")}</p>
-            {demoMode() && <Link href={`/${locale}/demo`}>{t("switchRole")}</Link>}
           </div>
         </footer>
         <RegisterServiceWorker />

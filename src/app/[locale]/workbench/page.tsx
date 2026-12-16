@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { act } from "../../actions.ts";
 import { db } from "../../../lib/data/store.ts";
@@ -23,6 +24,8 @@ export default async function Workbench({ params, searchParams }: {
     .sort((a, b) => dueAt(a.app, a.service).getTime() - dueAt(b.app, b.service).getTime())
     .slice(0, 50);
 
+  const waiting = db().applications.filter((a) => a.office === user.office && a.status === "with_applicant");
+
   return (
     <>
       <h1>Work queue ({queue.length})</h1>
@@ -37,6 +40,17 @@ export default async function Workbench({ params, searchParams }: {
               {app.vehicle} · {stage.role} · due {dueAt(app, service).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}{" "}
               <span className={`badge ${state}`}>{state === "breached" ? "Escalated" : state === "atRisk" ? "At risk" : "On track"}</span>
             </p>
+            {app.outage && <p className="hint">System outage recorded, not counted against staff: {app.outage}</p>}
+            {app.note && <p className="hint">Latest note: {app.note}</p>}
+            {user.role === "rto" && !app.outage && (
+              <form className="row" action={act}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="no" value={app.no} />
+                <input type="hidden" name="version" value={app.version} />
+                <label>System outage affecting this file<input name="note" required maxLength={500} /></label>
+                <button name="action" value="outage">Record outage</button>
+              </form>
+            )}
             {canAct(app, service, user) && (
               <form className="row" action={act}>
                 <input type="hidden" name="locale" value={locale} />
@@ -51,6 +65,13 @@ export default async function Workbench({ params, searchParams }: {
           </section>
         );
       })}
+      {queue.length === 0 && <p className="panel">Nothing is waiting for you.</p>}
+      {waiting.length > 0 && (
+        <>
+          <h2>Waiting for the applicant ({waiting.length})</h2>
+          <ul className="list">{waiting.map((a) => <li key={a.no}><Link href={`/${locale}/track?no=${a.no}`}>{a.no}</Link> · {a.vehicle} · {a.note}</li>)}</ul>
+        </>
+      )}
     </>
   );
 }

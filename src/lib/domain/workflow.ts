@@ -40,8 +40,13 @@ export function transition(
 
   if (app.status === "with_applicant") {
     if (input.action !== "resubmit") throw new RuleError("Only resubmission is possible.");
+    if (!note) throw new RuleError("Say what you corrected.");
+    const reply = {
+      role: actor.role, action: "resubmit" as const, actorId: actor.id,
+      startedAt: app.stageStartedAt, endedAt: now.toISOString(), breached: false, excused: true,
+    };
     // The stage clock restarts when the file comes back from the applicant.
-    return { ...base, status: "in_progress", stageStartedAt: now.toISOString() };
+    return { ...base, history: [...app.history, reply], status: "in_progress", stageStartedAt: now.toISOString() };
   }
   if (input.action === "resubmit") throw new RuleError("The file is not with the applicant.");
   if (input.action !== "forward" && !note) throw new RuleError("A reason is required.");
@@ -51,13 +56,15 @@ export function transition(
     ...app.history,
     {
       role: stage.role,
+      action: input.action,
       actorId: actor.id,
       startedAt: app.stageStartedAt,
       endedAt: now.toISOString(),
       breached: slaState(new Date(app.stageStartedAt), stage.slaDays, now) === "breached",
-      excused: false,
+      excused: app.outage !== null,
     },
   ];
+  base.outage = null;
 
   if (input.action === "return") return { ...base, history, status: "with_applicant", assigneeId: null };
   if (input.action === "reject") return { ...base, history, status: "rejected", assigneeId: null };
@@ -65,4 +72,15 @@ export function transition(
   const next = app.stageIndex + 1;
   if (next >= service.stages.length) return { ...base, history, status: "approved", assigneeId: null };
   return { ...base, history, stageIndex: next, stageStartedAt: now.toISOString(), assigneeId: null };
+}
+
+/** Excuses the current stage from performance figures while systems are down. */
+export function markOutage(app: Application, actor: User, reason: string, expectedVersion: number): Application {
+  if (expectedVersion !== app.version) throw new RuleError("The file changed. Reload and try again.");
+  if (!actor.active || actor.role !== "rto" || actor.office !== app.office || app.status !== "in_progress") {
+    throw new RuleError("Only the registering authority of this office can record an outage.");
+  }
+  const why = reason.trim().slice(0, 500);
+  if (!why) throw new RuleError("A reason is required.");
+  return { ...app, outage: why, version: app.version + 1 };
 }

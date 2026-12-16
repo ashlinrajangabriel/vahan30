@@ -35,7 +35,7 @@
  "skip": "Skip to content",
  "workingDays": "working days",
  "translationPending": "Translation pending; showing English.",
- "signInDemo": "Choose a demo user to apply",
+ "signInDemo": "Pick a demo user in the header to apply.",
  "resubmit": "Submit again",
  "complain": "Raise a complaint",
  "onTrack": "On track",
@@ -63,5 +63,17 @@
  "viewTimeline": "Track timeline",
  "allOffices": "View all offices",
  "footer": "Prototype with sample data. Resets on restart.",
- "switchRole": "Switch demo role"
+ "signOut": "Sign out",
+ "myRecord": "My record",
+ "reply": "What did you correct?",
+ "needsYou": "Needs your action",
+ "complaint": "Complaint",
+ "cs_open": "under inquiry",
+ "cs_confirmed": "confirmed",
+ "cs_dismissed": "dismissed",
+ "act_submitted": "Submitted",
+ "act_forward": "Cleared",
+ "act_return": "Returned to you",
+ "act_reject": "Rejected",
+ "act_resubmit": "Submitted again"
 }

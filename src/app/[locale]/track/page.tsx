@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { act, complain } from "../../actions.ts";
 import { db } from "../../../lib/data/store.ts";
 import { normaliseVehicle, serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
@@ -24,6 +23,7 @@ export default async function Track({ params, searchParams }: {
     a.applicantId === user.id ||
     (user.role !== "citizen" && user.role !== "dealer" && (user.office === null || user.office === a.office)));
   const service = app && serviceBySlug(app.service);
+  const complaints = db().complaints.filter((c) => c.applicationNo === app?.no);
   const mine = db().applications.filter((a) => a.applicantId === user?.id).slice(-10).reverse();
   const date = (d: Date) => d.toLocaleDateString(locale, { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 
@@ -35,7 +35,7 @@ export default async function Track({ params, searchParams }: {
         <button>{t("search")}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-      {no && !app && <p className="panel">{t("notFound")}{!user && demoMode() && <> · <Link href={`/${locale}/demo`}>{t("signInDemo")}</Link></>}</p>}
+      {no && !app && <p className="panel">{t("notFound")}{!user && demoMode() && <> · {t("signInDemo")}</>}</p>}
       {app && service && (
         <section className="card">
           <h2>{app.no} · {serviceName(service, locale)}</h2>
@@ -47,17 +47,24 @@ export default async function Track({ params, searchParams }: {
             </p>
           )}
           {app.note && <p>{app.note}</p>}
-          <ol className="timeline">{app.history.map((h) => <li key={h.endedAt + h.role}>{h.role} · {date(new Date(h.endedAt))}</li>)}</ol>
+          <ol className="timeline">
+            <li>{t("act_submitted")} · {date(new Date(app.submittedAt))}</li>
+            {app.history.map((h) => <li key={h.endedAt + h.role}>{t(`act_${h.action}`)} · {h.role} · {date(new Date(h.endedAt))}</li>)}
+          </ol>
           {app.applicantId === user?.id && app.status === "with_applicant" && (
-            <form action={act}>
+            <form className="row" action={act}>
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="from" value="track" />
               <input type="hidden" name="no" value={app.no} />
               <input type="hidden" name="version" value={app.version} />
+              <label>{t("reply")}<input name="note" required maxLength={500} /></label>
               <button name="action" value="resubmit">{t("resubmit")}</button>
             </form>
           )}
-          {app.applicantId === user?.id && app.history.length > 0 && (
+          {app.applicantId === user?.id && complaints.map((c) => (
+            <p key={c.id}>{t("complaint")} {c.id}: <strong>{t(`cs_${c.status}`)}</strong>{c.finding ? ` · ${c.finding}` : ""}</p>
+          ))}
+          {app.applicantId === user?.id && !complaints.some((c) => c.status === "open") && (
             <form action={complain}>
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="no" value={app.no} />
@@ -68,7 +75,7 @@ export default async function Track({ params, searchParams }: {
         </section>
       )}
       {mine.length > 0 && (
-        <ul className="list">{mine.map((a) => <li key={a.no}><a href={`?no=${a.no}`}>{a.no}</a> · {a.vehicle} · {a.status.replaceAll("_", " ")}</li>)}</ul>
+        <ul className="list">{mine.map((a) => <li key={a.no}><a href={`?no=${a.no}`}>{a.no}</a> · {a.vehicle} · {a.status.replaceAll("_", " ")}{a.status === "with_applicant" && <> · <strong>{t("needsYou")}</strong></>}</li>)}</ul>
       )}
     </>
   );

@@ -8,7 +8,10 @@ import { RuleError, type Application, type Complaint, type Role, type User } fro
 
 export const DEMO_OFFICE = "TN01";
 
-export interface Vacancy { id: string; role: Role; office: string; openedAt: string; caseId: string }
+export interface Vacancy {
+  id: string; role: Role; office: string; openedAt: string; caseId: string;
+  filledBy: string | null;
+}
 
 export interface Store {
   users: User[];
@@ -28,6 +31,7 @@ export function seed(now = new Date()): Store {
     user("dealer1", "Demo Dealer", "dealer"),
     user("clerk1", "Demo Clerk A", "clerk"),
     user("clerk2", "Demo Clerk B", "clerk"),
+    user("clerk3", "Demo Clerk C", "clerk"),
     user("inspector1", "Demo Inspector", "inspector"),
     user("approver1", "Demo ARTO", "approver"),
     user("rto1", "Demo RTO", "rto"),
@@ -48,6 +52,7 @@ export function seed(now = new Date()): Store {
     stageStartedAt: ago(1),
     submittedAt: ago(1),
     note: null,
+    outage: null,
     history: [],
     version: 1,
     ...over,
@@ -56,8 +61,10 @@ export function seed(now = new Date()): Store {
   const closed = (from: number, count: number, actorId: string, breaches: number) =>
     Array.from({ length: count }, (_, i) =>
       app(from + i, "duplicate-rc", {
+        // Filler history belongs to nobody, except the one file behind the sample complaint.
+        applicantId: from === 200 && i === 0 ? "citizen1" : "archive",
         status: "approved",
-        history: [{ role: "clerk", actorId, startedAt: ago(20), endedAt: ago(15), breached: i < breaches, excused: false }],
+        history: [{ role: "clerk", action: "forward", actorId, startedAt: ago(20), endedAt: ago(15), breached: i < breaches, excused: false }],
       }),
     );
 
@@ -69,12 +76,24 @@ export function seed(now = new Date()): Store {
       app(3, "renewal-of-registration"),
       ...closed(100, 24, "clerk1", 1),
       ...closed(200, 24, "clerk2", 11),
+      ...closed(300, 24, "clerk3", 15),
     ],
     complaints: [
       { id: "C1", officerId: "clerk2", applicationNo: "DEMO-000200", raisedBy: "citizen1",
-        text: "Asked to visit the office although the service is online.", status: "open", decidedBy: null },
+        text: "Asked to visit the office although the service is online.", status: "open", decidedBy: null, finding: null },
     ],
-    cases: [],
+    // A case that has completed every step before offboarding, so vacancies can be shown.
+    cases: [{
+      id: "P1", officerId: "clerk3", step: "separation_ordered", openedBy: "hr1", orderedAt: ago(31),
+      log: ([
+        [150, "hr1", "open", "Repeated late files"],
+        [145, "hr1", "start_plan", "90-day plan agreed"],
+        [50, "rto1", "plan_not_met", "No improvement at the final check-in"],
+        [42, "clerk3", "record_reply", "Reply filed by the officer"],
+        [35, "hr1", "record_hearing", "Officer heard in person"],
+        [31, "admin1", "order_separation", "Order recorded after hearing"],
+      ] as const).map(([days, by, event, reason]) => ({ at: ago(days), by, event, reason })),
+    }],
     vacancies: [],
   };
 }
@@ -101,7 +120,7 @@ export function submitApplication(actor: User, service: string, vehicle: string)
   const created: Application = {
     no: `DEMO-${String(store.applications.length + 1000).padStart(6, "0")}`,
     service, applicantId: actor.id, vehicle, office: DEMO_OFFICE, status: "in_progress",
-    stageIndex: 0, assigneeId: null, stageStartedAt: at, submittedAt: at, note: null, history: [], version: 1,
+    stageIndex: 0, assigneeId: null, stageStartedAt: at, submittedAt: at, note: null, outage: null, history: [], version: 1,
   };
   store.applications.push(created);
   return created;
@@ -125,5 +144,17 @@ export function offboard(caseId: string): void {
     office: officer.office,
     openedAt: new Date().toISOString(),
     caseId,
+    filledBy: null,
   });
+}
+
+export function fillVacancy(vacancyId: string): User {
+  const store = db();
+  const vacancy = store.vacancies.find((v) => v.id === vacancyId && !v.filledBy);
+  if (!vacancy) throw new RuleError("Vacancy is not open.");
+  const n = store.users.filter((u) => u.id.startsWith("hire")).length + 1;
+  const hired = user(`hire${n}`, `Demo New Hire ${n}`, vacancy.role, vacancy.office);
+  store.users.push(hired);
+  vacancy.filledBy = hired.id;
+  return hired;
 }

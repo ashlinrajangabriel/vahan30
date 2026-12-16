@@ -65,7 +65,10 @@ export interface PerformanceCase {
 export function availableEvents(c: PerformanceCase, actor: User): CaseEvent[] {
   return (Object.keys(CASE_RULES) as CaseEvent[]).filter((e) => {
     const rule = CASE_RULES[e];
-    return actor.active && actor.id !== c.officerId && rule.from === c.step && rule.by.includes(actor.role);
+    if (!actor.active || rule.from !== c.step) return false;
+    // Officers may file their own written reply, and nothing else on their own case.
+    if (actor.id === c.officerId) return e === "record_reply";
+    return rule.by.includes(actor.role);
   });
 }
 

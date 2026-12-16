@@ -14,6 +14,7 @@ export type ApplicationStatus = "in_progress" | "with_applicant" | "approved" | 
 
 export interface StageRecord {
   role: Role;
+  action: "forward" | "return" | "reject" | "resubmit";
   actorId: string;
   startedAt: string;
   endedAt: string;
@@ -34,6 +35,8 @@ export interface Application {
   stageStartedAt: string;
   submittedAt: string;
   note: string | null;
+  /** Set by the registering authority when a system outage affects the current stage. */
+  outage: string | null;
   history: StageRecord[];
   version: number;
 }
@@ -54,12 +57,14 @@ export interface Service {
 
 export interface Complaint {
   id: string;
-  officerId: string;
+  /** Null when no officer had handled the file yet. */
+  officerId: string | null;
   applicationNo: string;
   raisedBy: string;
   text: string;
   status: "open" | "confirmed" | "dismissed";
   decidedBy: string | null;
+  finding: string | null;
 }
 
 export class RuleError extends Error {}
