@@ -3,8 +3,9 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  agentRules: false,
   turbopack: { root: import.meta.dirname },
-  experimental: { serverActions: { bodySizeLimit: "32kb" } },
+  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "32kb" } },
   async headers() {
     return [
       {
