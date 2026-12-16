@@ -1,3 +1,4 @@
+import { persistent } from "../../lib/data/persist.ts";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
   title: "Vahan Services (unofficial prototype)",
   description: "A pro bono prototype of simpler vehicle services. Not a government website.",
   robots: { index: false, follow: false },
+  icons: { icon: "/icon.svg" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#002c6a" };
 
@@ -89,7 +91,7 @@ export default async function Layout({ children, params }: { children: ReactNode
         </main>
         <footer className="footer">
           <div className="wrap">
-            <p>{t("footer")}</p>
+            <p>{t(persistent() ? "footerKept" : "footer")}</p>
           </div>
         </footer>
         <RegisterServiceWorker />

@@ -8,6 +8,7 @@ import { slaState } from "../../lib/domain/sla.ts";
 import { currentStage } from "../../lib/domain/workflow.ts";
 import { translator } from "../../lib/i18n/index.ts";
 import { demoMode } from "../../lib/security/session.ts";
+import { currentUser } from "../../lib/session-user.ts";
 
 export default async function Home({ params, searchParams }: {
   params: Promise<{ locale: string }>;
@@ -21,7 +22,11 @@ export default async function Home({ params, searchParams }: {
   const open = db().applications.filter((a) => a.office === office.code && a.status === "in_progress");
   const late = open.filter((a) =>
     slaState(new Date(a.stageStartedAt), currentStage(a, serviceBySlug(a.service)!).slaDays, new Date()) === "breached").length;
-  const samples = demoMode() ? open.slice(0, 2) : [];
+  // Applications are private: suggest only ones this visitor may open.
+  const user = await currentUser();
+  const mayOpen = (a: (typeof open)[number]) => !!user && (a.applicantId === user.id ||
+    (user.role !== "citizen" && user.role !== "dealer" && (user.office === null || user.office === a.office)));
+  const samples = demoMode() ? db().applications.filter((a) => a.status === "in_progress" && mayOpen(a)).slice(-2).reverse() : [];
   // "Who is responsible": entries for the region picked and every region above it.
   const { regions, leaders } = db();
   const places = regions.filter((r) => r.status === "active" && r.kind !== "state");
@@ -43,6 +48,7 @@ export default async function Home({ params, searchParams }: {
             <input name="no" type="search" required maxLength={20} autoComplete="off" aria-label={t("lookupHint")} placeholder={t("lookupHint")} />
             <button>{t("lookup")}</button>
           </form>
+          {demoMode() && !user && <p className="muted centre"><small>{t("trackPrivate")}</small></p>}
           {samples.length > 0 && (
             <p className="chips centre">
               <small className="muted">{t("quickTry")}:</small>

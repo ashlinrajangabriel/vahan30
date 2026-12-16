@@ -83,7 +83,7 @@ export default async function Track({ params, searchParams }: {
         )}
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-      {no && !app && <p className="panel">{t("notFound")}{!user && demoMode() && <> · {t("signInDemo")}</>}</p>}
+      {no && !app && <p className="panel">{user || !demoMode() ? t("notFound") : t("trackPrivate")}</p>}
 
       <div className="layout">
         <div>
