@@ -162,7 +162,7 @@ export default async function Track({ params, searchParams }: {
                   <summary className="field-label">{t("activity")}</summary>
                   <ol className="timeline">
                     <li>{t("act_submitted")} · {date(new Date(app.submittedAt))}</li>
-                    {app.history.map((h) => <li key={h.endedAt + h.role}>{t(`act_${h.action}`)} · {h.role} · {date(new Date(h.endedAt))}</li>)}
+                    {app.history.map((h) => <li key={h.endedAt + h.role}>{t(`act_${h.action}`)} · {t(`tl_${h.role}` as MessageKey)} · {date(new Date(h.endedAt))}</li>)}
                   </ol>
                 </details>
               )}

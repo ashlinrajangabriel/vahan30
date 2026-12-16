@@ -1,12 +1,23 @@
 import languages from "../../../data/reference/languages.json" with { type: "json" };
 import en from "./messages/en.json" with { type: "json" };
+import asm from "./messages/as.json" with { type: "json" };
+import bn from "./messages/bn.json" with { type: "json" };
+import gu from "./messages/gu.json" with { type: "json" };
 import hi from "./messages/hi.json" with { type: "json" };
+import kn from "./messages/kn.json" with { type: "json" };
+import ml from "./messages/ml.json" with { type: "json" };
+import mr from "./messages/mr.json" with { type: "json" };
+import ne from "./messages/ne.json" with { type: "json" };
+import ory from "./messages/or.json" with { type: "json" };
+import pa from "./messages/pa.json" with { type: "json" };
 import ta from "./messages/ta.json" with { type: "json" };
+import te from "./messages/te.json" with { type: "json" };
+import ur from "./messages/ur.json" with { type: "json" };
 
 export type MessageKey = keyof typeof en;
 
 /** Languages with a message catalogue. Add a JSON file here to translate another. */
-const catalogues: Record<string, Partial<Record<MessageKey, string>>> = { en, hi, ta };
+const catalogues: Record<string, Partial<Record<MessageKey, string>>> = { en, as: asm, bn, gu, hi, kn, ml, mr, ne, or: ory, pa, ta, te, ur };
 
 export const LANGUAGES = languages as { code: string; name: string; nativeName: string; dir: "ltr" | "rtl" }[];
 export const DEFAULT_LOCALE = "en";

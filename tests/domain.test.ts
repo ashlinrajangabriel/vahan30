@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { isTranslated } from "../src/lib/i18n/index.ts";
 import { canView } from "../src/lib/domain/documents.ts";
 import { chainOf, disciplineEvents, onDuty, teamOf } from "../src/lib/domain/discipline.ts";
 import { toCsv } from "../src/lib/domain/reports.ts";
@@ -693,4 +695,20 @@ test("leaders see the 360° view, ask office heads for attention, and cannot tou
   // AC-LEAD-7: files on an open note are marked for special attention.
   const marked = insightData(leader).facts.filter((x) => x.attention);
   assert.ok(marked.length > 0 && marked.every((x) => x.status === "open"));
+});
+
+test("every translation has all the messages and service names", () => {
+  const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+  const english = Object.keys(read("../src/lib/i18n/messages/en.json")).sort();
+  const files = readdirSync(new URL("../src/lib/i18n/messages/", import.meta.url));
+  for (const file of files) {
+    const lang = file.replace(".json", "");
+    const messages = read(`../src/lib/i18n/messages/${file}`);
+    assert.deepEqual(Object.keys(messages).sort(), english, lang);
+    assert.ok(Object.values(messages).every((v) => typeof v === "string" && v.trim()), lang);
+    assert.ok(isTranslated(lang), `${lang} is registered`);
+    for (const service of read("../data/reference/services.json")) {
+      assert.ok(service.name[lang] && service.summary[lang], `${lang} ${service.slug}`);
+    }
+  }
 });

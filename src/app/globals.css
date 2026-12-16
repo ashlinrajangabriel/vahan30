@@ -8,7 +8,7 @@
   --warn-bg:#fef3c7; --warn-ink:#78350f; --ok:#0f8a5f; --ok-bg:#d1fae5; --warn:#b45309; --error:#ba1a1a; --error-bg:#ffdad6;
   --info:#0369a1; --info-bg:#e0f2fe;
   /* Body text stays in Noto so every Indian script matches; Titillium is for Latin headings only. */
-  --font:"Noto Sans Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+  --font:"Noto Sans Variable", "Noto Sans Tamil Variable", "Noto Sans Bengali Variable", "Noto Sans Gujarati Variable", "Noto Sans Telugu Variable", "Noto Sans Kannada Variable", "Noto Sans Malayalam Variable", "Noto Sans Gurmukhi Variable", "Noto Sans Oriya Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
   --display:"Titillium Web", var(--font);
   --mono:"Source Code Pro", ui-monospace, monospace;
   color-scheme: light dark;
@@ -282,9 +282,9 @@ select { max-width: 100%; text-overflow: ellipsis; }
 .doc-line { margin: .25rem 0 0; font-size: .875rem; overflow-wrap: anywhere; }
 .doc-view { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; margin-top: .5rem; }
 .doc-view img { max-width: 160px; max-height: 120px; border: 1px solid var(--line); border-radius: 6px; object-fit: contain; background: #fff; }
-.doc-view a + a { margin-left: .4rem; }
+.doc-view a + a { margin-inline-start: .4rem; }
 .org, .org ul { list-style: none; margin: 0; padding: 0; }
-.org ul { margin-left: .9rem; padding-left: .9rem; border-left: 2px solid var(--line); }
+.org ul { margin-inline-start: .9rem; padding-inline-start: .9rem; border-inline-start: 2px solid var(--line); }
 .org li { margin: .5rem 0; }
 .org-card { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
 .org-card.me { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }

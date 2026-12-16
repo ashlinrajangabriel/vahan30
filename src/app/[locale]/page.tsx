@@ -76,7 +76,7 @@ export default async function Home({ params, searchParams }: {
               <li className="card" key={a.no}>
                 <span className="mono">{a.no}</span>
                 <strong>{serviceName(serviceBySlug(a.service)!, locale)} · {a.vehicle}</strong>
-                <p className="muted">{t("stage")}: {currentStage(a, serviceBySlug(a.service)!).role}</p>
+                <p className="muted">{t("stage")}: {t(`tl_${currentStage(a, serviceBySlug(a.service)!).role}` as never)}</p>
                 <Link className="button" href={`/${locale}/track?no=${a.no}`}>{t("viewTimeline")}</Link>
               </li>
             ))}

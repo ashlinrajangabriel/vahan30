@@ -282,5 +282,6 @@
  "emailContact": "Email",
  "trackPrivate": "Applications are private to the applicant and the office handling them. Pick a demo user in the header, such as Demo Citizen, to see theirs.",
  "footerKept": "Prototype with sample data. Changes made by visitors are kept and seen by everyone.",
- "insightsNav": "360° view"
+ "insightsNav": "360° view",
+ "draftTranslation": "Draft translation, not yet reviewed by a native speaker. Some parts are still in English."
 }

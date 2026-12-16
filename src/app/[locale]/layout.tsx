@@ -15,6 +15,14 @@ import { demoMode } from "../../lib/security/session.ts";
 // Source Code Pro for numbers. Each file downloads only when the page uses it.
 import "@fontsource-variable/noto-sans/wght.css";
 import "@fontsource-variable/noto-sans-tamil/wght.css";
+import "@fontsource-variable/noto-sans-bengali/wght.css";
+import "@fontsource-variable/noto-sans-gujarati/wght.css";
+import "@fontsource-variable/noto-sans-telugu/wght.css";
+import "@fontsource-variable/noto-sans-kannada/wght.css";
+import "@fontsource-variable/noto-sans-malayalam/wght.css";
+import "@fontsource-variable/noto-sans-gurmukhi/wght.css";
+import "@fontsource-variable/noto-sans-oriya/wght.css";
+import "@fontsource-variable/noto-sans-arabic/wght.css";
 import "@fontsource/titillium-web/latin-700.css";
 import "@fontsource/source-code-pro/latin-500.css";
 import "../globals.css";
@@ -89,6 +97,7 @@ export default async function Layout({ children, params }: { children: ReactNode
           items={nav.map(([path, label, icon]) => ({ href: `/${locale}${path}`, label: label!, icon: icon! }))} />
         <main id="main">
           {!isTranslated(locale) && <p className="hint">{t("translationPending")}</p>}
+          {locale !== "en" && isTranslated(locale) && <p className="hint">{t("draftTranslation")}</p>}
           {children}
         </main>
         <footer className="footer">
