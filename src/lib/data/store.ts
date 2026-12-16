@@ -3,7 +3,7 @@
  * resets on restart. Replace with a PostgreSQL adapter (see db/schema.sql).
  */
 import { serviceBySlug } from "../domain/reference.ts";
-import { cleanAnswers, requirements, type AadhaarRecord, type VehicleRecord } from "../domain/requirements.ts";
+import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
 import { RuleError, type Application, type Complaint, type Profile, type Role, type User } from "../domain/types.ts";
 
@@ -29,9 +29,10 @@ export interface Store {
 const user = (id: string, name: string, role: Role, office: string | null = DEMO_OFFICE): User =>
   ({ id, name, role, office, active: true });
 
-const contact = (mobile: string, mail: string, address: string): Profile => ({
+const contact = (mobile: string, mail: string, address: string, over: Partial<Profile> = {}): Profile => ({
   mobile: mobile.replace(/\s/g, ""), email: `${mail}@demo.invalid`, address,
   alerts: { sms: true, email: false }, sessionsValidAfter: 0,
+  identity: "aadhaar", visaUntil: null, nationality: null, ...over,
 });
 
 export function seed(now = new Date()): Store {
@@ -40,6 +41,9 @@ export function seed(now = new Date()): Store {
     { ...user("citizen1", "Demo Citizen", "citizen", null), profile: contact("90000 00001", "citizen1", "12 Sample Street, Chennai 600001") },
     { ...user("citizen2", "Demo Buyer", "citizen", null), profile: contact("90000 00002", "buyer", "34 Example Road, Chennai 600002") },
     user("financier1", "Demo Bank (lender)", "financier", null),
+    { ...user("oci1", "Demo OCI Holder", "citizen", null), profile: contact("90000 00004", "oci", "7 Harbour View, Chennai 600004", { identity: "oci", nationality: "Sample country A" }) },
+    { ...user("foreign1", "Demo Foreign Resident", "citizen", null), profile: contact("90000 00005", "resident", "9 Tech Park Road, Chennai 600005",
+      { identity: "foreign_resident", nationality: "Sample country B", visaUntil: ago(-240) }) },
     { ...user("dealer1", "Demo Dealer", "dealer"), profile: contact("90000 00003", "dealer", "56 Showroom Lane, Chennai 600003") },
     user("clerk1", "Demo Clerk A", "clerk"),
     user("clerk2", "Demo Clerk B", "clerk"),
@@ -88,7 +92,7 @@ export function seed(now = new Date()): Store {
     regNo, description, ownerId: "citizen1", ownerName: "Demo Citizen", fatherName: "Demo Parent",
     address: "12 Sample Street, Chennai 600001", use: "private", fuel: "petrol",
     registrationUntil: ago(-400), insuranceUntil: ago(-200), pucUntil: ago(-90), fitnessUntil: null,
-    taxUntil: ago(-400), financierId: null, ...over,
+    taxUntil: ago(-400), financierId: null, rentalLicence: null, ...over,
   });
 
   return {
@@ -97,6 +101,8 @@ export function seed(now = new Date()): Store {
       citizen1: { name: "Demo Citizen", careOf: "S/O Demo Parent Senior", address: "12 Sample Street, Chennai 600001" },
       citizen2: { name: "Demo Buyer", careOf: null, address: "34 Example Road, Chennai 600002" },
       dealer1: { name: "Demo Dealer", careOf: null, address: "56 Showroom Lane, Chennai 600003" },
+      // OCI holders resident for 182 days may hold Aadhaar (valid 10 years); this one does.
+      oci1: { name: "Demo OCI Holder", careOf: null, address: "7 Harbour View, Chennai 600004" },
     },
     vehicles: [
       // The certificate misspells the owner's name and has an old address, so corrections can be tried.
@@ -104,6 +110,13 @@ export function seed(now = new Date()): Store {
       vehicle("TN01EV2025", "Electric scooter", { fuel: "electric", pucUntil: null }),
       vehicle("TN01TR5678", "Diesel goods vehicle", { use: "transport", fuel: "diesel", fitnessUntil: ago(-300) }),
       vehicle("TN01CD4321", "Petrol motorcycle, PUC expired", { pucUntil: ago(10) }),
+      vehicle("TN01OC3030", "Petrol car owned by an OCI cardholder", { ownerId: "oci1", ownerName: "Demo OCI Holdr", address: "7 Harbour View, Chennai 600004" }),
+      vehicle("TN01FR4040", "Electric car owned by a foreign resident", { ownerId: "foreign1", ownerName: "Demo Foreign Resident", fuel: "electric", pucUntil: null, address: "2 Old Lane, Chennai 600009" }),
+      // A licensed self-drive rental and an unlicensed private car, for the rental check.
+      vehicle("TN01RC1111", "Self-drive rental car", { ownerId: "operator", ownerName: "Sample Rentals (operator)", use: "transport", fitnessUntil: ago(-200),
+        rentalLicence: "Rent-a-cab licence TN/RAC/0001 (sample)" }),
+      vehicle("TN01RC2222", "Self-drive rental scooter, insurance lapsed", { ownerId: "operator", ownerName: "Sample Rentals (operator)", use: "transport", fitnessUntil: ago(-200),
+        insuranceUntil: ago(3), rentalLicence: "Rent-a-motorcycle licence TN/RAM/0002 (sample)" }),
       vehicle("TN01DL7777", "Dealer's CNG car", { ownerId: "dealer1", ownerName: "Demo Dealer", fuel: "cng" }),
     ],
     applications: [
@@ -138,10 +151,19 @@ export function seed(now = new Date()): Store {
   };
 }
 
-const holder = globalThis as unknown as { __vahanStore4?: Store };
-export const db = (): Store => (holder.__vahanStore4 ??= seed());
+const holder = globalThis as unknown as { __vahanStore5?: Store };
+export const db = (): Store => (holder.__vahanStore5 ??= seed());
 
 export const findUser = (id: string | null | undefined) => db().users.find((u) => u.id === id && u.active);
+
+/** What the systems hold about an applicant: Aadhaar if any, and the identity route. */
+export function applicantFacts(person: User): Applicant {
+  return {
+    kind: person.profile?.identity ?? "aadhaar",
+    aadhaar: db().aadhaar[person.id] ?? null,
+    visaUntil: person.profile?.visaUntil ?? null,
+  };
+}
 
 export function submitApplication(
   actor: User,
@@ -163,9 +185,10 @@ export function submitApplication(
   }
   const record = store.vehicles.find((v) => v.regNo === vehicle && v.ownerId === actor.id);
   if (!record) throw new RuleError("This vehicle is not registered in your name.");
-  const chosen = cleanAnswers(service, answers);
+  const applicant = applicantFacts(actor);
+  const chosen = cleanAnswers(service, answers, applicant);
   const request: Record<string, string> = { ...chosen };
-  const checks = requirements(service, record, chosen, store.aadhaar[actor.id] ?? null).map((c) => {
+  const checks = requirements(service, record, chosen, applicant).map((c) => {
     if (c.status === "blocked") throw new RuleError(`${c.label}: ${c.detail}`);
     if (c.value) request[c.key] = c.value;
     if (c.status !== "upload") return c;

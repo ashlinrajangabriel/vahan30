@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { db, saveApplication, seed, submitApplication } from "../src/lib/data/store.ts";
-import { requirements } from "../src/lib/domain/requirements.ts";
+import { applicantFacts, db, saveApplication, seed, submitApplication } from "../src/lib/data/store.ts";
+import { cleanAnswers, questionsFor, requirements } from "../src/lib/domain/requirements.ts";
+import { canDrive, checkRental, statePolicy } from "../src/lib/domain/visitor.ts";
 import { canRespond, escalate, escalationBlock, levelOf, respond } from "../src/lib/domain/escalation.ts";
 import { advanceCase, assess, type PerformanceCase } from "../src/lib/domain/performance.ts";
 import { normaliseVehicle, officesByState, SERVICES, STATES } from "../src/lib/domain/reference.ts";
@@ -9,6 +10,7 @@ import { addWorkingDays, slaState } from "../src/lib/domain/sla.ts";
 import { canAct, markOutage, respondConsent, timeline, transition } from "../src/lib/domain/workflow.ts";
 
 const at = (s: string) => new Date(s);
+const kycOf = (a: { name: string; careOf: string | null; address: string }) => ({ kind: "aadhaar" as const, aadhaar: a, visaUntil: null });
 const store = seed();
 const user = (id: string) => store.users.find((u) => u.id === id)!;
 
@@ -150,14 +152,14 @@ test("the timeline shows done, current and estimated stages", () => {
 test("Aadhaar supplies corrected names and addresses without documents", () => {
   const car = db().vehicles.find((v) => v.regNo === "TN01EV2025")!;
   const kyc = { name: "Demo Citizen", careOf: "S/O Demo Parent Senior", address: "1 New Road, Chennai 600010" };
-  const named = (answers: Record<string, string>, k: { name: string; careOf: string | null; address: string } = kyc) => requirements("name-correction", { ...car, ownerName: "Demo Citisen" }, answers, k);
+  const named = (answers: Record<string, string>, k: { name: string; careOf: string | null; address: string } = kyc) => requirements("name-correction", { ...car, ownerName: "Demo Citisen" }, answers, kycOf(k));
   const fixName = named({ field: "name", aadhaar: "yes" });
   assert.equal(fixName[1]!.status, "on_record");
   assert.equal(fixName[1]!.value, "Demo Citizen");
   assert.equal(named({ field: "father", aadhaar: "yes" })[1]!.value, "Demo Parent Senior");
   // No care-of on Aadhaar: the applicant types the name and gives proof.
   assert.deepEqual(named({ field: "father", aadhaar: "yes" }, { ...kyc, careOf: null }).map((c) => c.status), ["on_record", "upload", "upload"]);
-  assert.equal(requirements("name-correction", car, { field: "name", aadhaar: "yes" }, kyc)[1]!.status, "blocked");
+  assert.equal(requirements("name-correction", car, { field: "name", aadhaar: "yes" }, kycOf(kyc))[1]!.status, "blocked");
 
   const app = submitApplication(user("citizen1"), "change-of-address", "TN01EV2025", { aadhaar: "no" },
     { new_address: "99 Lake View, Chennai 600020", address: "RENT-123" });
@@ -230,5 +232,47 @@ test("loans, renewals, refusals and no-op requests follow the published criteria
 
   // AC-ADR-2: an address already on the certificate is not a change.
   const same = { name: "Demo Citizen", careOf: null, address: scooter().address };
-  assert.equal(requirements("change-of-address", scooter(), { aadhaar: "yes" }, same).find((c) => c.key === "new_address")!.status, "blocked");
+  assert.equal(requirements("change-of-address", scooter(), { aadhaar: "yes" }, kycOf(same)).find((c) => c.key === "new_address")!.status, "blocked");
+});
+
+test("OCI holders and foreign residents are verified from their own records, never asked for Aadhaar", () => {
+  const ociCar = db().vehicles.find((v) => v.regNo === "TN01OC3030")!;
+  const resident = { kind: "foreign_resident" as const, aadhaar: null, visaUntil: "2027-06-30T00:00:00Z" };
+  const now = new Date("2026-12-16T00:00:00Z");
+
+  // No Aadhaar: the Aadhaar question is skipped and the document route is used.
+  assert.equal(questionsFor("change-of-address", resident).some((q) => q.name === "aadhaar"), false);
+  assert.equal(cleanAnswers("change-of-address", { aadhaar: "yes" }, resident).aadhaar, "no");
+  const moved = requirements("change-of-address", ociCar, { aadhaar: "no" }, resident, now);
+  assert.equal(moved.find((c) => c.key === "identity")!.status, "on_record");
+  assert.match(moved.find((c) => c.key === "address")!.detail, /e-FRRO/);
+
+  // An expired visa stops every request until it is renewed.
+  const expired = requirements("duplicate-rc", ociCar, { reason: "lost" }, { ...resident, visaUntil: "2026-12-01T00:00:00Z" }, now);
+  assert.equal(expired.find((c) => c.key === "identity")!.status, "blocked");
+
+  // An OCI holder with Aadhaar can still use it; one without gives a passport number.
+  const oci = applicantFacts(user("oci1"));
+  assert.equal(oci.kind, "oci");
+  assert.equal(requirements("name-correction", ociCar, { field: "name", aadhaar: "yes" }, oci, now)[2]!.value, "Demo OCI Holder");
+  const noAadhaar = requirements("name-correction", ociCar, { field: "name", aadhaar: "no" }, { ...oci, aadhaar: null }, now);
+  assert.match(noAadhaar.find((c) => c.key === "proof")!.detail, /OCI card/);
+});
+
+test("visitors can check their licence and a rental vehicle, with state rules applied", () => {
+  const now = new Date("2026-12-16T00:00:00Z");
+  assert.equal(canDrive("idp", new Date("2026-03-01"), now).ok, true);
+  assert.equal(canDrive("idp", new Date("2025-11-01"), now).ok, false);
+  assert.equal(canDrive("home", null, now).ok, false);
+
+  const allowed = { selfDriveRental: "allowed" as const, note: "" };
+  const car = db().vehicles.find((v) => v.regNo === "TN01RC1111")!;
+  assert.equal(checkRental(car, allowed, now).verdict, "ok");
+  assert.equal(checkRental(db().vehicles.find((v) => v.regNo === "TN01RC2222")!, allowed, now).verdict, "stop");
+  assert.equal(checkRental(db().vehicles.find((v) => v.regNo === "TN01CD4321")!, allowed, now).verdict, "stop");
+  assert.equal(checkRental(undefined, allowed, now).verdict, "stop");
+  // A state can switch self-drive rental off, or leave it unconfirmed.
+  assert.equal(checkRental(car, { selfDriveRental: "not_allowed", note: "" }, now).verdict, "stop");
+  assert.equal(checkRental(car, statePolicy("KL"), now).verdict, "warn");
+  assert.equal(statePolicy("TN").selfDriveRental, "allowed");
 });

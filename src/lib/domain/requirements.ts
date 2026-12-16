@@ -21,6 +21,8 @@ export interface VehicleRecord {
   taxUntil: string;
   /** User id of the lender recorded on the certificate. */
   financierId: string | null;
+  /** Licence under the rent-a-cab or rent-a-motorcycle scheme, for rental fleet vehicles. */
+  rentalLicence: string | null;
 }
 
 export type CheckStatus = "on_record" | "upload" | "consent" | "visit" | "blocked" | "not_needed";
@@ -43,6 +45,19 @@ export interface AadhaarRecord {
   address: string;
 }
 
+/** How the applicant's identity is verified. Aadhaar stays voluntary; the other two come from Ministry of Home Affairs records. */
+export type IdentityKind = "aadhaar" | "oci" | "foreign_resident";
+
+export interface Applicant {
+  kind: IdentityKind;
+  /** Present only if the person holds Aadhaar and consents to e-KYC. */
+  aadhaar: AadhaarRecord | null;
+  /** Visa and FRRO registration end date, for foreign residents. */
+  visaUntil: string | null;
+}
+
+export const CITIZEN: Applicant = { kind: "aadhaar", aadhaar: null, visaUntil: null };
+
 export interface Question {
   name: string;
   label: string;
@@ -64,10 +79,16 @@ export const QUESTIONS: Record<string, Question[]> = {
   ],
 };
 
-/** Keeps only known answers, falling back to the first option. */
-export function cleanAnswers(service: string, raw: Record<string, string | undefined>): Record<string, string> {
-  return Object.fromEntries((QUESTIONS[service] ?? []).map((q) =>
+/** Questions that apply to this applicant; Aadhaar questions are skipped for people without Aadhaar. */
+export const questionsFor = (service: string, applicant: Applicant) =>
+  (QUESTIONS[service] ?? []).filter((q) => q.name !== "aadhaar" || applicant.aadhaar);
+
+/** Keeps only known answers, falling back to the first option; no Aadhaar means "no". */
+export function cleanAnswers(service: string, raw: Record<string, string | undefined>, applicant: Applicant = CITIZEN): Record<string, string> {
+  const answers = Object.fromEntries((QUESTIONS[service] ?? []).map((q) =>
     [q.name, q.options.find((o) => o.value === raw[q.name])?.value ?? q.options[0]!.value]));
+  if (!applicant.aadhaar && "aadhaar" in answers) answers.aadhaar = "no";
+  return answers;
 }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
@@ -82,13 +103,23 @@ export function requirements(
   service: string,
   v: VehicleRecord,
   answers: Record<string, string>,
-  aadhaar: AadhaarRecord | null = null,
+  applicant: Applicant = CITIZEN,
   now = new Date(),
 ): Check[] {
+  const aadhaar = applicant.aadhaar;
   const checks: Check[] = [{ key: "rc", label: "Vehicle and owner details", status: "on_record",
     detail: `${v.description}. Read from the register; nothing to type or upload.` }];
   const add = (key: string, label: string, status: CheckStatus, detail: string, party?: Check["party"], value?: string) =>
     checks.push({ key, label, status, detail, ...(party && { party }), ...(value && { value }) });
+  if (applicant.kind === "oci") {
+    add("identity", "Identity", "on_record", "OCI card checked against the Ministry of Home Affairs record (simulated). No FRRO registration needed.");
+  } else if (applicant.kind === "foreign_resident") {
+    if (!applicant.visaUntil || new Date(applicant.visaUntil) < now) {
+      add("identity", "Visa and FRRO registration", "blocked", "Your visa or residence registration has expired. Renew it on e-FRRO, then apply.");
+    } else {
+      add("identity", "Identity", "on_record", `Passport, visa and FRRO registration checked against the immigration record (simulated); valid until ${day(applicant.visaUntil)}.`);
+    }
+  }
   const validity = (key: string, label: string, until: string, fix: string) =>
     new Date(until) >= now
       ? add(key, label, "on_record", `Valid until ${day(until)}.`)
@@ -133,7 +164,9 @@ export function requirements(
       else add("new_address", "New address", "on_record", `From Aadhaar e-KYC with your consent (simulated): ${aadhaar.address}`, undefined, aadhaar.address);
     } else {
       add("new_address", "New address", "upload", "Type it as it should be printed.");
-      add("address", "Proof of new address", "upload", "Number of a rent agreement, utility bill or passport.");
+      add("address", "Proof of new address", "upload", applicant.kind === "foreign_resident"
+        ? "Your e-FRRO registration number (it carries your Indian address) or a rent agreement number."
+        : "Number of a rent agreement, utility bill or passport.");
     }
   }
   if (service === "name-correction") {
@@ -148,9 +181,11 @@ export function requirements(
     } else {
       add("new_value", `Correct ${label.toLowerCase()}`, "upload",
         answers.aadhaar === "yes" ? "Your Aadhaar has no care-of entry, so type it and give proof." : `The certificate reads "${current}".`);
-      add("proof", "Proof of the correct name", "upload", father
-        ? "Number of a birth certificate, passport or marriage certificate."
-        : "Number of a passport, gazette notification or marriage certificate.");
+      add("proof", "Proof of the correct name", "upload", applicant.kind !== "aadhaar"
+        ? `Your passport number${applicant.kind === "oci" ? " or OCI card number" : ""}; the name must match it.`
+        : father
+          ? "Number of a birth certificate, passport or marriage certificate."
+          : "Number of a passport, gazette notification or marriage certificate.");
     }
   }
   if (service === "transfer-of-ownership") {

@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { apply } from "../../../actions.ts";
 import { CheckList } from "../../../../components/check-list.tsx";
 import { Icon } from "../../../../components/icon.tsx";
-import { db } from "../../../../lib/data/store.ts";
+import { applicantFacts, db } from "../../../../lib/data/store.ts";
 import { serviceBySlug, serviceName } from "../../../../lib/domain/reference.ts";
-import { cleanAnswers, QUESTIONS, requirements } from "../../../../lib/domain/requirements.ts";
+import { cleanAnswers, CITIZEN, questionsFor, requirements } from "../../../../lib/domain/requirements.ts";
 import { translator } from "../../../../lib/i18n/index.ts";
 import { currentUser } from "../../../../lib/session-user.ts";
 
@@ -26,9 +26,10 @@ export default async function ServicePage({ params, searchParams }: {
   const mine = canApply ? db().vehicles.filter((v) => v.ownerId === user.id) : [];
   // The first vehicle is chosen until the applicant picks another.
   const record = mine.find((v) => v.regNo === query.vehicle) ?? mine[0];
-  const questions = QUESTIONS[slug] ?? [];
-  const answers = cleanAnswers(slug, query);
-  const checks = record ? requirements(slug, record, answers, db().aadhaar[user!.id] ?? null) : [];
+  const applicant = canApply ? applicantFacts(user) : CITIZEN;
+  const questions = questionsFor(slug, applicant);
+  const answers = cleanAnswers(slug, query, applicant);
+  const checks = record ? requirements(slug, record, answers, applicant) : [];
   const blocked = checks.some((c) => c.status === "blocked");
   const visits = checks.some((c) => c.status === "visit");
   const toProvide = checks.filter((c) => c.status === "upload" || c.status === "consent" || c.status === "visit");

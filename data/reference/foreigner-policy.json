@@ -1,0 +1,7 @@
+{
+ "note": "Per-state settings for foreign visitors. 'to_confirm' means the state has not published a rule this prototype could rely on.",
+ "default": { "selfDriveRental": "to_confirm", "note": "Check with the state transport department before renting." },
+ "states": {
+  "TN": { "selfDriveRental": "allowed", "note": "The central advisory of 1 June 2020 lets renters drive on a valid licence or IDP without a badge. State notification to be confirmed." }
+ }
+}

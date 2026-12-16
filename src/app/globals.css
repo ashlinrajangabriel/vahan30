@@ -255,3 +255,12 @@ button.danger:hover:enabled { background:var(--error-bg); border-color:var(--err
 .ladder li { padding:.2rem .6rem; border-radius:99px; background:var(--card); border:1px solid var(--line); color:var(--ink-2); }
 .ladder li.done { background:var(--low); text-decoration:line-through; }
 .ladder li.now { background:var(--error); border-color:var(--error); color:#fff; }
+
+.persona { display:block; margin:0; }
+.persona div { padding-block:.5rem; border-top:1px solid var(--line); }
+.persona dt { font-size:.875rem; color:var(--ink-2); }
+.verdict { margin-top:1rem; padding:1rem; border-radius:.875rem; border:1px solid var(--line); }
+.verdict.ok { background:var(--ok-bg); border-color:var(--ok); }
+.verdict.warn { background:var(--warn-bg); border-color:var(--warn); }
+.verdict.stop { background:var(--error-bg); border-color:var(--error); }
+.verdict p { margin:.4rem 0 0; }

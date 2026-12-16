@@ -29,6 +29,8 @@ Let a citizen finish a vehicle service on a phone without an office visit wherev
 | D3 | Adopt the escalation ladder and the 2-working-day time per level; link it to the state Right to Public Services Act appeals and penalties | Gives the escalation legal force |
 | D4 | Treat lender and buyer online confirmation as equal to signed forms | Removes office visits for transfers and loans |
 | D5 | Publish per-stage time limits and the holiday calendar for each state | The clock depends on both |
+| D6 | Accept OCI register and visa/FRRO records, checked online with the Ministry of Home Affairs, as identity proof | Lets foreign residents and OCI holders apply online like citizens |
+| D7 | Each state to publish its rule on self-drive rental for foreign visitors | Feeds the state setting behind the rental check |
 
 ## Roles
 
@@ -37,6 +39,8 @@ Let a citizen finish a vehicle service on a phone without an office visit wherev
 | Citizen / vehicle owner | Apply, track, respond to returns, escalate late files, complain |
 | Dealer | New and temporary registration, hypothecation |
 | Buyer | Confirm a purchase online |
+| Foreign visitor (no sign-in) | Check licence validity and rental vehicles |
+| Foreign resident / OCI cardholder | Same services as a citizen, verified from Home Affairs records |
 | Lender (financier) | Confirm loan position online |
 | Scrutiny clerk | Check documents, forward or return |
 | Motor vehicle inspector | Inspect where required |
@@ -104,7 +108,7 @@ Legend: **P** in this prototype, **N** next, **L** later.
 
 Each rule has acceptance criteria (AC). "Verified by" says how this prototype checks it: **T** automated test, **B** run by hand in the browser against a production build.
 
-### Register first ([requirements](../src/lib/domain/requirements.ts#L81))
+### Register first ([requirements](../src/lib/domain/requirements.ts#L102))
 
 - AC-R1. Given a vehicle in the applicant's name, when they open a service, then every fact the register holds is shown as "On record" or "Not needed" and is not asked for. *T, B*
 - AC-R2. Given an expired insurance, PUC, fitness or tax, then the request cannot be submitted and the page says what to fix. *T, B*
@@ -155,7 +159,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 26, police report, insurance, PUC, address proof, tax receipt, financier NOC on paper; some states also ask for a stamp-paper affidavit; office visit common.
 - **Proposed:** pick vehicle and reason. Lost or stolen: police report number only. Damaged or faded: photo, old card posted back. Lender confirms online if a loan exists. Everything else from the register.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L120), [submit](../src/lib/data/store.ts#L146).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L151), [submit](../src/lib/data/store.ts#L168).
 - AC-DUP-1. Lost asks for a lost-document report number; stolen asks for an FIR number; damaged or faded asks for neither. *T, B*
 - AC-DUP-2. No affidavit is asked for (pending D2). *B*
 - **Gaps:** police report number is not checked with the police system; the old certificate is not marked as replaced.
@@ -164,7 +168,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 33, address proof, RC, insurance, PUC, financier NOC; listed among the Aadhaar-authenticated faceless services.
 - **Proposed:** if Aadhaar shows the new address, it is fetched with consent; otherwise type it and give a proof number. Lender confirms online if a loan exists.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L130), [register update](../src/lib/data/store.ts#L210).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L161), [register update](../src/lib/data/store.ts#L233).
 - AC-ADR-1. With Aadhaar, nothing is typed or uploaded; the address to be printed is shown before submitting. *T, B*
 - AC-ADR-2. If the certificate already shows the Aadhaar address, the request is stopped as unnecessary. *T*
 - AC-ADR-3. On approval the register address changes. *T*
@@ -174,7 +178,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** state procedure, usually an application with an affidavit and identity documents, decided at the office.
 - **Proposed:** choose which name. If Aadhaar is already correct, the name (or the care-of name, with "S/O" removed) is matched by e-KYC and no document is needed. If Aadhaar has no care-of entry, or the applicant prefers, type it and give a proof number.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L139), [register update](../src/lib/data/store.ts#L211).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L172), [register update](../src/lib/data/store.ts#L234).
 - AC-NAM-1. With Aadhaar, the old and new names are both shown before submitting. *T, B*
 - AC-NAM-2. If the certificate already matches Aadhaar, the request is stopped. *T, B*
 - AC-NAM-3. On approval the register name changes. *T, B*
@@ -184,7 +188,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** seller and buyer sign Forms 29 and 30 (Aadhaar OTP signing exists in some states), plus insurance, PUC, address proof, PAN or Form 60, financier NOC.
 - **Proposed:** seller enters the buyer's registered mobile number; the buyer and, if any, the lender confirm online; the register changes owner on approval.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L156), [buyer lookup](../src/lib/data/store.ts#L146), [owner update](../src/lib/data/store.ts#L207).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L191), [buyer lookup](../src/lib/data/store.ts#L168), [owner update](../src/lib/data/store.ts#L230).
 - AC-TRF-1. An unknown mobile number, or the seller's own, is refused. *T*
 - AC-TRF-2. The buyer sees the seller, vehicle and verified facts before confirming. *B*
 - AC-TRF-3. On approval the buyer owns the vehicle. *T*
@@ -194,7 +198,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** forms signed by owner and financier, plus NOC for removal, submitted at the office.
 - **Proposed:** the lender confirms online; adding is stopped if a loan is already recorded, removing if none is.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L110), [register update](../src/lib/data/store.ts#L208).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L141), [register update](../src/lib/data/store.ts#L231).
 - AC-HYP-1. Add without a lender confirmation never reaches staff. *T*
 - AC-HYP-2. On approval the register loan entry is added or cleared. *T*
 - **Gaps:** the lender is fixed in the demo; a real flow needs the lender chosen from a registered list.
@@ -203,7 +207,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 25, insurance, PUC, tax receipt and a vehicle inspection.
 - **Proposed:** documents from the register; one inspection visit, stated up front.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L160), [register update](../src/lib/data/store.ts#L215).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L195), [register update](../src/lib/data/store.ts#L238).
 - AC-REN-1. The page says one visit is needed. *T, B*
 - AC-REN-2. Transport vehicles are directed to fitness renewal instead. *T*
 - AC-REN-3. On approval registration is extended by five years. *T*
@@ -213,8 +217,30 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 28, RC, insurance, tax and PUC; police clearance in some states.
 - **Proposed:** facts from the register; lender confirms online if a loan exists.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L75).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L96).
 - **Gaps:** pending challans and police clearance are not checked; the receiving state's flow is not modelled.
+
+## Foreign nationals and OCI cardholders
+
+The same principle applies: use records the government already holds. For people without Aadhaar those are the OCI register and the visa and FRRO records of the Ministry of Home Affairs. Public page: `/{lang}/foreigners`.
+
+| Person | Drives with | Identity used | Typical need |
+| --- | --- | --- | --- |
+| Visitor, under a year | Foreign licence plus IDP, for one year from arrival; the IDP is issued abroad | Passport and visa | Rent a car or scooter safely |
+| Foreign resident on a visa | IDP for a year, then an Indian licence | Passport, visa, FRRO registration; Aadhaar optional after 182 days, lapses with the visa | Own and register vehicles |
+| OCI cardholder | IDP for a year, then an Indian licence | OCI card; no FRRO registration; Aadhaar optional, valid 10 years | Own and register vehicles like a citizen |
+
+Code: [identity rules](../src/lib/domain/requirements.ts#L114), [applicant facts](../src/lib/data/store.ts#L160), [licence check](../src/lib/domain/visitor.ts#L19), [rental check](../src/lib/domain/visitor.ts#L35), [state settings](../data/reference/foreigner-policy.json).
+
+- AC-INT-1. People without Aadhaar are never shown an Aadhaar question; the document route is used. *T, B*
+- AC-INT-2. OCI and foreign-resident identity is shown as verified from the Ministry of Home Affairs record. *T, B*
+- AC-INT-3. A foreign resident whose visa or FRRO registration has expired cannot submit any request until it is renewed. *T*
+- AC-INT-4. Address proof for a foreign resident accepts the e-FRRO registration number. *T, B*
+- AC-INT-5. "Can I drive here?" accepts a foreign licence with IDP for one year from arrival, refuses a foreign licence alone, and points residents to an Indian licence after the year. *T, B*
+- AC-INT-6. "Check a rental vehicle" works without signing in and shows the rental licence, insurance, fitness and PUC; it shows the operator's business name and no private owner's details. *T, B*
+- AC-INT-7. An unlicensed private vehicle, lapsed insurance, or an unknown number gives "Do not rent". *T, B*
+- AC-INT-8. Each state has a setting for self-drive rental by foreign visitors: allowed, not allowed (gives "Do not rent") or to be confirmed (gives "Check before renting"). *T, B*
+- **Gaps:** licence applications (learner's licence, test, conversion) are on the separate licence system and not modelled; buyers with expired visas are not checked when confirming a purchase; rental agreements and deposits are outside the register; only Tamil Nadu has a state setting, taken from the 2020 central advisory and still to be confirmed.
 
 ## End-to-end check
 
@@ -223,6 +249,8 @@ Each workflow lists today's process (from the live portal and state guidance), t
 | Duplicate, lost, with loan: apply, lender confirms, clerk sees verified checklist | Browser |
 | Name correction by Aadhaar: apply, clerk, ARTO, register shows new name | Browser and test |
 | Sale: seller gives buyer mobile, buyer confirms with details shown | Browser and test |
+| Foreign resident: change of address without Aadhaar, identity from FRRO record | Browser and test |
+| Visitor: licence check and rental check, including a state without a confirmed rule | Browser and test |
 | Late file: applicant escalates, office head records action, Transport Commissioner sees it at the next level | Browser and test |
 | Change of address without Aadhaar: apply, approve, register updated | Test |
 | Return, resubmit, complaint, outage, performance case, offboarding, rehire | Browser and test (earlier rounds) |

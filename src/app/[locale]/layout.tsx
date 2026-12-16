@@ -32,7 +32,7 @@ export default async function Layout({ children, params }: { children: ReactNode
   const user = await currentUser();
   const nav = [
     ["", t("home"), "home"], ["/services", t("services"), "grid"],
-    ["/track", t("track"), "track"], ["/offices", t("offices"), "office"],
+    ["/track", t("track"), "track"], ["/offices", t("offices"), "office"], ["/foreigners", t("international"), "globe"],
   ];
   if (user && ["citizen", "dealer", "financier"].includes(user.role)) nav.push(["/consents", t("consents"), "check"]);
   if (user?.profile) nav.push(["/profile", t("profile"), "users"]);

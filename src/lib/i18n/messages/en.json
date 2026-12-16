@@ -184,5 +184,13 @@
  "consentLender": "Confirm the loan position for this request, as the recorded lender.",
  "applicantLabel": "Requested by",
  "willChange": "Will change",
- "vehicleLabel": "Vehicle"
+ "vehicleLabel": "Vehicle",
+ "international": "International",
+ "internationalTitle": "For foreign nationals and OCI cardholders",
+ "internationalIntro": "What you can drive, how to check a rental, and how your identity is verified without Aadhaar.",
+ "idOci": "OCI card checked (simulated)",
+ "idForeign": "Visa and FRRO checked (simulated)",
+ "visaUntil": "visa until",
+ "srcOci": "OCI record (Ministry of Home Affairs)",
+ "srcFrro": "Visa and FRRO record"
 }

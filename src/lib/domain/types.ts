@@ -1,5 +1,5 @@
 import type { Escalation } from "./escalation.ts";
-import type { Check } from "./requirements.ts";
+import type { Check, IdentityKind } from "./requirements.ts";
 
 export type Role =
   | "citizen" | "dealer" | "clerk" | "inspector" | "approver"
@@ -20,6 +20,10 @@ export interface Profile {
   email: string;
   address: string;
   alerts: { sms: boolean; email: boolean };
+  identity: IdentityKind;
+  /** Visa and FRRO registration end date, for foreign residents. */
+  visaUntil: string | null;
+  nationality: string | null;
   /** Sessions issued before this time are no longer accepted ("sign out everywhere"). */
   sessionsValidAfter: number;
 }

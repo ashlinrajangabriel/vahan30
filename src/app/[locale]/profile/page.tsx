@@ -24,7 +24,7 @@ export default async function Profile({ params, searchParams }: {
   const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { dateStyle: "medium", timeZone: "Asia/Kolkata" });
   const sources = [
     ["srcRegister", "srcSample", "on_record"],
-    ["srcIdentity", "srcSimulated", "upload"],
+    [p.identity === "oci" ? "srcOci" : p.identity === "foreign_resident" ? "srcFrro" : "srcIdentity", "srcSimulated", "upload"],
     ["srcDigiLocker", "srcNotConnected", "not_needed"],
   ] as const;
 
@@ -42,8 +42,8 @@ export default async function Profile({ params, searchParams }: {
       <section className="card identity">
         <span className="avatar" aria-hidden="true">{initials}</span>
         <div>
-          <h2>{user.name} <span className="pill-tag upload">{t("identitySimulated")}</span></h2>
-          <span className="mono muted">{user.id.toUpperCase()} · {DEMO_OFFICE} Chennai (Central)</span>
+          <h2>{user.name} <span className="pill-tag upload">{t(p.identity === "oci" ? "idOci" : p.identity === "foreign_resident" ? "idForeign" : "identitySimulated")}</span></h2>
+          <span className="mono muted">{user.id.toUpperCase()} · {DEMO_OFFICE} Chennai (Central){p.nationality && <> · {p.nationality}</>}{p.visaUntil && <> · {t("visaUntil")} {day(p.visaUntil)}</>}</span>
         </div>
         <span className="meta">{vehicles.length} {t("vehiclesCount")}</span>
       </section>
