@@ -1,0 +1,140 @@
+[
+ {
+  "code": "en",
+  "name": "English",
+  "nativeName": "English",
+  "dir": "ltr"
+ },
+ {
+  "code": "as",
+  "name": "Assamese",
+  "nativeName": "অসমীয়া",
+  "dir": "ltr"
+ },
+ {
+  "code": "bn",
+  "name": "Bengali",
+  "nativeName": "বাংলা",
+  "dir": "ltr"
+ },
+ {
+  "code": "brx",
+  "name": "Bodo",
+  "nativeName": "बड़ो",
+  "dir": "ltr"
+ },
+ {
+  "code": "doi",
+  "name": "Dogri",
+  "nativeName": "डोगरी",
+  "dir": "ltr"
+ },
+ {
+  "code": "gom",
+  "name": "Konkani",
+  "nativeName": "कोंकणी",
+  "dir": "ltr"
+ },
+ {
+  "code": "gu",
+  "name": "Gujarati",
+  "nativeName": "ગુજરાતી",
+  "dir": "ltr"
+ },
+ {
+  "code": "hi",
+  "name": "Hindi",
+  "nativeName": "हिन्दी",
+  "dir": "ltr"
+ },
+ {
+  "code": "kn",
+  "name": "Kannada",
+  "nativeName": "ಕನ್ನಡ",
+  "dir": "ltr"
+ },
+ {
+  "code": "ks",
+  "name": "Kashmiri",
+  "nativeName": "कश्मीरी",
+  "dir": "ltr"
+ },
+ {
+  "code": "mai",
+  "name": "Maithili",
+  "nativeName": "मैथिली",
+  "dir": "ltr"
+ },
+ {
+  "code": "ml",
+  "name": "Malayalam",
+  "nativeName": "മലയാളം",
+  "dir": "ltr"
+ },
+ {
+  "code": "mni",
+  "name": "Manipuri",
+  "nativeName": "মণিপুরী",
+  "dir": "ltr"
+ },
+ {
+  "code": "mr",
+  "name": "Marathi",
+  "nativeName": "मराठी",
+  "dir": "ltr"
+ },
+ {
+  "code": "ne",
+  "name": "Nepali",
+  "nativeName": "नेपाली",
+  "dir": "ltr"
+ },
+ {
+  "code": "or",
+  "name": "Odia",
+  "nativeName": "ଓଡ଼ିଆ",
+  "dir": "ltr"
+ },
+ {
+  "code": "pa",
+  "name": "Punjabi",
+  "nativeName": "ਪੰਜਾਬੀ",
+  "dir": "ltr"
+ },
+ {
+  "code": "sa",
+  "name": "Sanskrit",
+  "nativeName": "संस्कृत",
+  "dir": "ltr"
+ },
+ {
+  "code": "sat",
+  "name": "Santali",
+  "nativeName": "संताली",
+  "dir": "ltr"
+ },
+ {
+  "code": "sd",
+  "name": "Sindhi",
+  "nativeName": "سنڌي",
+  "dir": "rtl"
+ },
+ {
+  "code": "ta",
+  "name": "Tamil",
+  "nativeName": "தமிழ்",
+  "dir": "ltr"
+ },
+ {
+  "code": "te",
+  "name": "Telugu",
+  "nativeName": "తెలుగు",
+  "dir": "ltr"
+ },
+ {
+  "code": "ur",
+  "name": "Urdu",
+  "nativeName": "اردو",
+  "dir": "rtl"
+ }
+]

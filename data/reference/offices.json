@@ -1,0 +1,8597 @@
+{
+ "source": "https://vahan.parivahan.gov.in/vahan4dashboard/vahan/dashboardview.xhtml",
+ "fetched": "2026-12-16",
+ "states": [
+  {
+   "code": "AN",
+   "name": "Andaman & Nicobar Island",
+   "offices": [
+    {
+     "code": "AN201",
+     "name": "Baratang",
+     "onboarded": "29-NOV-2024"
+    },
+    {
+     "code": "AN212",
+     "name": "Campbell Bay",
+     "onboarded": "18-FEB-2022"
+    },
+    {
+     "code": "AN211",
+     "name": "Car Nicobar",
+     "onboarded": "23-FEB-2023"
+    },
+    {
+     "code": "AN204",
+     "name": "Diglipur",
+     "onboarded": "09-NOV-2021"
+    },
+    {
+     "code": "AN200",
+     "name": "Ferrargunj",
+     "onboarded": "12-OCT-2021"
+    },
+    {
+     "code": "AN207",
+     "name": "Little Andaman",
+     "onboarded": "17-FEB-2025"
+    },
+    {
+     "code": "AN203",
+     "name": "Mayabunder",
+     "onboarded": "09-NOV-2021"
+    },
+    {
+     "code": "AN1",
+     "name": "Port Blair DTO",
+     "onboarded": "15-AUG-2020"
+    },
+    {
+     "code": "AN202",
+     "name": "Rangat",
+     "onboarded": "17-NOV-2021"
+    },
+    {
+     "code": "AN206",
+     "name": "Swaraj Dweep",
+     "onboarded": "29-NOV-2021"
+    }
+   ]
+  },
+  {
+   "code": "AP",
+   "name": "Andhra Pradesh",
+   "offices": [
+    {
+     "code": "AP221",
+     "name": "ADONI RTO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP205",
+     "name": "AMALAPURAM RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP131",
+     "name": "ANAKAPALLI RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP2",
+     "name": "ANANTAPUR RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP321",
+     "name": "ATMAKUR-KURNOOL MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP126",
+     "name": "ATMAKUR MVI OFFICE",
+     "onboarded": "11-MAY-2022"
+    },
+    {
+     "code": "AP104",
+     "name": "BADVEL MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP207",
+     "name": "BAPATLA RTO OFFICE",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP137",
+     "name": "BHIMAVARAM RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP307",
+     "name": "CHILAKALURIPETA MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP905",
+     "name": "CHINTOOR",
+     "onboarded": "09-JUN-2022"
+    },
+    {
+     "code": "AP127",
+     "name": "CHIRALA UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP3",
+     "name": "CHITTOOR RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP4",
+     "name": "CUDDAPAH RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP427",
+     "name": "DARSI UO",
+     "onboarded": "11-MAY-2022"
+    },
+    {
+     "code": "AP837",
+     "name": "DEVARAPALLI UNIT OFFICE",
+     "onboarded": "19-AUG-2025"
+    },
+    {
+     "code": "AP602",
+     "name": "DHARAMAVARAM UNIT OFFICE",
+     "onboarded": "04-DEC-2024"
+    },
+    {
+     "code": "AP421",
+     "name": "DHONE MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP231",
+     "name": "GAJUWAKA RTA",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP116",
+     "name": "GUDIWADA RTA",
+     "onboarded": "05-MAY-2022"
+    },
+    {
+     "code": "AP226",
+     "name": "GUDUR RTA",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP202",
+     "name": "GUNTAKAL UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP7",
+     "name": "GUNTUR RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP102",
+     "name": "HINDUPUR RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP130",
+     "name": "ITCHAPURAM MVI OFFICE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP616",
+     "name": "JAGGAYYAPET UO",
+     "onboarded": "05-MAY-2022"
+    },
+    {
+     "code": "AP237",
+     "name": "JANGAREDDYGUDEM RTA",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP702",
+     "name": "KALYANDURG RTO OFFICE",
+     "onboarded": "04-DEC-2024"
+    },
+    {
+     "code": "AP227",
+     "name": "KANDUKUR MVI OFFICE",
+     "onboarded": "11-MAY-2022"
+    },
+    {
+     "code": "AP326",
+     "name": "KAVALI UO",
+     "onboarded": "11-MAY-2022"
+    },
+    {
+     "code": "AP337",
+     "name": "KOVVURU UO",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP21",
+     "name": "KURNOOL RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP407",
+     "name": "MACHERLA MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP405",
+     "name": "MANDAPETA UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP507",
+     "name": "MANGALAGIRI MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP327",
+     "name": "MARKAPUR UO",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP114",
+     "name": "NAGARI MVI OFFICE",
+     "onboarded": "30-NOV-2024"
+    },
+    {
+     "code": "AP316",
+     "name": "NANDIGAMA RTA",
+     "onboarded": "05-MAY-2022"
+    },
+    {
+     "code": "AP121",
+     "name": "NANDYAL RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP107",
+     "name": "NARASARAOPET RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP331",
+     "name": "NARSIPATNAM MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP26",
+     "name": "NELLORE RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP416",
+     "name": "NUZVID UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP41",
+     "name": "PADERU RTA",
+     "onboarded": "09-JUN-2022"
+    },
+    {
+     "code": "AP637",
+     "name": "PALAKOLE UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP230",
+     "name": "PALAKONDA RTA",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP303",
+     "name": "PALAMANER MVI OFFICE",
+     "onboarded": "10-MAY-2022"
+    },
+    {
+     "code": "AP330",
+     "name": "PALASA MVI OFFICE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP135",
+     "name": "PARVATHIPURAM RTO OFFICE",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP505",
+     "name": "PEDDAPURAM MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP607",
+     "name": "PIDUGURALLA UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP403",
+     "name": "PILER MVI OFFICE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP27",
+     "name": "PRAKASAM RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP204",
+     "name": "PRODDUTUR RTA",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP304",
+     "name": "PULIVENDULA MVI OFFICE",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP113",
+     "name": "PUNGANUR UO",
+     "onboarded": "09-JUN-2022"
+    },
+    {
+     "code": "AP503",
+     "name": "PUTTUR MVI OFFICE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP105",
+     "name": "RAJAHMUNDRY RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP404",
+     "name": "RAJAMPET MVI OFFICE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP605",
+     "name": "RAMACHANDRAPURAM UO",
+     "onboarded": "09-JUN-2022"
+    },
+    {
+     "code": "AP705",
+     "name": "RAVULAPALEM UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP504",
+     "name": "RAYACHOTI MVI OFFICE",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP141",
+     "name": "REGIONAL TRANSPORT OFFICE RAMPACHODAVARAM",
+     "onboarded": "04-APR-2023"
+    },
+    {
+     "code": "AP37",
+     "name": "RTA ELURU",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP5",
+     "name": "RTA KAKINADA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP216",
+     "name": "RTA MACHILIPATNAM",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP302",
+     "name": "RTO KADIRI",
+     "onboarded": "11-MAY-2022"
+    },
+    {
+     "code": "AP203",
+     "name": "RTO MADANAPALLE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP235",
+     "name": "SALUR MVI OFFICE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP30",
+     "name": "SRIKAKULAM RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP603",
+     "name": "SRIKALAHASTHI MVI OFFICE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP426",
+     "name": "SULLURPET UO",
+     "onboarded": "11-MAY-2022"
+    },
+    {
+     "code": "AP437",
+     "name": "TADEPALLI GUDEM UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP402",
+     "name": "TADIPATRI UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP537",
+     "name": "TANUKU UO",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP430",
+     "name": "TEKKALI MVI OFFICE",
+     "onboarded": "12-MAY-2022"
+    },
+    {
+     "code": "AP707",
+     "name": "TENALI RTA",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP103",
+     "name": "TIRUPATI RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP305",
+     "name": "UNIT OFFICE KATHIPUDI",
+     "onboarded": "06-MAY-2022"
+    },
+    {
+     "code": "AP502",
+     "name": "UNIT OFFICE RAYADURG",
+     "onboarded": "23-JUN-2022"
+    },
+    {
+     "code": "AP16",
+     "name": "VIJAYAWADA RTA",
+     "onboarded": "17-FEB-2022"
+    },
+    {
+     "code": "AP31",
+     "name": "VISHAKAPATNAM RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP35",
+     "name": "VIZIANAGARAM RTA",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "AP516",
+     "name": "VUYYURU UO",
+     "onboarded": "05-MAY-2022"
+    }
+   ]
+  },
+  {
+   "code": "AR",
+   "name": "Arunachal Pradesh",
+   "offices": [
+    {
+     "code": "AR17",
+     "name": "ANJAW",
+     "onboarded": "23-JUL-2021"
+    },
+    {
+     "code": "AR28",
+     "name": "BICHOM",
+     "onboarded": "23-DEC-2024"
+    },
+    {
+     "code": "AR12",
+     "name": "CHANGLANG",
+     "onboarded": "11-DEC-2019"
+    },
+    {
+     "code": "AR10",
+     "name": "DIBANG VALLEY",
+     "onboarded": "06-JUL-2023"
+    },
+    {
+     "code": "AR5",
+     "name": "EAST KAMENG",
+     "onboarded": "06-OCT-2020"
+    },
+    {
+     "code": "AR9",
+     "name": "EAST SIANG",
+     "onboarded": "21-JUN-2018"
+    },
+    {
+     "code": "AR1",
+     "name": "ITANAGAR CAPITAL REGION",
+     "onboarded": "09-OCT-2017"
+    },
+    {
+     "code": "AR23",
+     "name": "KAMLE",
+     "onboarded": "08-FEB-2021"
+    },
+    {
+     "code": "AR27",
+     "name": "KEYI PANYOR",
+     "onboarded": "23-DEC-2024"
+    },
+    {
+     "code": "AR19",
+     "name": "KRA-DAADI",
+     "onboarded": "05-SEP-2022"
+    },
+    {
+     "code": "AR15",
+     "name": "KURUNG KUMEY",
+     "onboarded": "10-AUG-2020"
+    },
+    {
+     "code": "AR25",
+     "name": "LEPARADA",
+     "onboarded": "07-SEP-2022"
+    },
+    {
+     "code": "AR11",
+     "name": "LOHIT",
+     "onboarded": "16-JUL-2018"
+    },
+    {
+     "code": "AR18",
+     "name": "LONGDING",
+     "onboarded": "24-MAY-2021"
+    },
+    {
+     "code": "AR16",
+     "name": "LOWER DIBANG VALLEY",
+     "onboarded": "30-JUL-2018"
+    },
+    {
+     "code": "AR22",
+     "name": "LOWER SIANG",
+     "onboarded": "29-AUG-2022"
+    },
+    {
+     "code": "AR6",
+     "name": "LOWER SUBANSIRI",
+     "onboarded": "05-FEB-2019"
+    },
+    {
+     "code": "AR20",
+     "name": "NAMSAI",
+     "onboarded": "26-JUL-2019"
+    },
+    {
+     "code": "AR24",
+     "name": "PAKKE-KESANG",
+     "onboarded": "15-FEB-2023"
+    },
+    {
+     "code": "AR26",
+     "name": "SHI-YOMI",
+     "onboarded": "18-JUL-2019"
+    },
+    {
+     "code": "AR21",
+     "name": "SIANG",
+     "onboarded": "21-MAR-2022"
+    },
+    {
+     "code": "AR99",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "27-APR-2021"
+    },
+    {
+     "code": "AR3",
+     "name": "TAWANG",
+     "onboarded": "25-JUL-2018"
+    },
+    {
+     "code": "AR13",
+     "name": "TIRAP",
+     "onboarded": "15-OCT-2018"
+    },
+    {
+     "code": "AR14",
+     "name": "UPPER SIANG",
+     "onboarded": "06-FEB-2019"
+    },
+    {
+     "code": "AR7",
+     "name": "UPPER SUBANSIRI",
+     "onboarded": "30-JUL-2019"
+    },
+    {
+     "code": "AR4",
+     "name": "WEST KAMENG",
+     "onboarded": "21-JUN-2018"
+    },
+    {
+     "code": "AR8",
+     "name": "WEST SIANG",
+     "onboarded": "29-OCT-2018"
+    },
+    {
+     "code": "AR2",
+     "name": "YUPIA",
+     "onboarded": "22-JAN-2020"
+    }
+   ]
+  },
+  {
+   "code": "AS",
+   "name": "Assam",
+   "offices": [
+    {
+     "code": "AS36",
+     "name": "BAJALI",
+     "onboarded": "20-MAR-2026"
+    },
+    {
+     "code": "AS15",
+     "name": "BARPETA",
+     "onboarded": "29-DEC-2016"
+    },
+    {
+     "code": "AS28",
+     "name": "BASKA",
+     "onboarded": "13-NOV-2017"
+    },
+    {
+     "code": "AS32",
+     "name": "BISWANATH CHARIALI",
+     "onboarded": "08-AUG-2019"
+    },
+    {
+     "code": "AS19",
+     "name": "BONGAIGAON",
+     "onboarded": "24-APR-2017"
+    },
+    {
+     "code": "AS11",
+     "name": "CACHAR",
+     "onboarded": "05-MAY-2017"
+    },
+    {
+     "code": "AS33",
+     "name": "CHARAIDEO",
+     "onboarded": "17-JAN-2020"
+    },
+    {
+     "code": "AS26",
+     "name": "CHIRANG",
+     "onboarded": "25-SEP-2017"
+    },
+    {
+     "code": "AS13",
+     "name": "DARRANG",
+     "onboarded": "04-MAY-2018"
+    },
+    {
+     "code": "AS22",
+     "name": "DHEMAJI",
+     "onboarded": "05-OCT-2017"
+    },
+    {
+     "code": "AS17",
+     "name": "DHUBRI",
+     "onboarded": "05-MAY-2017"
+    },
+    {
+     "code": "AS6",
+     "name": "DIBRUGARH",
+     "onboarded": "16-FEB-2017"
+    },
+    {
+     "code": "AS8",
+     "name": "DIMA HASAO",
+     "onboarded": "18-APR-2017"
+    },
+    {
+     "code": "AS18",
+     "name": "GOALPARA",
+     "onboarded": "09-NOV-2016"
+    },
+    {
+     "code": "AS5",
+     "name": "GOLAGHAT",
+     "onboarded": "03-MAY-2017"
+    },
+    {
+     "code": "AS24",
+     "name": "HAILAKANDI",
+     "onboarded": "11-MAR-2019"
+    },
+    {
+     "code": "AS31",
+     "name": "HOJAI",
+     "onboarded": "09-DEC-2019"
+    },
+    {
+     "code": "AS3",
+     "name": "JORHAT",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "AS1",
+     "name": "KAMRUP",
+     "onboarded": "17-NOV-2016"
+    },
+    {
+     "code": "AS25",
+     "name": "KAMRUP(RURAL)",
+     "onboarded": "24-NOV-2016"
+    },
+    {
+     "code": "AS9",
+     "name": "KARBI ANGLONG",
+     "onboarded": "09-APR-2019"
+    },
+    {
+     "code": "AS10",
+     "name": "KARIMGANJ",
+     "onboarded": "20-JUL-2017"
+    },
+    {
+     "code": "AS16",
+     "name": "KOKRAJHAR",
+     "onboarded": "24-APR-2017"
+    },
+    {
+     "code": "AS7",
+     "name": "LAKHIMPUR",
+     "onboarded": "05-OCT-2017"
+    },
+    {
+     "code": "AS29",
+     "name": "MAJULI",
+     "onboarded": "09-JUL-2019"
+    },
+    {
+     "code": "AS21",
+     "name": "MORIGAON",
+     "onboarded": "07-APR-2018"
+    },
+    {
+     "code": "AS2",
+     "name": "NAGAON",
+     "onboarded": "19-APR-2017"
+    },
+    {
+     "code": "AS14",
+     "name": "NALBARI",
+     "onboarded": "15-DEC-2016"
+    },
+    {
+     "code": "AS200",
+     "name": "NIAIMT,CACHAR",
+     "onboarded": "21-OCT-2019"
+    },
+    {
+     "code": "AS202",
+     "name": "NIAIMT,HAILAKANDI",
+     "onboarded": "21-OCT-2019"
+    },
+    {
+     "code": "AS201",
+     "name": "NIAIMT,KARIMGANJ",
+     "onboarded": "21-OCT-2019"
+    },
+    {
+     "code": "AS4",
+     "name": "SIVASAGAR",
+     "onboarded": "02-MAY-2017"
+    },
+    {
+     "code": "AS12",
+     "name": "SONITPUR",
+     "onboarded": "05-JAN-2017"
+    },
+    {
+     "code": "AS34",
+     "name": "SOUTH SALMARA",
+     "onboarded": "20-DEC-2019"
+    },
+    {
+     "code": "AS999",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "24-SEP-2018"
+    },
+    {
+     "code": "AS35",
+     "name": "TAMULPUR",
+     "onboarded": "20-MAR-2026"
+    },
+    {
+     "code": "AS23",
+     "name": "TINSUKIA",
+     "onboarded": "23-FEB-2017"
+    },
+    {
+     "code": "AS27",
+     "name": "UDALGURI",
+     "onboarded": "17-AUG-2017"
+    },
+    {
+     "code": "AS37",
+     "name": "WEST KARBI ANGLONG",
+     "onboarded": "19-AUG-2026"
+    }
+   ]
+  },
+  {
+   "code": "BR",
+   "name": "Bihar",
+   "offices": [
+    {
+     "code": "BR38",
+     "name": "ARARIA",
+     "onboarded": "30-JAN-2018"
+    },
+    {
+     "code": "BR56",
+     "name": "ARAWAL",
+     "onboarded": "22-MAY-2017"
+    },
+    {
+     "code": "BR26",
+     "name": "AURANGABAD",
+     "onboarded": "13-JUN-2017"
+    },
+    {
+     "code": "BR51",
+     "name": "BANKA",
+     "onboarded": "06-FEB-2018"
+    },
+    {
+     "code": "BR9",
+     "name": "BEGUSARAI",
+     "onboarded": "23-JAN-2018"
+    },
+    {
+     "code": "BR22",
+     "name": "BETTIAH",
+     "onboarded": "22-SEP-2017"
+    },
+    {
+     "code": "BR45",
+     "name": "BHABHUA",
+     "onboarded": "23-JAN-2018"
+    },
+    {
+     "code": "BR10",
+     "name": "BHAGALPUR",
+     "onboarded": "07-FEB-2018"
+    },
+    {
+     "code": "BR103",
+     "name": "BHAGALPUR RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR3",
+     "name": "BHOJPUR",
+     "onboarded": "15-FEB-2018"
+    },
+    {
+     "code": "BR44",
+     "name": "BUXUR",
+     "onboarded": "01-FEB-2018"
+    },
+    {
+     "code": "BR4",
+     "name": "CHAPARA",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "BR109",
+     "name": "CHAPRA RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR7",
+     "name": "DARBHANGA",
+     "onboarded": "30-JAN-2018"
+    },
+    {
+     "code": "BR102",
+     "name": "DARBHANGA RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR2",
+     "name": "GAYA",
+     "onboarded": "06-SEP-2017"
+    },
+    {
+     "code": "BR107",
+     "name": "GAYA RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR28",
+     "name": "GOPALGANJ",
+     "onboarded": "08-JUN-2017"
+    },
+    {
+     "code": "BR46",
+     "name": "JAMUI",
+     "onboarded": "07-JUN-2017"
+    },
+    {
+     "code": "BR25",
+     "name": "JEHANABAD",
+     "onboarded": "26-MAY-2017"
+    },
+    {
+     "code": "BR39",
+     "name": "KATIHAR",
+     "onboarded": "23-JAN-2018"
+    },
+    {
+     "code": "BR34",
+     "name": "KHAGARIA",
+     "onboarded": "01-FEB-2018"
+    },
+    {
+     "code": "BR37",
+     "name": "KISHANGANJ",
+     "onboarded": "07-FEB-2018"
+    },
+    {
+     "code": "BR53",
+     "name": "LAKHISARAI",
+     "onboarded": "27-JAN-2017"
+    },
+    {
+     "code": "BR43",
+     "name": "MADHEPURA",
+     "onboarded": "02-JUN-2017"
+    },
+    {
+     "code": "BR32",
+     "name": "MADHUBANI",
+     "onboarded": "01-FEB-2018"
+    },
+    {
+     "code": "BR5",
+     "name": "MOTIHARI",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "BR201",
+     "name": "M/S MURARI AUTO,Patna",
+     "onboarded": "19-DEC-2019"
+    },
+    {
+     "code": "BR8",
+     "name": "MUNGER",
+     "onboarded": "06-FEB-2018"
+    },
+    {
+     "code": "BR104",
+     "name": "MUNGER RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR6",
+     "name": "MUZAFFARPUR",
+     "onboarded": "01-FEB-2018"
+    },
+    {
+     "code": "BR106",
+     "name": "MUZAFFARPUR RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR21",
+     "name": "NALANDA",
+     "onboarded": "01-FEB-2018"
+    },
+    {
+     "code": "BR27",
+     "name": "NAWADA",
+     "onboarded": "30-JAN-2018"
+    },
+    {
+     "code": "BR1",
+     "name": "PATNA",
+     "onboarded": "02-FEB-2018"
+    },
+    {
+     "code": "BR101",
+     "name": "PATNA RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR11",
+     "name": "PURNEA",
+     "onboarded": "23-JAN-2018"
+    },
+    {
+     "code": "BR108",
+     "name": "PURNEA RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR24",
+     "name": "ROHTAS",
+     "onboarded": "09-FEB-2018"
+    },
+    {
+     "code": "BR19",
+     "name": "SAHARSA",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "BR105",
+     "name": "SAHARSA RTA",
+     "onboarded": "13-DEC-2018"
+    },
+    {
+     "code": "BR33",
+     "name": "SAMASTIPUR",
+     "onboarded": "06-JUL-2017"
+    },
+    {
+     "code": "BR52",
+     "name": "SHEIKHPURA",
+     "onboarded": "17-JUL-2017"
+    },
+    {
+     "code": "BR55",
+     "name": "SHEOHAR",
+     "onboarded": "07-JUN-2017"
+    },
+    {
+     "code": "BR30",
+     "name": "SITAMARHI",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "BR29",
+     "name": "SIWAN",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "BR999",
+     "name": "STA BIHAR",
+     "onboarded": "20-NOV-2019"
+    },
+    {
+     "code": "BR50",
+     "name": "SUPAUL",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "BR31",
+     "name": "VAISHALI",
+     "onboarded": "13-FEB-2018"
+    }
+   ]
+  },
+  {
+   "code": "CG",
+   "name": "Chhattisgarh",
+   "offices": [
+    {
+     "code": "CG3",
+     "name": "AIG(F/P) PHQ",
+     "onboarded": "22-APR-2025"
+    },
+    {
+     "code": "CG15",
+     "name": "Ambikapur RTO",
+     "onboarded": "27-DEC-2018"
+    },
+    {
+     "code": "CG16",
+     "name": "BAIKUNTHPUR DTO",
+     "onboarded": "20-DEC-2018"
+    },
+    {
+     "code": "CG22",
+     "name": "Baloda Bazar DTO",
+     "onboarded": "20-SEP-2018"
+    },
+    {
+     "code": "CG24",
+     "name": "Balod DTO",
+     "onboarded": "04-SEP-2018"
+    },
+    {
+     "code": "CG30",
+     "name": "Balrampur DTO",
+     "onboarded": "21-DEC-2018"
+    },
+    {
+     "code": "CG25",
+     "name": "Bemetara DTO",
+     "onboarded": "20-SEP-2018"
+    },
+    {
+     "code": "CG20",
+     "name": "Bijapur DTO",
+     "onboarded": "07-AUG-2018"
+    },
+    {
+     "code": "CG10",
+     "name": "Bilaspur RTO",
+     "onboarded": "29-AUG-2018"
+    },
+    {
+     "code": "CG18",
+     "name": "Dantewada DTO",
+     "onboarded": "27-AUG-2018"
+    },
+    {
+     "code": "CG5",
+     "name": "Dhamtari DTO",
+     "onboarded": "31-AUG-2018"
+    },
+    {
+     "code": "CG7",
+     "name": "DURG RTO",
+     "onboarded": "01-OCT-2018"
+    },
+    {
+     "code": "CG23",
+     "name": "Gariyaband DTO",
+     "onboarded": "04-SEP-2018"
+    },
+    {
+     "code": "CG31",
+     "name": "Gaurela-Pendra-Marwahi DTO",
+     "onboarded": "09-APR-2021"
+    },
+    {
+     "code": "CG17",
+     "name": "JAGDALPUR RTO",
+     "onboarded": "01-OCT-2018"
+    },
+    {
+     "code": "CG11",
+     "name": "Janjgir Champa DTO",
+     "onboarded": "27-AUG-2018"
+    },
+    {
+     "code": "CG14",
+     "name": "Jashpur DTO",
+     "onboarded": "21-DEC-2018"
+    },
+    {
+     "code": "CG19",
+     "name": "KANKER DTO",
+     "onboarded": "22-SEP-2018"
+    },
+    {
+     "code": "CG9",
+     "name": "KAWARDHA DTO",
+     "onboarded": "20-SEP-2018"
+    },
+    {
+     "code": "CG27",
+     "name": "KONDAGAON DTO",
+     "onboarded": "22-SEP-2018"
+    },
+    {
+     "code": "CG12",
+     "name": "Korba DTO",
+     "onboarded": "25-AUG-2018"
+    },
+    {
+     "code": "CG6",
+     "name": "Mahasamund DTO",
+     "onboarded": "27-MAR-2018"
+    },
+    {
+     "code": "CG28",
+     "name": "Mungeli DTO",
+     "onboarded": "27-JUL-2018"
+    },
+    {
+     "code": "CG21",
+     "name": "Narayanpur DTO",
+     "onboarded": "07-AUG-2018"
+    },
+    {
+     "code": "CG13",
+     "name": "Raigarh DTO",
+     "onboarded": "27-AUG-2018"
+    },
+    {
+     "code": "CG4",
+     "name": "Raipur RTO",
+     "onboarded": "28-SEP-2018"
+    },
+    {
+     "code": "CG8",
+     "name": "Rajnandgaon ARTO",
+     "onboarded": "30-AUG-2018"
+    },
+    {
+     "code": "CG998",
+     "name": "RTA TC NAWA RAIPUR",
+     "onboarded": "06-JUL-2020"
+    },
+    {
+     "code": "CG99",
+     "name": "State Transport Authority",
+     "onboarded": "01-JAN-2019"
+    },
+    {
+     "code": "CG26",
+     "name": "Sukma DTO",
+     "onboarded": "04-SEP-2018"
+    },
+    {
+     "code": "CG29",
+     "name": "Surajpur DTO",
+     "onboarded": "20-DEC-2018"
+    }
+   ]
+  },
+  {
+   "code": "CH",
+   "name": "Chandigarh",
+   "offices": [
+    {
+     "code": "CH1",
+     "name": "CHANDIGARH UT (RLA AND STA)",
+     "onboarded": "08-JAN-2018"
+    }
+   ]
+  },
+  {
+   "code": "DD",
+   "name": "UT of DNH and DD",
+   "offices": [
+    {
+     "code": "DD3",
+     "name": "DAMAN",
+     "onboarded": "14-DEC-2017"
+    },
+    {
+     "code": "DD2",
+     "name": "DIU",
+     "onboarded": "14-DEC-2017"
+    },
+    {
+     "code": "DD1",
+     "name": "SILVASSA",
+     "onboarded": "20-DEC-2017"
+    }
+   ]
+  },
+  {
+   "code": "DL",
+   "name": "Delhi",
+   "offices": [
+    {
+     "code": "DL53",
+     "name": "AUTO UNIT HQ",
+     "onboarded": "08-APR-2016"
+    },
+    {
+     "code": "DL8",
+     "name": "CENTRAL NORTH (WAZIRPUR)",
+     "onboarded": "17-SEP-2015"
+    },
+    {
+     "code": "DL10",
+     "name": "CENTRAL (RAJA GARDEN)",
+     "onboarded": "12-AUG-2015"
+    },
+    {
+     "code": "DL7",
+     "name": "EAST (MAYUR VIHAR)",
+     "onboarded": "29-JUN-2015"
+    },
+    {
+     "code": "DL207",
+     "name": "JHULJHULI FITNESS CENTER",
+     "onboarded": "19-JUN-2017"
+    },
+    {
+     "code": "DL205",
+     "name": "KAIR CLUSTER BUS FITNESS CENTER",
+     "onboarded": "18-JAN-2017"
+    },
+    {
+     "code": "DL206",
+     "name": "KUSHAKNALA CLUSTER BUS FITNESS CENTER",
+     "onboarded": "18-JAN-2017"
+    },
+    {
+     "code": "DL201",
+     "name": "LADO SARAI FITNESS CENTER",
+     "onboarded": "18-JAN-2017"
+    },
+    {
+     "code": "DL2",
+     "name": "NEW DELHI (JAM NAGAR HOUSE)",
+     "onboarded": "01-JUN-2015"
+    },
+    {
+     "code": "DL12",
+     "name": "NORTH (BURARI)",
+     "onboarded": "01-JUN-2015"
+    },
+    {
+     "code": "DL5",
+     "name": "NORTH EAST (LONI)",
+     "onboarded": "09-SEP-2015"
+    },
+    {
+     "code": "DL13",
+     "name": "NORTH WEST (ROHINI-II)",
+     "onboarded": "26-JUN-2015"
+    },
+    {
+     "code": "DL1",
+     "name": "OLD DELHI (MALL ROAD)",
+     "onboarded": "12-OCT-2015"
+    },
+    {
+     "code": "DL11",
+     "name": "OUTER NORTH (ROHINI-I)",
+     "onboarded": "14-AUG-2015"
+    },
+    {
+     "code": "DL204",
+     "name": "RAJA GARDEN FITNESS CENTER",
+     "onboarded": "18-JAN-2017"
+    },
+    {
+     "code": "DL51",
+     "name": "RAJPUR ROAD/VIU BURARI",
+     "onboarded": "08-APR-2016"
+    },
+    {
+     "code": "DL202",
+     "name": "SHAKUR BASTI FITNESS CENTER",
+     "onboarded": "18-JAN-2017"
+    },
+    {
+     "code": "DL6",
+     "name": "SOUTH EAST (SARAI KALE KHAN)",
+     "onboarded": "10-SEP-2015"
+    },
+    {
+     "code": "DL3",
+     "name": "SOUTH (LADO SARAI)",
+     "onboarded": "15-SEP-2015"
+    },
+    {
+     "code": "DL9",
+     "name": "SOUTH WEST (DWARKA)",
+     "onboarded": "28-JUL-2015"
+    },
+    {
+     "code": "DL52",
+     "name": "TAXI UNIT HQ",
+     "onboarded": "08-APR-2016"
+    },
+    {
+     "code": "DL203",
+     "name": "VISHWAS NAGAR FITNESS CENTER",
+     "onboarded": "18-JAN-2017"
+    },
+    {
+     "code": "DL4",
+     "name": "WEST (HARI NAGAR)",
+     "onboarded": "24-JUL-2015"
+    }
+   ]
+  },
+  {
+   "code": "GA",
+   "name": "Goa",
+   "offices": [
+    {
+     "code": "GA107",
+     "name": "ASSISTANT DIRECTOR OF TRANSPORT ENF. (NORTH) PANAJI",
+     "onboarded": "25-JAN-2021"
+    },
+    {
+     "code": "GA108",
+     "name": "ASSISTANT DIRECTOR OF TRANSPORT ENF. (SOUTH) MARGAO",
+     "onboarded": "08-MAR-2021"
+    },
+    {
+     "code": "GA4",
+     "name": "BICHOLIM RTO",
+     "onboarded": "04-SEP-2017"
+    },
+    {
+     "code": "GA10",
+     "name": "CANACONA RTO",
+     "onboarded": "04-OCT-2017"
+    },
+    {
+     "code": "GA12",
+     "name": "DHARBANDORA RTO",
+     "onboarded": "18-SEP-2017"
+    },
+    {
+     "code": "GA3",
+     "name": "MAPUSA RTO",
+     "onboarded": "18-SEP-2017"
+    },
+    {
+     "code": "GA8",
+     "name": "MARGAO RTO",
+     "onboarded": "04-OCT-2017"
+    },
+    {
+     "code": "GA7",
+     "name": "PANAJI RTO",
+     "onboarded": "03-JUL-2017"
+    },
+    {
+     "code": "GA11",
+     "name": "PERNEM RTO",
+     "onboarded": "04-SEP-2017"
+    },
+    {
+     "code": "GA5",
+     "name": "PONDA RTO",
+     "onboarded": "11-SEP-2017"
+    },
+    {
+     "code": "GA9",
+     "name": "QUEPEM RTO",
+     "onboarded": "18-SEP-2017"
+    },
+    {
+     "code": "GA999",
+     "name": "STATE TRANSPORT AUTHORITY, GOA",
+     "onboarded": "01-JUN-2021"
+    },
+    {
+     "code": "GA6",
+     "name": "VASCO RTO",
+     "onboarded": "11-SEP-2017"
+    }
+   ]
+  },
+  {
+   "code": "GJ",
+   "name": "Gujarat",
+   "offices": [
+    {
+     "code": "GJ30",
+     "name": "AAHWA",
+     "onboarded": "17-MAR-2017"
+    },
+    {
+     "code": "GJ1",
+     "name": "AHMEDABAD",
+     "onboarded": "22-MAY-2017"
+    },
+    {
+     "code": "GJ27",
+     "name": "AHMEDABAD EAST",
+     "onboarded": "16-MAY-2017"
+    },
+    {
+     "code": "GJ38",
+     "name": "Ahmedabad (Rural), Bawla ARTO",
+     "onboarded": "29-APR-2017"
+    },
+    {
+     "code": "GJ14",
+     "name": "AMRELI",
+     "onboarded": "16-MAY-2017"
+    },
+    {
+     "code": "GJ23",
+     "name": "ANAND",
+     "onboarded": "21-FEB-2017"
+    },
+    {
+     "code": "GJ8",
+     "name": "BANASKANTHA",
+     "onboarded": "09-MAY-2017"
+    },
+    {
+     "code": "GJ19",
+     "name": "BARDOLI",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ16",
+     "name": "BHARUCH",
+     "onboarded": "09-MAY-2017"
+    },
+    {
+     "code": "GJ4",
+     "name": "BHAVNAGAR",
+     "onboarded": "16-MAY-2017"
+    },
+    {
+     "code": "GJ33",
+     "name": "BOTAD",
+     "onboarded": "21-MAR-2017"
+    },
+    {
+     "code": "GJ34",
+     "name": "CHHOTAUDAIPUR",
+     "onboarded": "17-MAR-2017"
+    },
+    {
+     "code": "GJ20",
+     "name": "DAHOD",
+     "onboarded": "09-MAY-2017"
+    },
+    {
+     "code": "GJ18",
+     "name": "GANDHINAGAR",
+     "onboarded": "21-MAR-2017"
+    },
+    {
+     "code": "GJ10",
+     "name": "JAMNAGAR",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ11",
+     "name": "JUNAGADH",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ12",
+     "name": "KACHCHH",
+     "onboarded": "24-JUL-2017"
+    },
+    {
+     "code": "GJ39",
+     "name": "KACHCHH EAST",
+     "onboarded": "12-SEP-2022"
+    },
+    {
+     "code": "GJ37",
+     "name": "KHAMBHALIYA",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ7",
+     "name": "KHEDA",
+     "onboarded": "17-MAR-2017"
+    },
+    {
+     "code": "GJ35",
+     "name": "LUNAVADA",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ2",
+     "name": "MEHSANA",
+     "onboarded": "21-MAR-2017"
+    },
+    {
+     "code": "GJ31",
+     "name": "MODASA",
+     "onboarded": "17-MAR-2017"
+    },
+    {
+     "code": "GJ36",
+     "name": "MORBI",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ22",
+     "name": "NARMADA",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ21",
+     "name": "NAVSARI",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ17",
+     "name": "PANCHMAHAL",
+     "onboarded": "16-MAY-2017"
+    },
+    {
+     "code": "GJ24",
+     "name": "PATAN",
+     "onboarded": "21-MAR-2017"
+    },
+    {
+     "code": "GJ25",
+     "name": "PORBANDAR",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ3",
+     "name": "RAJKOT",
+     "onboarded": "13-JUL-2017"
+    },
+    {
+     "code": "GJ9",
+     "name": "SABARKANTHA",
+     "onboarded": "09-MAY-2017"
+    },
+    {
+     "code": "GJ5",
+     "name": "SURAT",
+     "onboarded": "24-JUL-2017"
+    },
+    {
+     "code": "GJ13",
+     "name": "SURENDRANAGAR",
+     "onboarded": "16-MAY-2017"
+    },
+    {
+     "code": "GJ26",
+     "name": "TAPI",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "GJ40",
+     "name": "THARAD",
+     "onboarded": "22-JUL-2026"
+    },
+    {
+     "code": "GJ6",
+     "name": "VADODARA",
+     "onboarded": "13-JUL-2017"
+    },
+    {
+     "code": "GJ15",
+     "name": "VALSAD",
+     "onboarded": "09-MAY-2017"
+    },
+    {
+     "code": "GJ32",
+     "name": "VERAVAL",
+     "onboarded": "21-MAR-2017"
+    }
+   ]
+  },
+  {
+   "code": "HP",
+   "name": "Himachal Pradesh",
+   "offices": [
+    {
+     "code": "HP113",
+     "name": "HRTC BAIJNATH",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP105",
+     "name": "HRTC BILASPUR",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP115",
+     "name": "HRTC CHAMBA",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP114",
+     "name": "HRTC DEHRA",
+     "onboarded": "11-DEC-2017"
+    },
+    {
+     "code": "HP111",
+     "name": "HRTC DHARAMSHALA",
+     "onboarded": "20-NOV-2017"
+    },
+    {
+     "code": "HP119",
+     "name": "HRTC HAMIRPUR",
+     "onboarded": "11-DEC-2017"
+    },
+    {
+     "code": "HP107",
+     "name": "HRTC JASSUR",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP104",
+     "name": "HRTC KULLU",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP106",
+     "name": "HRTC MANDI",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP110",
+     "name": "HRTC NAHAN",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP109",
+     "name": "HRTC NALAGARH",
+     "onboarded": "11-DEC-2017"
+    },
+    {
+     "code": "HP112",
+     "name": "HRTC PALAMPUR",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP122",
+     "name": "HRTC RAMPUR",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP116",
+     "name": "HRTC SARKAGHAT",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP121",
+     "name": "HRTC SHIMLA(RURAL)",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP117",
+     "name": "HRTC SUNDERNAGAR",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP103",
+     "name": "HRTC TARADEVI",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "HP108",
+     "name": "HRTC UNA",
+     "onboarded": "11-DEC-2017"
+    },
+    {
+     "code": "HP19",
+     "name": "RLA AMB",
+     "onboarded": "07-JUL-2017"
+    },
+    {
+     "code": "HP35",
+     "name": "RLA ANI",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP11",
+     "name": "RLA ARKI",
+     "onboarded": "07-JUL-2017"
+    },
+    {
+     "code": "HP127",
+     "name": "RLA BADDI",
+     "onboarded": "26-OCT-2024"
+    },
+    {
+     "code": "HP53",
+     "name": "RLA BAIJNATH",
+     "onboarded": "30-JUN-2017"
+    },
+    {
+     "code": "HP82",
+     "name": "RLA BALH",
+     "onboarded": "19-JUL-2017"
+    },
+    {
+     "code": "HP123",
+     "name": "RLA BALICHOWKI",
+     "onboarded": "25-JUN-2022"
+    },
+    {
+     "code": "HP78",
+     "name": "RLA BANGANA",
+     "onboarded": "22-JUL-2017"
+    },
+    {
+     "code": "HP49",
+     "name": "RLA BANJAR",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP21",
+     "name": "RLA BARSAR",
+     "onboarded": "10-JUL-2017"
+    },
+    {
+     "code": "HP46",
+     "name": "RLA BHARMOUR",
+     "onboarded": "12-JUL-2017"
+    },
+    {
+     "code": "HP74",
+     "name": "RLA BHORANJ",
+     "onboarded": "10-JUL-2017"
+    },
+    {
+     "code": "HP24",
+     "name": "RLA BILASPUR",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP48",
+     "name": "RLA CHAMBA",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP8",
+     "name": "RLA CHOPAL",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HP44",
+     "name": "RLA CHURAH",
+     "onboarded": "07-JUL-2017"
+    },
+    {
+     "code": "HP57",
+     "name": "RLA CHUWARI",
+     "onboarded": "07-JUL-2017"
+    },
+    {
+     "code": "HP47",
+     "name": "RLA DALHOUSIE",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HP36",
+     "name": "RLA DEHRA",
+     "onboarded": "12-JUL-2017"
+    },
+    {
+     "code": "HP86",
+     "name": "RLA DHARAMPUR",
+     "onboarded": "19-JUL-2017"
+    },
+    {
+     "code": "HP39",
+     "name": "RLA DHARAMSHALA",
+     "onboarded": "22-MAY-2017"
+    },
+    {
+     "code": "HP96",
+     "name": "RLA DHEERA",
+     "onboarded": "05-MAR-2018"
+    },
+    {
+     "code": "HP77",
+     "name": "RLA DODRA KAWAR",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HP88",
+     "name": "RLA FATHEPUR",
+     "onboarded": "26-DEC-2016"
+    },
+    {
+     "code": "HP101",
+     "name": "RLA GAGRET",
+     "onboarded": "19-NOV-2019"
+    },
+    {
+     "code": "HP23",
+     "name": "RLA GHUMARVI",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HP32",
+     "name": "RLA GOHAR",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP22",
+     "name": "RLA HAMIRPUR",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP80",
+     "name": "RLA HAROLI",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP97",
+     "name": "RLA INDORA",
+     "onboarded": "19-FEB-2018"
+    },
+    {
+     "code": "HP56",
+     "name": "RLA JAISINGPUR",
+     "onboarded": "30-JUN-2017"
+    },
+    {
+     "code": "HP83",
+     "name": "RLA JAWALAJI",
+     "onboarded": "19-JUL-2017"
+    },
+    {
+     "code": "HP54",
+     "name": "RLA JAWALI",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP89",
+     "name": "RLA JHANDUTTA",
+     "onboarded": "13-JUN-2017"
+    },
+    {
+     "code": "HP29",
+     "name": "RLA JOGINDER NAGAR",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP75",
+     "name": "RLA JUBBAL",
+     "onboarded": "10-FEB-2023"
+    },
+    {
+     "code": "HP125",
+     "name": "RLA KAFFOTA",
+     "onboarded": "25-NOV-2022"
+    },
+    {
+     "code": "HP25",
+     "name": "RLA KALPA",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP13",
+     "name": "RLA KANDAGHAT",
+     "onboarded": "19-JUL-2017"
+    },
+    {
+     "code": "HP40",
+     "name": "RLA KANGRA",
+     "onboarded": "01-JUL-2017"
+    },
+    {
+     "code": "HP30",
+     "name": "RLA KARSOG",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP98",
+     "name": "RLA KASAULI",
+     "onboarded": "25-JUN-2021"
+    },
+    {
+     "code": "HP41",
+     "name": "RLA KAZA",
+     "onboarded": "17-JUL-2017"
+    },
+    {
+     "code": "HP42",
+     "name": "RLA KELANG",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP99",
+     "name": "RLA KOTKHAI",
+     "onboarded": "10-FEB-2023"
+    },
+    {
+     "code": "HP102",
+     "name": "RLA KOTLI",
+     "onboarded": "12-MAR-2022"
+    },
+    {
+     "code": "HP34",
+     "name": "RLA KULU",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP95",
+     "name": "RLA KUMARSAIN",
+     "onboarded": "26-JUL-2017"
+    },
+    {
+     "code": "HP126",
+     "name": "RLA KUPVI",
+     "onboarded": "10-FEB-2023"
+    },
+    {
+     "code": "HP58",
+     "name": "RLA MANALI",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HP33",
+     "name": "RLA MANDI",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP55",
+     "name": "RLA NADAUN",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HP94",
+     "name": "RLA NAGROTA BAGWAN",
+     "onboarded": "29-SEP-2017"
+    },
+    {
+     "code": "HP18",
+     "name": "RLA NAHAN",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP12",
+     "name": "RLA NALAGARH",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HP26",
+     "name": "RLA NICHAR",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HP124",
+     "name": "RLA NIRMAND",
+     "onboarded": "05-SEP-2022"
+    },
+    {
+     "code": "HP38",
+     "name": "RLA NURPUR",
+     "onboarded": "12-JUL-2017"
+    },
+    {
+     "code": "HP100",
+     "name": "RLA PACHHAD",
+     "onboarded": "19-NOV-2019"
+    },
+    {
+     "code": "HP76",
+     "name": "RLA PADDHAR",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HP37",
+     "name": "RLA PALAMPUR",
+     "onboarded": "01-JUL-2017"
+    },
+    {
+     "code": "HP45",
+     "name": "RLA PANGI",
+     "onboarded": "22-JUL-2017"
+    },
+    {
+     "code": "HP17",
+     "name": "RLA PAONTA SAHIB",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HP15",
+     "name": "RLA PARWANOO",
+     "onboarded": "22-JUL-2017"
+    },
+    {
+     "code": "HP27",
+     "name": "RLA POOH",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HP16",
+     "name": "RLA RAJGARH",
+     "onboarded": "10-JUL-2017"
+    },
+    {
+     "code": "HP6",
+     "name": "RLA RAMPUR BUSHAR",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HP10",
+     "name": "RLA ROHRU",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HP81",
+     "name": "RLA SALOONI",
+     "onboarded": "20-JUN-2017"
+    },
+    {
+     "code": "HP79",
+     "name": "RLA SANGRAH",
+     "onboarded": "10-JUL-2017"
+    },
+    {
+     "code": "HP28",
+     "name": "RLA SARKAGHAT",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP90",
+     "name": "RLA SHAHPUR",
+     "onboarded": "15-MAR-2017"
+    },
+    {
+     "code": "HP85",
+     "name": "RLA SHILLAI",
+     "onboarded": "10-JUL-2017"
+    },
+    {
+     "code": "HP3",
+     "name": "RLA SHIMLA HP-03/HP-07(URBAN)",
+     "onboarded": "22-MAY-2017"
+    },
+    {
+     "code": "HP51",
+     "name": "RLA SHIMLA(RURAL)",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP91",
+     "name": "RLA SHRI NAINA DEVI JI SWARGHAT",
+     "onboarded": "28-JUL-2017"
+    },
+    {
+     "code": "HP14",
+     "name": "RLA SOLAN",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP84",
+     "name": "RLA SUJANPUR",
+     "onboarded": "10-JUL-2017"
+    },
+    {
+     "code": "HP31",
+     "name": "RLA SUNDARNAGAR",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "HP128",
+     "name": "RLA SUNNI",
+     "onboarded": "17-MAR-2026"
+    },
+    {
+     "code": "HP9",
+     "name": "RLA THEOG",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HP87",
+     "name": "RLA THUNAG",
+     "onboarded": "02-MAY-2017"
+    },
+    {
+     "code": "HP43",
+     "name": "RLA UDAIPUR",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HP20",
+     "name": "RLA UNA",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HP93",
+     "name": "RTO BADDI(NALAGARH)",
+     "onboarded": "05-JUN-2017"
+    },
+    {
+     "code": "HP69",
+     "name": "RTO BILASPUR",
+     "onboarded": "11-OCT-2017"
+    },
+    {
+     "code": "HP73",
+     "name": "RTO CHAMBA",
+     "onboarded": "13-OCT-2017"
+    },
+    {
+     "code": "HP129",
+     "name": "RTO Dehra",
+     "onboarded": "11-MAY-2026"
+    },
+    {
+     "code": "HP68",
+     "name": "RTO DHARAMSHALA",
+     "onboarded": "29-SEP-2017"
+    },
+    {
+     "code": "HP67",
+     "name": "RTO HAMIRPUR",
+     "onboarded": "06-OCT-2017"
+    },
+    {
+     "code": "HP66",
+     "name": "RTO KULLU",
+     "onboarded": "20-SEP-2017"
+    },
+    {
+     "code": "HP65",
+     "name": "RTO MANDI",
+     "onboarded": "22-SEP-2017"
+    },
+    {
+     "code": "HP71",
+     "name": "RTO NAHAN",
+     "onboarded": "18-OCT-2017"
+    },
+    {
+     "code": "HP92",
+     "name": "RTO RAMPUR",
+     "onboarded": "30-MAY-2017"
+    },
+    {
+     "code": "HP63",
+     "name": "RTO SHIMLA",
+     "onboarded": "14-AUG-2017"
+    },
+    {
+     "code": "HP64",
+     "name": "RTO SOLAN",
+     "onboarded": "27-SEP-2017"
+    },
+    {
+     "code": "HP72",
+     "name": "RTO UNA",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "HP62",
+     "name": "STA SHIMLA",
+     "onboarded": "21-JUN-2017"
+    }
+   ]
+  },
+  {
+   "code": "HR",
+   "name": "Haryana",
+   "offices": [
+    {
+     "code": "HR1",
+     "name": "AMBALA CITY",
+     "onboarded": "27-APR-2017"
+    },
+    {
+     "code": "HR40",
+     "name": "ASSANDH",
+     "onboarded": "16-JUN-2017"
+    },
+    {
+     "code": "HR13",
+     "name": "BAHADURGARH",
+     "onboarded": "03-MAY-2017"
+    },
+    {
+     "code": "HR29",
+     "name": "BALLABGARH",
+     "onboarded": "18-JUL-2017"
+    },
+    {
+     "code": "HR54",
+     "name": "BARARA",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "HR81",
+     "name": "BAWAL",
+     "onboarded": "19-JUL-2017"
+    },
+    {
+     "code": "HR16",
+     "name": "BHIWANI",
+     "onboarded": "30-MAY-2017"
+    },
+    {
+     "code": "HR19",
+     "name": "CHARKHI DADRI",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HR105",
+     "name": "CHHACHHRAULI - null105( 08-OCT-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "HR25",
+     "name": "DABWALI",
+     "onboarded": "03-JUL-2017"
+    },
+    {
+     "code": "HR44",
+     "name": "ELLNABAD",
+     "onboarded": "03-JUL-2017"
+    },
+    {
+     "code": "HR51",
+     "name": "FARIDABAD",
+     "onboarded": "12-JUN-2017"
+    },
+    {
+     "code": "HR22",
+     "name": "FATEHABAD",
+     "onboarded": "27-JUN-2017"
+    },
+    {
+     "code": "HR28",
+     "name": "FEROZEPUR ZIRKHA",
+     "onboarded": "01-MAY-2017"
+    },
+    {
+     "code": "HR42",
+     "name": "GANAUR",
+     "onboarded": "29-JUN-2017"
+    },
+    {
+     "code": "HR11",
+     "name": "GOHANA",
+     "onboarded": "07-JUL-2017"
+    },
+    {
+     "code": "HR9",
+     "name": "GULHA",
+     "onboarded": "25-JUL-2017"
+    },
+    {
+     "code": "HR72",
+     "name": "GURUGRAM SOUTH",
+     "onboarded": "03-JUL-2017"
+    },
+    {
+     "code": "HR21",
+     "name": "HANSI",
+     "onboarded": "03-JUL-2017"
+    },
+    {
+     "code": "HR70",
+     "name": "HARYANA HEAD OFFICE CHD",
+     "onboarded": "01-JAN-2018"
+    },
+    {
+     "code": "HR52",
+     "name": "HATHIN",
+     "onboarded": "21-JUL-2017"
+    },
+    {
+     "code": "HR20",
+     "name": "HISAR",
+     "onboarded": "18-MAY-2017"
+    },
+    {
+     "code": "HR50",
+     "name": "HODEL",
+     "onboarded": "19-JUL-2017"
+    },
+    {
+     "code": "HR100",
+     "name": "ISRANA - null100( 08-OCT-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "HR2",
+     "name": "JAGADHARI",
+     "onboarded": "06-JUN-2017"
+    },
+    {
+     "code": "HR14",
+     "name": "JHAJHAR",
+     "onboarded": "25-MAY-2017"
+    },
+    {
+     "code": "HR31",
+     "name": "JIND",
+     "onboarded": "19-MAY-2017"
+    },
+    {
+     "code": "HR103",
+     "name": "JULANA - null103( 08-OCT-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "HR8",
+     "name": "KAITHAL",
+     "onboarded": "04-JUL-2017"
+    },
+    {
+     "code": "HR83",
+     "name": "KALAYAT",
+     "onboarded": "27-JUL-2017"
+    },
+    {
+     "code": "HR82",
+     "name": "KANINA",
+     "onboarded": "12-JUL-2017"
+    },
+    {
+     "code": "HR5",
+     "name": "KARNAL",
+     "onboarded": "05-JUN-2017"
+    },
+    {
+     "code": "HR43",
+     "name": "KOSLI",
+     "onboarded": "27-JUL-2017"
+    },
+    {
+     "code": "HR97",
+     "name": "LADWA",
+     "onboarded": "05-APR-2018"
+    },
+    {
+     "code": "HR18",
+     "name": "LOHARU",
+     "onboarded": "20-JUL-2017"
+    },
+    {
+     "code": "HR34",
+     "name": "MAHENDERGARH",
+     "onboarded": "29-JUN-2017"
+    },
+    {
+     "code": "HR101",
+     "name": "MANESAR - null101( 08-OCT-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "HR15",
+     "name": "MEHAM",
+     "onboarded": "01-MAY-2017"
+    },
+    {
+     "code": "HR204",
+     "name": "M.G. MOTORS, 12KM MILE STONE(F.C)",
+     "onboarded": "27-AUG-2021"
+    },
+    {
+     "code": "HR238",
+     "name": "M/S ABC MOTORS DHANGARH FATEHABAD(F.C)",
+     "onboarded": "25-OCT-2021"
+    },
+    {
+     "code": "HR271",
+     "name": "M/S AMBA MOTORS",
+     "onboarded": "21-JAN-2022"
+    },
+    {
+     "code": "HR270",
+     "name": "M/S COMPETENT AUTOMOBILES COMPANY LTD",
+     "onboarded": "21-JAN-2022"
+    },
+    {
+     "code": "HR266",
+     "name": "M/S CSG AUTOMOBILES(F.C)",
+     "onboarded": "03-DEC-2021"
+    },
+    {
+     "code": "HR206",
+     "name": "M/S DAISY MOTORS PVT LTD, 12KM STONE(F.C)",
+     "onboarded": "27-AUG-2021"
+    },
+    {
+     "code": "HR259",
+     "name": "M/S DAISY MOTORS PVT LTD(F.C)",
+     "onboarded": "22-NOV-2021"
+    },
+    {
+     "code": "HR261",
+     "name": "M/S DAISY MOTORS PVT LTD(F.C)",
+     "onboarded": "22-NOV-2021"
+    },
+    {
+     "code": "HR251",
+     "name": "M/S DAKSH MARKETING(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR268",
+     "name": "M/S DHINGRA TRUCKING PVT LTD",
+     "onboarded": "21-JAN-2022"
+    },
+    {
+     "code": "HR263",
+     "name": "M/S DINCO FOUR WHEELS LLP(F.C)",
+     "onboarded": "22-NOV-2021"
+    },
+    {
+     "code": "HR247",
+     "name": "M/S EAKANSH MOTORS PVT LTD(F.C)",
+     "onboarded": "29-OCT-2021"
+    },
+    {
+     "code": "HR236",
+     "name": "M/S EAKANSH WHEELS 126KM STONE JAGDHARI ROAD(F.C)",
+     "onboarded": "29-SEP-2021"
+    },
+    {
+     "code": "HR253",
+     "name": "M/S GARG MOTORS(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR213",
+     "name": "M/S GLOBAL AUTMOBOLINES SCO 25-26 GROUND FLOOR(F.C)",
+     "onboarded": "22-SEP-2021"
+    },
+    {
+     "code": "HR203",
+     "name": "M/S GLOBAL AUTOMART PVT LTD, 82 KM STONE(F.C)",
+     "onboarded": "27-AUG-2021"
+    },
+    {
+     "code": "HR256",
+     "name": "M/S G.N.G AUTO AIDS PVT.LTD(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR260",
+     "name": "M/S HARCHAND MOTORS(F.C)",
+     "onboarded": "22-NOV-2021"
+    },
+    {
+     "code": "HR276",
+     "name": "M/S HARYANA MOTOR(F.C)",
+     "onboarded": "22-FEB-2022"
+    },
+    {
+     "code": "HR257",
+     "name": "M/S HIMGIRI AUTOMOBILES PVT.LTD(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR246",
+     "name": "M/S HIND MOTORS(F.C)",
+     "onboarded": "29-OCT-2021"
+    },
+    {
+     "code": "HR215",
+     "name": "M/S HISAR AUTOMOBILES 5TH KM STONE SIRSA ROAD(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR212",
+     "name": "M/S H.S MOTORS SANOLI ROAD(F.C)",
+     "onboarded": "15-SEP-2021"
+    },
+    {
+     "code": "HR218",
+     "name": "M/S JAGMOHAN AUTOMOBILES PVT LTD(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR208",
+     "name": "M/S JOHAR AUTOMOBILES FARIDABAD(F.C)",
+     "onboarded": "27-AUG-2021"
+    },
+    {
+     "code": "HR275",
+     "name": "M/S KARAN AUTOMOTIVE(F.C)",
+     "onboarded": "17-FEB-2022"
+    },
+    {
+     "code": "HR210",
+     "name": "M/S KARNAL MOTORS PVT 71/3 MILE STONE(F.C)",
+     "onboarded": "17-SEP-2021"
+    },
+    {
+     "code": "HR209",
+     "name": "M/S KARNAL MOTORS PVT LTD,PLOT NO-156-157(F.C)",
+     "onboarded": "17-SEP-2021"
+    },
+    {
+     "code": "HR221",
+     "name": "M/S KBS MOTORS PVT LTD OLD COURT ROAD JAGADHARI(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR216",
+     "name": "M/S KBS MOTORS PVT LTD VILL-TEPLA AMBALA(F.C)",
+     "onboarded": "27-SEP-2021"
+    },
+    {
+     "code": "HR249",
+     "name": "M/S KHANNA CAR PLAZA PVT LTD(F.C)",
+     "onboarded": "29-OCT-2021"
+    },
+    {
+     "code": "HR250",
+     "name": "M/S LEKHRAJ AUTO PLAZA PVT LTD(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR223",
+     "name": "M/S MAHABALAJI AUTO SERVICE PVT LTD, 1/158, KM STONE(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR240",
+     "name": "M/S MANGALAM MOTORS BAHADURGARH DISTT JHAJJAR(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR277",
+     "name": "M/S MANGLA MOTORS(F.C)",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "HR219",
+     "name": "M/S METRO MOTORS PVT LTD, 106, RAILWAY ROAD(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR217",
+     "name": "M/S METRO MOTORS PVT LTD, 76/1 MILE STONE(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR269",
+     "name": "M/S M.G. MOTORS",
+     "onboarded": "21-JAN-2022"
+    },
+    {
+     "code": "HR227",
+     "name": "M/S MG MOTORS NEAR TOLL PLAZA NARANGPUR ROHTAK ROAD BHIWANI(F.C)",
+     "onboarded": "27-SEP-2021"
+    },
+    {
+     "code": "HR205",
+     "name": "M/S MOHAN FOURWHEEL PVT LTD, 13 KM STONE(F.C)",
+     "onboarded": "27-AUG-2021"
+    },
+    {
+     "code": "HR235",
+     "name": "M/S M/S SATGURU MOTORS NH-52(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR239",
+     "name": "M/S PALTINUM MOTOCOPR MANESAR GURUGRAM(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR258",
+     "name": "M/S PALUCK TECHNOLOGIES PVT.LTD(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR225",
+     "name": "M/S PANDIT AUTOMOBILES PVT LTD GOBINDPURA BYE PASS ROAD JAGADHARI YAMUNANAGAR(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR211",
+     "name": "M/S PARAS TRUCKS, 11KM STONE DELHI BYE PASS ROAD(F.C)",
+     "onboarded": "17-SEP-2021"
+    },
+    {
+     "code": "HR214",
+     "name": "M/S PASCO AUTOMOBILES",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR233",
+     "name": "M/S PASCO AUTOMOBILES",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR232",
+     "name": "M/S PASCO AUTOMOBILES",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR230",
+     "name": "M/S PASCO AUTOMOBILES 34/3 DINESH JAIN COMPLEX(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR228",
+     "name": "M/S PASCO AUTOMOBILES, 6 INDUSTRIAL ESTATE PALAM GURUGRAM(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR252",
+     "name": "M/S PASCO MOTORS(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR224",
+     "name": "M/S PASCO MOTORS LLP 30MILES STONE(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR207",
+     "name": "M/S PASCO MOTORS LLP, 40 MILE STONE(F.C)",
+     "onboarded": "27-AUG-2021"
+    },
+    {
+     "code": "HR202",
+     "name": "M/S PASCO MOTORS LLP SHOP NO. G35(F.C)",
+     "onboarded": "27-AUG-2021"
+    },
+    {
+     "code": "HR234",
+     "name": "M/S PREM MOTORS PVT LTD DIVIDING ROAD(F.C)",
+     "onboarded": "27-SEP-2021"
+    },
+    {
+     "code": "HR231",
+     "name": "M/S PREM MOTORS PVT LTD PLOT 3 IDC(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR279",
+     "name": "M/S RAMA MOTORS(F.C)",
+     "onboarded": "24-MAY-2022"
+    },
+    {
+     "code": "HR241",
+     "name": "M/S RANA MOTORS PVT LTD MEHARAULI ROAD GURUGRAM(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR229",
+     "name": "M/S R.K.H AUTOMOBILES PVT LTD(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR243",
+     "name": "M/S RUDRA MOTORS NARWANA DISTT JIND(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR245",
+     "name": "M/S SAHIL MOTORS(F.C)",
+     "onboarded": "29-OCT-2021"
+    },
+    {
+     "code": "HR280",
+     "name": "M/S Sanjay Automotive LLP Old Delhi Road(F.C)",
+     "onboarded": "24-MAY-2022"
+    },
+    {
+     "code": "HR254",
+     "name": "M/S SHAKTI MOTORS PVT LTD(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR248",
+     "name": "M/S SHIVA MOTORS(F.C)",
+     "onboarded": "29-OCT-2021"
+    },
+    {
+     "code": "HR264",
+     "name": "M/S SHREE KRISHANA MOTORS(F.C)",
+     "onboarded": "22-NOV-2021"
+    },
+    {
+     "code": "HR201",
+     "name": "M/S SHREE MOTORS PVT LTD, DEHCORA ROAD(F.C)",
+     "onboarded": "27-AUG-2021"
+    },
+    {
+     "code": "HR255",
+     "name": "M/S SHREE SALASAR MOTORS(F.C)",
+     "onboarded": "15-NOV-2021"
+    },
+    {
+     "code": "HR278",
+     "name": "M/S SISOTHYA AUTOMOBILES DELHI JAIPUR HIGHWAY(F.C)",
+     "onboarded": "25-APR-2022"
+    },
+    {
+     "code": "HR244",
+     "name": "M/S STAR AUTOMOBILE(F.C)",
+     "onboarded": "29-OCT-2021"
+    },
+    {
+     "code": "HR267",
+     "name": "M/S SUPREME MOBILES PVT LTD(F.C)",
+     "onboarded": "14-DEC-2021"
+    },
+    {
+     "code": "HR262",
+     "name": "M/S SUPREME MOBILES PVT LTD(F.C)",
+     "onboarded": "22-NOV-2021"
+    },
+    {
+     "code": "HR237",
+     "name": "M/S TAYAL MOTORS PVT LTD MATHURA ROAD FARIDABAD(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR273",
+     "name": "M/S TCS AUTOWORLD",
+     "onboarded": "21-JAN-2022"
+    },
+    {
+     "code": "HR265",
+     "name": "M/S THADESHRI Motors(F.C)",
+     "onboarded": "03-DEC-2021"
+    },
+    {
+     "code": "HR220",
+     "name": "M/S TIRUPATI MOTORS REWARI-DELHI ROAD VILL-JONAWAS(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR242",
+     "name": "M/S UNIQUE MOTORS PVT LTD OPP-BHANU INDUSTRIES HISAR(F.C)",
+     "onboarded": "28-SEP-2021"
+    },
+    {
+     "code": "HR222",
+     "name": "M/S UNITED MOTORS MIRZAPUR ROAD NEAR MIRZAPUR CHOWK(F.C)",
+     "onboarded": "24-SEP-2021"
+    },
+    {
+     "code": "HR272",
+     "name": "M/S VIPIN MOTORS",
+     "onboarded": "21-JAN-2022"
+    },
+    {
+     "code": "HR274",
+     "name": "M/S VMT MOTORS",
+     "onboarded": "21-JAN-2022"
+    },
+    {
+     "code": "HR226",
+     "name": "M/S YASHODHA TRANSWHEELS LLP, 78 MILE STONE VILLAGE KARHANS(F.C)",
+     "onboarded": "27-SEP-2021"
+    },
+    {
+     "code": "HR102",
+     "name": "NAGAL CHAUDHARY - null102( 05-DEC-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "HR4",
+     "name": "NARAINGARH",
+     "onboarded": "15-MAR-2017"
+    },
+    {
+     "code": "HR35",
+     "name": "NARNAUL",
+     "onboarded": "30-JUN-2017"
+    },
+    {
+     "code": "HR32",
+     "name": "NARWANA",
+     "onboarded": "20-MAY-2017"
+    },
+    {
+     "code": "HR104",
+     "name": "NILOKHERI - null104( 08-OCT-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "HR27",
+     "name": "NUH",
+     "onboarded": "29-MAY-2017"
+    },
+    {
+     "code": "HR30",
+     "name": "PALWAL",
+     "onboarded": "17-JUL-2017"
+    },
+    {
+     "code": "HR3",
+     "name": "PANCHKULA",
+     "onboarded": "22-FEB-2017"
+    },
+    {
+     "code": "HR6",
+     "name": "PANIPAT",
+     "onboarded": "06-JUL-2017"
+    },
+    {
+     "code": "HR76",
+     "name": "PATAUDI",
+     "onboarded": "03-JUL-2017"
+    },
+    {
+     "code": "HR41",
+     "name": "PEHOWA",
+     "onboarded": "04-AUG-2017"
+    },
+    {
+     "code": "HR99",
+     "name": "RA(MV),PANCHKULA",
+     "onboarded": "15-JAN-2021"
+    },
+    {
+     "code": "HR59",
+     "name": "RATIA",
+     "onboarded": "28-JUN-2017"
+    },
+    {
+     "code": "HR36",
+     "name": "REWARI",
+     "onboarded": "13-JUN-2017"
+    },
+    {
+     "code": "HR96",
+     "name": "RLA TAURU",
+     "onboarded": "20-DEC-2017"
+    },
+    {
+     "code": "HR12",
+     "name": "ROHTAK",
+     "onboarded": "01-MAY-2017"
+    },
+    {
+     "code": "HR37",
+     "name": "RTA AMBALA",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR61",
+     "name": "RTA, BHIWANI",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR84",
+     "name": "RTA CHARKI DADRI",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR38",
+     "name": "RTA, FARIDABAD",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR62",
+     "name": "RTA, FATEHABAD",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR55",
+     "name": "RTA, GURGAON",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR39",
+     "name": "RTA, HISAR",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR63",
+     "name": "RTA, JHAJJAR AT BAHADURGARH",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR56",
+     "name": "RTA, JIND",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR64",
+     "name": "RTA, KAITHAL",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR45",
+     "name": "RTA, KARNAL",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR65",
+     "name": "RTA, KURUKSHETRA",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR66",
+     "name": "RTA, MOHINDERGARH",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR74",
+     "name": "RTA, NUH",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR73",
+     "name": "RTA, PALWAL",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR68",
+     "name": "RTA, PANCHKULA",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR67",
+     "name": "RTA, PANIPAT",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR47",
+     "name": "RTA, REWARI",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR46",
+     "name": "RTA, ROHTAK",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR57",
+     "name": "RTA, SIRSA",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR69",
+     "name": "RTA, SONEPAT",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR58",
+     "name": "RTA, YNR",
+     "onboarded": "01-APR-2017"
+    },
+    {
+     "code": "HR33",
+     "name": "SAFIDON",
+     "onboarded": "19-MAY-2017"
+    },
+    {
+     "code": "HR60",
+     "name": "SAMALKHA",
+     "onboarded": "06-JUL-2017"
+    },
+    {
+     "code": "HR85",
+     "name": "SDM AMBALA CANTONMENT",
+     "onboarded": "10-MAR-2017"
+    },
+    {
+     "code": "HR88",
+     "name": "SDM BADHRA",
+     "onboarded": "28-AUG-2017"
+    },
+    {
+     "code": "HR87",
+     "name": "SDM BADKHAL",
+     "onboarded": "19-JUN-2017"
+    },
+    {
+     "code": "HR89",
+     "name": "SDM BADLI",
+     "onboarded": "11-APR-2017"
+    },
+    {
+     "code": "HR98",
+     "name": "SDM BADSHAHPUR",
+     "onboarded": "15-JUL-2020"
+    },
+    {
+     "code": "HR80",
+     "name": "SDM BARWALA",
+     "onboarded": "23-JUN-2017"
+    },
+    {
+     "code": "HR77",
+     "name": "SDM BERI",
+     "onboarded": "21-JUN-2017"
+    },
+    {
+     "code": "HR71",
+     "name": "SDM BILASPUR",
+     "onboarded": "18-JUL-2017"
+    },
+    {
+     "code": "HR91",
+     "name": "SDM GHARAUNDA",
+     "onboarded": "29-MAY-2017"
+    },
+    {
+     "code": "HR26",
+     "name": "SDM GURUGRAM",
+     "onboarded": "27-JUN-2017"
+    },
+    {
+     "code": "HR75",
+     "name": "SDM INDIRI",
+     "onboarded": "13-JUN-2017"
+    },
+    {
+     "code": "HR94",
+     "name": "SDM KALANWALI",
+     "onboarded": "28-JUL-2017"
+    },
+    {
+     "code": "HR79",
+     "name": "SDM KHARKHONDA",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HR86",
+     "name": "SDM NARNAUND",
+     "onboarded": "22-MAY-2017"
+    },
+    {
+     "code": "HR49",
+     "name": "SDM OFFICE KALKA",
+     "onboarded": "26-MAY-2017"
+    },
+    {
+     "code": "HR93",
+     "name": "SDM PUNHANA",
+     "onboarded": "03-MAY-2017"
+    },
+    {
+     "code": "HR92",
+     "name": "SDM RADAUR",
+     "onboarded": "24-MAY-2017"
+    },
+    {
+     "code": "HR95",
+     "name": "SDM SAMPLA",
+     "onboarded": "24-APR-2017"
+    },
+    {
+     "code": "HR78",
+     "name": "SDM SHAHABAD",
+     "onboarded": "08-JUN-2017"
+    },
+    {
+     "code": "HR90",
+     "name": "SDM UCHANA",
+     "onboarded": "07-APR-2017"
+    },
+    {
+     "code": "HR24",
+     "name": "SIRSA",
+     "onboarded": "03-JUL-2017"
+    },
+    {
+     "code": "HR17",
+     "name": "SIWANI",
+     "onboarded": "21-JUL-2017"
+    },
+    {
+     "code": "HR10",
+     "name": "SONEPAT",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "HR7",
+     "name": "THANESAR",
+     "onboarded": "22-JUN-2017"
+    },
+    {
+     "code": "HR23",
+     "name": "TOHANA",
+     "onboarded": "07-JUN-2017"
+    },
+    {
+     "code": "HR48",
+     "name": "TOSHAM",
+     "onboarded": "01-JUN-2017"
+    }
+   ]
+  },
+  {
+   "code": "JH",
+   "name": "Jharkhand",
+   "offices": [
+    {
+     "code": "JH201",
+     "name": "Authorised Testing  Centre (TUV SUD), Ranchi",
+     "onboarded": "24-AUG-2018"
+    },
+    {
+     "code": "JH202",
+     "name": "Authorized Fitness Centre(VAHAN),Dhanbad",
+     "onboarded": "24-SEP-2019"
+    },
+    {
+     "code": "JH9",
+     "name": "BOKARO",
+     "onboarded": "24-JAN-2017"
+    },
+    {
+     "code": "JH13",
+     "name": "CHATRA",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH15",
+     "name": "DEOGHAR",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH10",
+     "name": "DHANBAD",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH4",
+     "name": "DTO OFFICE DUMKA",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH5",
+     "name": "EAST SINGHBHUM (JAMSHEDPUR)",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH14",
+     "name": "GARHWA",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH11",
+     "name": "GIRIDIH",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH17",
+     "name": "GODDA",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH7",
+     "name": "GUMLA",
+     "onboarded": "29-JUN-2016"
+    },
+    {
+     "code": "JH2",
+     "name": "HAZARIBAG",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH21",
+     "name": "JAMTARA",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH23",
+     "name": "KHUNTI",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH12",
+     "name": "KODERMA",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH19",
+     "name": "LATEHAR",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH8",
+     "name": "LOHARDAGA",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH203",
+     "name": "M/s Auto Fitness Centre,Ranchi",
+     "onboarded": "13-NOV-2019"
+    },
+    {
+     "code": "JH205",
+     "name": "M/s Auto Tech Vehicle Fitness,Ranchi",
+     "onboarded": "05-AUG-2021"
+    },
+    {
+     "code": "JH206",
+     "name": "M/S Global Automated Fitness,Hazaribag",
+     "onboarded": "11-AUG-2023"
+    },
+    {
+     "code": "JH204",
+     "name": "M/s Universal Automated Fitness Centre, East Singhbhum",
+     "onboarded": "09-MAR-2021"
+    },
+    {
+     "code": "JH16",
+     "name": "PAKUR",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH3",
+     "name": "PALAMU",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH24",
+     "name": "RAMGARH",
+     "onboarded": "14-MAR-2016"
+    },
+    {
+     "code": "JH1",
+     "name": "RANCHI",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH18",
+     "name": "SAHEBGANJ",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH22",
+     "name": "SARAIKELA-KHARSAWAN",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH20",
+     "name": "SIMDEGA",
+     "onboarded": "19-JAN-2017"
+    },
+    {
+     "code": "JH99",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "15-FEB-2022"
+    },
+    {
+     "code": "JH6",
+     "name": "WEST SINGHBHUM (CHAIBASA)",
+     "onboarded": "19-JAN-2017"
+    }
+   ]
+  },
+  {
+   "code": "JK",
+   "name": "Jammu and Kashmir",
+   "offices": [
+    {
+     "code": "JK3",
+     "name": "ANANTNAG ARTO",
+     "onboarded": "24-OCT-2016"
+    },
+    {
+     "code": "JK15",
+     "name": "BANDIPORA ARTO",
+     "onboarded": "29-FEB-2016"
+    },
+    {
+     "code": "JK5",
+     "name": "BARAMULLA ARTO",
+     "onboarded": "07-DEC-2016"
+    },
+    {
+     "code": "JK4",
+     "name": "BUDGAM ARTO",
+     "onboarded": "16-MAY-2016"
+    },
+    {
+     "code": "JK6",
+     "name": "DODA ARTO",
+     "onboarded": "05-SEP-2016"
+    },
+    {
+     "code": "JK16",
+     "name": "GANDERBAL ARTO",
+     "onboarded": "18-MAY-2016"
+    },
+    {
+     "code": "JK2",
+     "name": "JAMMU RTO",
+     "onboarded": "01-DEC-2016"
+    },
+    {
+     "code": "JK8",
+     "name": "KATHUA RTO",
+     "onboarded": "22-SEP-2016"
+    },
+    {
+     "code": "JK17",
+     "name": "KISHTWAR ARTO",
+     "onboarded": "18-NOV-2016"
+    },
+    {
+     "code": "JK18",
+     "name": "KULGAM ARTO",
+     "onboarded": "21-APR-2016"
+    },
+    {
+     "code": "JK9",
+     "name": "KUPWARA ARTO",
+     "onboarded": "25-NOV-2016"
+    },
+    {
+     "code": "JK12",
+     "name": "POONCH ARTO",
+     "onboarded": "08-FEB-2017"
+    },
+    {
+     "code": "JK13",
+     "name": "PULWAMA ARTO",
+     "onboarded": "29-FEB-2016"
+    },
+    {
+     "code": "JK11",
+     "name": "RAJOURI ARTO",
+     "onboarded": "09-DEC-2016"
+    },
+    {
+     "code": "JK19",
+     "name": "RAMBAN ARTO",
+     "onboarded": "07-APR-2016"
+    },
+    {
+     "code": "JK20",
+     "name": "REASI ARTO",
+     "onboarded": "29-FEB-2016"
+    },
+    {
+     "code": "JK21",
+     "name": "SAMBA ARTO",
+     "onboarded": "29-FEB-2016"
+    },
+    {
+     "code": "JK22",
+     "name": "SHOPIAN ARTO",
+     "onboarded": "08-NOV-2016"
+    },
+    {
+     "code": "JK1",
+     "name": "SRINAGAR RTO",
+     "onboarded": "12-NOV-2016"
+    },
+    {
+     "code": "JK999",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "04-MAY-2021"
+    },
+    {
+     "code": "JK14",
+     "name": "UDHAMPUR ARTO",
+     "onboarded": "12-SEP-2016"
+    }
+   ]
+  },
+  {
+   "code": "KA",
+   "name": "Karnataka",
+   "offices": [
+    {
+     "code": "KA71",
+     "name": "ATHANI ARTO",
+     "onboarded": "03-AUG-2020"
+    },
+    {
+     "code": "KA29",
+     "name": "BAGALKOT  RTO",
+     "onboarded": "29-SEP-2018"
+    },
+    {
+     "code": "KA24",
+     "name": "BAILHONGAL  RTO",
+     "onboarded": "13-AUG-2018"
+    },
+    {
+     "code": "KA70",
+     "name": "BANTWALA ARTO",
+     "onboarded": "03-MAR-2018"
+    },
+    {
+     "code": "KA56",
+     "name": "BASAVAKALYAN ARTO",
+     "onboarded": "01-AUG-2018"
+    },
+    {
+     "code": "KA34",
+     "name": "BELLARY  RTO",
+     "onboarded": "31-JUL-2018"
+    },
+    {
+     "code": "KA1",
+     "name": "BENGALURU CENTRAL  RTO",
+     "onboarded": "21-JAN-2019"
+    },
+    {
+     "code": "KA3",
+     "name": "BENGALURU EAST  RTO",
+     "onboarded": "04-FEB-2019"
+    },
+    {
+     "code": "KA4",
+     "name": "BENGALURU NORTH  RTO",
+     "onboarded": "28-JAN-2019"
+    },
+    {
+     "code": "KA5",
+     "name": "BENGALURU SOUTH  RTO",
+     "onboarded": "07-JAN-2019"
+    },
+    {
+     "code": "KA2",
+     "name": "BENGALURU WEST  RTO",
+     "onboarded": "26-DEC-2018"
+    },
+    {
+     "code": "KA39",
+     "name": "BHALKI  ARTO",
+     "onboarded": "31-JUL-2018"
+    },
+    {
+     "code": "KA38",
+     "name": "BIDAR  RTO",
+     "onboarded": "01-AUG-2018"
+    },
+    {
+     "code": "KA28",
+     "name": "BIJAPUR  RTO",
+     "onboarded": "29-SEP-2018"
+    },
+    {
+     "code": "KA10",
+     "name": "CHAMARAJANAGAR  RTO",
+     "onboarded": "23-JUL-2018"
+    },
+    {
+     "code": "KA59",
+     "name": "CHANDAPURA, BENGALURU RTO",
+     "onboarded": "08-FEB-2018"
+    },
+    {
+     "code": "KA40",
+     "name": "CHICKABALLAPUR  RTO",
+     "onboarded": "27-JUN-2018"
+    },
+    {
+     "code": "KA18",
+     "name": "CHIKKAMAGALURU RTO",
+     "onboarded": "12-JUN-2018"
+    },
+    {
+     "code": "KA23",
+     "name": "CHIKKODI  RTO",
+     "onboarded": "22-SEP-2018"
+    },
+    {
+     "code": "KA67",
+     "name": "CHINTAMANI ARTO",
+     "onboarded": "16-JUL-2018"
+    },
+    {
+     "code": "KA16",
+     "name": "CHITRADURGA  RTO",
+     "onboarded": "09-AUG-2018"
+    },
+    {
+     "code": "KA65",
+     "name": "DANDELI ARTO",
+     "onboarded": "28-SEP-2018"
+    },
+    {
+     "code": "KA17",
+     "name": "DAVANAGERE  RTO",
+     "onboarded": "02-JUL-2018"
+    },
+    {
+     "code": "KA43",
+     "name": "DEVANAHALLI  ARTO",
+     "onboarded": "28-JUN-2018"
+    },
+    {
+     "code": "KA63",
+     "name": "DHARWAD EAST RTO",
+     "onboarded": "25-SEP-2018"
+    },
+    {
+     "code": "KA25",
+     "name": "DHARWAD WEST RTO",
+     "onboarded": "25-SEP-2018"
+    },
+    {
+     "code": "KA51",
+     "name": "ELECTRONIC CITY  RTO",
+     "onboarded": "31-DEC-2018"
+    },
+    {
+     "code": "KA26",
+     "name": "GADAG  RTO",
+     "onboarded": "25-SEP-2018"
+    },
+    {
+     "code": "KA49",
+     "name": "GOKAK  ARTO",
+     "onboarded": "25-SEP-2018"
+    },
+    {
+     "code": "KA13",
+     "name": "HASSAN  RTO",
+     "onboarded": "09-JUL-2018"
+    },
+    {
+     "code": "KA27",
+     "name": "HAVERI  RTO",
+     "onboarded": "23-MAR-2018"
+    },
+    {
+     "code": "KA47",
+     "name": "HONNAVAR  ARTO",
+     "onboarded": "29-SEP-2018"
+    },
+    {
+     "code": "KA35",
+     "name": "HOSPET  RTO",
+     "onboarded": "28-JUL-2018"
+    },
+    {
+     "code": "KA45",
+     "name": "HUNSUR  ARTO",
+     "onboarded": "11-JUL-2018"
+    },
+    {
+     "code": "KA48",
+     "name": "JAMKHANDI  ARTO",
+     "onboarded": "21-DEC-2018"
+    },
+    {
+     "code": "KA41",
+     "name": "JNANABHARATHI  RTO",
+     "onboarded": "24-JAN-2019"
+    },
+    {
+     "code": "KA32",
+     "name": "KALABURAGI  RTO",
+     "onboarded": "25-JUL-2018"
+    },
+    {
+     "code": "KA30",
+     "name": "KARWAR  RTO",
+     "onboarded": "29-SEP-2018"
+    },
+    {
+     "code": "KA8",
+     "name": "K G F  ARTO",
+     "onboarded": "21-JUN-2018"
+    },
+    {
+     "code": "KA7",
+     "name": "KOLAR  RTO",
+     "onboarded": "21-JUN-2018"
+    },
+    {
+     "code": "KA37",
+     "name": "KOPPAL  RTO",
+     "onboarded": "02-AUG-2018"
+    },
+    {
+     "code": "KA53",
+     "name": "KRISHNARAJAPURAM  RTO",
+     "onboarded": "06-FEB-2019"
+    },
+    {
+     "code": "KA64",
+     "name": "MADHUGIRI, TUMAKURU ARTO",
+     "onboarded": "22-FEB-2019"
+    },
+    {
+     "code": "KA12",
+     "name": "MADIKERI  RTO",
+     "onboarded": "23-JUL-2018"
+    },
+    {
+     "code": "KA11",
+     "name": "MANDYA  RTO",
+     "onboarded": "21-JUL-2018"
+    },
+    {
+     "code": "KA19",
+     "name": "MANGALORE  RTO",
+     "onboarded": "27-MAR-2018"
+    },
+    {
+     "code": "KA55",
+     "name": "MYSURU  EAST  RTO",
+     "onboarded": "12-JUL-2018"
+    },
+    {
+     "code": "KA9",
+     "name": "MYSURU WEST  RTO",
+     "onboarded": "12-JUL-2018"
+    },
+    {
+     "code": "KA54",
+     "name": "NAGAMANGALA  RTO",
+     "onboarded": "23-JUL-2018"
+    },
+    {
+     "code": "KA52",
+     "name": "NELAMANGALA  RTO",
+     "onboarded": "13-AUG-2018"
+    },
+    {
+     "code": "KA21",
+     "name": "PUTTUR  RTO",
+     "onboarded": "27-MAR-2018"
+    },
+    {
+     "code": "KA36",
+     "name": "RAICHUR  RTO",
+     "onboarded": "27-JUL-2018"
+    },
+    {
+     "code": "KA42",
+     "name": "RAMANAGAR  RTO",
+     "onboarded": "02-JAN-2018"
+    },
+    {
+     "code": "KA69",
+     "name": "RAMDURGA ARTO",
+     "onboarded": "19-JUL-2018"
+    },
+    {
+     "code": "KA68",
+     "name": "RANIBENNUR ARTO",
+     "onboarded": "24-FEB-2018"
+    },
+    {
+     "code": "KA22",
+     "name": "REGIONAL TRANSPORT OFFICE BELAGAVI",
+     "onboarded": "20-SEP-2018"
+    },
+    {
+     "code": "KA15",
+     "name": "SAGAR  ARTO",
+     "onboarded": "29-JUN-2018"
+    },
+    {
+     "code": "KA46",
+     "name": "SAKALESHPURA  ARTO",
+     "onboarded": "09-JUL-2018"
+    },
+    {
+     "code": "KA14",
+     "name": "SHIMOGA  RTO",
+     "onboarded": "29-JUN-2018"
+    },
+    {
+     "code": "KA31",
+     "name": "SIRSI  RTO",
+     "onboarded": "29-SEP-2018"
+    },
+    {
+     "code": "KA99",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "15-APR-2021"
+    },
+    {
+     "code": "KA57",
+     "name": "STU AND AUTORIKSHAW,  SHANTHINAGAR RTO",
+     "onboarded": "26-APR-2021"
+    },
+    {
+     "code": "KA66",
+     "name": "TARIKERE, CHIKKAMAGALURU ARTO",
+     "onboarded": "12-JUN-2018"
+    },
+    {
+     "code": "KA44",
+     "name": "TIPTUR  ARTO",
+     "onboarded": "28-JUN-2018"
+    },
+    {
+     "code": "KA6",
+     "name": "TUMKUR  RTO",
+     "onboarded": "25-JUN-2018"
+    },
+    {
+     "code": "KA20",
+     "name": "UDUPI  RTO",
+     "onboarded": "14-JUN-2018"
+    },
+    {
+     "code": "KA33",
+     "name": "YADGIRI  RTO",
+     "onboarded": "26-JUL-2018"
+    },
+    {
+     "code": "KA50",
+     "name": "YALAHANKA  RTO",
+     "onboarded": "31-JAN-2019"
+    }
+   ]
+  },
+  {
+   "code": "KL",
+   "name": "Kerala",
+   "offices": [
+    {
+     "code": "KL26",
+     "name": "ADOOR SRTO",
+     "onboarded": "27-MAR-2019"
+    },
+    {
+     "code": "KL4",
+     "name": "ALAPPUZHA RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL49",
+     "name": "ALATHUR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL41",
+     "name": "ALUVA SRTO",
+     "onboarded": "23-MAR-2019"
+    },
+    {
+     "code": "KL63",
+     "name": "ANGAMALI SRTO",
+     "onboarded": "23-MAR-2019"
+    },
+    {
+     "code": "KL16",
+     "name": "ATTINGAL RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL82",
+     "name": "CHADAYAMANGALA SRTO",
+     "onboarded": "28-SEP-2020"
+    },
+    {
+     "code": "KL64",
+     "name": "CHALAKKUDY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL33",
+     "name": "CHANGANACHERRY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL30",
+     "name": "CHENGANNUR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL32",
+     "name": "CHERTHALA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL70",
+     "name": "CHITTUR SRTO",
+     "onboarded": "23-MAR-2019"
+    },
+    {
+     "code": "KL68",
+     "name": "DEVIKULAM SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL7",
+     "name": "ERNAKULAM RTO",
+     "onboarded": "14-MAR-2019"
+    },
+    {
+     "code": "KL46",
+     "name": "GURUVAYUR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL6",
+     "name": "IDUKKI RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL45",
+     "name": "IRINJALAKUDA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL78",
+     "name": "IRITTY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL60",
+     "name": "KANHANGAD SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL34",
+     "name": "KANJIRAPPALLY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL13",
+     "name": "KANNUR RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL23",
+     "name": "KARUNAGAPPALLY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL14",
+     "name": "KASARGODE RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL74",
+     "name": "KATTAKADA SRTO",
+     "onboarded": "29-MAR-2019"
+    },
+    {
+     "code": "KL29",
+     "name": "KAYAMKULAM SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL22",
+     "name": "KAZHAKUTTOM SRTO",
+     "onboarded": "29-MAR-2019"
+    },
+    {
+     "code": "KL47",
+     "name": "KODUNGALLUR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL57",
+     "name": "KODUVALLY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL56",
+     "name": "KOILANDY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL2",
+     "name": "KOLLAM RTO",
+     "onboarded": "15-MAR-2019"
+    },
+    {
+     "code": "KL84",
+     "name": "KONDOTTY SRTO",
+     "onboarded": "28-SEP-2020"
+    },
+    {
+     "code": "KL83",
+     "name": "KONNI SRTO",
+     "onboarded": "06-JUL-2020"
+    },
+    {
+     "code": "KL44",
+     "name": "KOTHAMANGALAM SRTO",
+     "onboarded": "23-MAR-2019"
+    },
+    {
+     "code": "KL24",
+     "name": "KOTTARAKKARA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL5",
+     "name": "KOTTAYAM RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL11",
+     "name": "KOZHIKODE RTO",
+     "onboarded": "15-MAR-2019"
+    },
+    {
+     "code": "KL61",
+     "name": "KUNNATHUR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL66",
+     "name": "KUTTANADU SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL10",
+     "name": "MALAPPURAM RTO",
+     "onboarded": "20-MAR-2019"
+    },
+    {
+     "code": "KL28",
+     "name": "MALLAPPALLY SRTO",
+     "onboarded": "27-MAR-2019"
+    },
+    {
+     "code": "KL72",
+     "name": "MANANTHAVADY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL50",
+     "name": "MANNARGHAT SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL43",
+     "name": "MATTANCHERRY SRTO",
+     "onboarded": "23-MAR-2019"
+    },
+    {
+     "code": "KL31",
+     "name": "MAVELIKKARA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL17",
+     "name": "MUVATTUPUZHA RTO",
+     "onboarded": "15-MAR-2019"
+    },
+    {
+     "code": "KL76",
+     "name": "NANMANDA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL15",
+     "name": "NATIONALISED SECTOR(TVPM) RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL21",
+     "name": "NEDUMANGADU SRTO",
+     "onboarded": "29-MAR-2019"
+    },
+    {
+     "code": "KL20",
+     "name": "NEYYATTINKARA SRTO",
+     "onboarded": "29-MAR-2019"
+    },
+    {
+     "code": "KL71",
+     "name": "NILAMBUR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL42",
+     "name": "NORTH PARUR SRTO",
+     "onboarded": "23-MAR-2019"
+    },
+    {
+     "code": "KL51",
+     "name": "OTTAPPALAM SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL35",
+     "name": "PALAI SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL9",
+     "name": "PALAKKAD RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL19",
+     "name": "PARASSALA SRTO",
+     "onboarded": "29-MAR-2019"
+    },
+    {
+     "code": "KL3",
+     "name": "PATHANAMTHITTA RTO",
+     "onboarded": "20-MAR-2019"
+    },
+    {
+     "code": "KL80",
+     "name": "PATHANAPURAM SRTO",
+     "onboarded": "28-SEP-2020"
+    },
+    {
+     "code": "KL52",
+     "name": "PATTAMBI SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL86",
+     "name": "PAYYANNUR SRTO",
+     "onboarded": "28-SEP-2020"
+    },
+    {
+     "code": "KL77",
+     "name": "PERAMBRA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL53",
+     "name": "PERINTHALMANNA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL40",
+     "name": "PERUMBAVUR SRTO",
+     "onboarded": "23-MAR-2019"
+    },
+    {
+     "code": "KL54",
+     "name": "PONNANI SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL25",
+     "name": "PUNALUR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL85",
+     "name": "RAMANATTUKARA (FEROKE) SRTO",
+     "onboarded": "28-SEP-2020"
+    },
+    {
+     "code": "KL62",
+     "name": "RANNI SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL73",
+     "name": "SULTHANBATHERY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL99",
+     "name": "TC OFFICE - STA OFFICE",
+     "onboarded": "14-MAR-2019"
+    },
+    {
+     "code": "KL58",
+     "name": "THALASSERY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL59",
+     "name": "THALIPARAMBA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL65",
+     "name": "THIRURANGADI SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL55",
+     "name": "THIRUR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL27",
+     "name": "THIRUVALLA SRTO",
+     "onboarded": "27-MAR-2019"
+    },
+    {
+     "code": "KL38",
+     "name": "THODUPUZHA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL75",
+     "name": "THRIPRAYAR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL8",
+     "name": "THRISSUR RTO",
+     "onboarded": "18-MAR-2019"
+    },
+    {
+     "code": "KL39",
+     "name": "TRIPUNITHURA SRTO",
+     "onboarded": "23-MAR-2019"
+    },
+    {
+     "code": "KL1",
+     "name": "TRIVANDRUM RTO",
+     "onboarded": "21-FEB-2019"
+    },
+    {
+     "code": "KL69",
+     "name": "UDUMBANCHOLA SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL67",
+     "name": "UZHAVOOR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL18",
+     "name": "VADAKARA RTO",
+     "onboarded": "15-MAR-2019"
+    },
+    {
+     "code": "KL36",
+     "name": "VAIKOM SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL37",
+     "name": "VANDIPERIYAR SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL81",
+     "name": "VARKALA SRTO",
+     "onboarded": "10-JUL-2020"
+    },
+    {
+     "code": "KL79",
+     "name": "VELLARIKUNDU SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL48",
+     "name": "WADAKKANCHERRY SRTO",
+     "onboarded": "30-MAR-2019"
+    },
+    {
+     "code": "KL12",
+     "name": "WAYANAD RTO",
+     "onboarded": "15-MAR-2019"
+    }
+   ]
+  },
+  {
+   "code": "LA",
+   "name": "Ladakh",
+   "offices": [
+    {
+     "code": "LA1",
+     "name": "KARGIL ARTO",
+     "onboarded": "23-JUL-2018"
+    },
+    {
+     "code": "LA2",
+     "name": "LEH ARTO",
+     "onboarded": "11-MAR-2018"
+    },
+    {
+     "code": "LA999",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "04-MAY-2021"
+    }
+   ]
+  },
+  {
+   "code": "LD",
+   "name": "Lakshadweep",
+   "offices": [
+    {
+     "code": "LD2",
+     "name": "AGATTI",
+     "onboarded": "25-SEP-2025"
+    },
+    {
+     "code": "LD3",
+     "name": "AMINI",
+     "onboarded": "23-DEC-2024"
+    },
+    {
+     "code": "LD4",
+     "name": "ANDROTH",
+     "onboarded": "06-NOV-2024"
+    },
+    {
+     "code": "LD5",
+     "name": "CHETLAT",
+     "onboarded": "06-FEB-2025"
+    },
+    {
+     "code": "LD6",
+     "name": "KADMAT",
+     "onboarded": "31-OCT-2025"
+    },
+    {
+     "code": "LD7",
+     "name": "KALPENI",
+     "onboarded": "09-MAY-2025"
+    },
+    {
+     "code": "LD1",
+     "name": "KAVARATTI",
+     "onboarded": "13-JUN-2024"
+    },
+    {
+     "code": "LD8",
+     "name": "KILTAN",
+     "onboarded": "11-FEB-2026"
+    },
+    {
+     "code": "LD9",
+     "name": "MINICOY",
+     "onboarded": "06-NOV-2024"
+    }
+   ]
+  },
+  {
+   "code": "MH",
+   "name": "Maharashtra",
+   "offices": [
+    {
+     "code": "MH45",
+     "name": "AKLUJ",
+     "onboarded": "03-APR-2017"
+    },
+    {
+     "code": "MH44",
+     "name": "AMBEJOGAI",
+     "onboarded": "02-MAY-2017"
+    },
+    {
+     "code": "MH27",
+     "name": "AMRAWATI",
+     "onboarded": "21-JAN-2017"
+    },
+    {
+     "code": "MH42",
+     "name": "BARAMATI",
+     "onboarded": "10-MAR-2017"
+    },
+    {
+     "code": "MH23",
+     "name": "BEED",
+     "onboarded": "17-MAR-2017"
+    },
+    {
+     "code": "MH54",
+     "name": "BHADGAON",
+     "onboarded": "20-MAR-2024"
+    },
+    {
+     "code": "MH36",
+     "name": "BHANDARA",
+     "onboarded": "12-APR-2017"
+    },
+    {
+     "code": "MH28",
+     "name": "BULDHANA",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "MH52",
+     "name": "CHALISGAON",
+     "onboarded": "05-MAR-2024"
+    },
+    {
+     "code": "MH20",
+     "name": "CHHATRAPATI SAMBHAJINAGAR",
+     "onboarded": "20-OCT-2016"
+    },
+    {
+     "code": "MH202",
+     "name": "Chiplun Chiplun Track",
+     "onboarded": "04-DEC-2019"
+    },
+    {
+     "code": "MH25",
+     "name": "DHARASHIV",
+     "onboarded": "31-OCT-2017"
+    },
+    {
+     "code": "MH18",
+     "name": "DHULE",
+     "onboarded": "03-JAN-2017"
+    },
+    {
+     "code": "MH38",
+     "name": "DY REGIONAL TRANSPORT OFFICE, HINGOLI",
+     "onboarded": "15-JUL-2017"
+    },
+    {
+     "code": "MH58",
+     "name": "Dy.REGIONAL TRANSPORT OFFICE,MIRA BHAYANDAR",
+     "onboarded": "07-MAY-2025"
+    },
+    {
+     "code": "MH8",
+     "name": "DY RTO RATNAGIRI",
+     "onboarded": "10-APR-2017"
+    },
+    {
+     "code": "MH33",
+     "name": "GADCHIROLI",
+     "onboarded": "18-APR-2017"
+    },
+    {
+     "code": "MH35",
+     "name": "GONDHIA",
+     "onboarded": "11-APR-2017"
+    },
+    {
+     "code": "MH51",
+     "name": "ICHALKARANJI",
+     "onboarded": "07-MAR-2024"
+    },
+    {
+     "code": "MH21",
+     "name": "JALANA",
+     "onboarded": "03-AUG-2017"
+    },
+    {
+     "code": "MH5",
+     "name": "KALYAN",
+     "onboarded": "11-MAY-2017"
+    },
+    {
+     "code": "MH50",
+     "name": "KARAD",
+     "onboarded": "20-MAR-2017"
+    },
+    {
+     "code": "MH56",
+     "name": "KHAMGAON",
+     "onboarded": "15-APR-2025"
+    },
+    {
+     "code": "MH9",
+     "name": "KOLHAPUR",
+     "onboarded": "02-MAR-2017"
+    },
+    {
+     "code": "MH41",
+     "name": "MALEGAON",
+     "onboarded": "23-AUG-2017"
+    },
+    {
+     "code": "MH1",
+     "name": "MUMBAI (CENTRAL)",
+     "onboarded": "15-DEC-2016"
+    },
+    {
+     "code": "MH3",
+     "name": "MUMBAI (EAST)",
+     "onboarded": "13-DEC-2016"
+    },
+    {
+     "code": "MH2",
+     "name": "MUMBAI (WEST)",
+     "onboarded": "21-APR-2017"
+    },
+    {
+     "code": "MH49",
+     "name": "NAGPUR (EAST)",
+     "onboarded": "17-APR-2017"
+    },
+    {
+     "code": "MH40",
+     "name": "NAGPUR (RURAL)",
+     "onboarded": "17-JAN-2017"
+    },
+    {
+     "code": "MH31",
+     "name": "NAGPUR (U)",
+     "onboarded": "18-JAN-2017"
+    },
+    {
+     "code": "MH26",
+     "name": "NANDED",
+     "onboarded": "12-JAN-2017"
+    },
+    {
+     "code": "MH39",
+     "name": "NANDURBAR",
+     "onboarded": "02-MAY-2017"
+    },
+    {
+     "code": "MH15",
+     "name": "NASHIK",
+     "onboarded": "05-JAN-2017"
+    },
+    {
+     "code": "MH46",
+     "name": "PANVEL",
+     "onboarded": "31-JAN-2017"
+    },
+    {
+     "code": "MH22",
+     "name": "PARBHANI",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "MH6",
+     "name": "PEN (RAIGAD)",
+     "onboarded": "16-MAY-2017"
+    },
+    {
+     "code": "MH53",
+     "name": "PHALTAN",
+     "onboarded": "03-SEP-2024"
+    },
+    {
+     "code": "MH12",
+     "name": "PUNE",
+     "onboarded": "25-JAN-2017"
+    },
+    {
+     "code": "MH16",
+     "name": "RTO AHILYANAGAR",
+     "onboarded": "16-MAR-2017"
+    },
+    {
+     "code": "MH30",
+     "name": "RTO AKOLA",
+     "onboarded": "20-FEB-2017"
+    },
+    {
+     "code": "MH47",
+     "name": "R.T.O.BORIVALI",
+     "onboarded": "21-APR-2017"
+    },
+    {
+     "code": "MH34",
+     "name": "RTO CHANDRAPUR",
+     "onboarded": "25-APR-2017"
+    },
+    {
+     "code": "MH19",
+     "name": "RTO JALGAON",
+     "onboarded": "24-MAR-2017"
+    },
+    {
+     "code": "MH24",
+     "name": "RTO LATUR",
+     "onboarded": "15-MAR-2017"
+    },
+    {
+     "code": "MH203",
+     "name": "RTO MH04-Mira Bhayander FitnessTrack",
+     "onboarded": "01-MAY-2022"
+    },
+    {
+     "code": "MH14",
+     "name": "RTO PIMPRI CHINCHWAD",
+     "onboarded": "06-FEB-2017"
+    },
+    {
+     "code": "MH11",
+     "name": "RTO SATARA",
+     "onboarded": "04-MAR-2017"
+    },
+    {
+     "code": "MH13",
+     "name": "RTO SOLAPUR",
+     "onboarded": "05-APR-2017"
+    },
+    {
+     "code": "MH10",
+     "name": "SANGLI",
+     "onboarded": "03-MAR-2017"
+    },
+    {
+     "code": "MH7",
+     "name": "SINDHUDURG(KUDAL)",
+     "onboarded": "10-APR-2017"
+    },
+    {
+     "code": "MH17",
+     "name": "SRIRAMPUR",
+     "onboarded": "22-MAR-2017"
+    },
+    {
+     "code": "MH99",
+     "name": "TC OFFICE",
+     "onboarded": "06-JUN-2018"
+    },
+    {
+     "code": "MH4",
+     "name": "THANE",
+     "onboarded": "08-MAR-2017"
+    },
+    {
+     "code": "MH55",
+     "name": "UDGIR",
+     "onboarded": "28-AUG-2024"
+    },
+    {
+     "code": "MH57",
+     "name": "VAIJAPUR",
+     "onboarded": "06-JUN-2025"
+    },
+    {
+     "code": "MH48",
+     "name": "VASAI",
+     "onboarded": "08-JUN-2017"
+    },
+    {
+     "code": "MH43",
+     "name": "VASHI (NEW MUMBAI)",
+     "onboarded": "07-JUL-2016"
+    },
+    {
+     "code": "MH32",
+     "name": "WARDHA",
+     "onboarded": "06-APR-2017"
+    },
+    {
+     "code": "MH37",
+     "name": "WASHIM",
+     "onboarded": "11-APR-2017"
+    },
+    {
+     "code": "MH29",
+     "name": "YAWATMAL",
+     "onboarded": "07-JUL-2017"
+    }
+   ]
+  },
+  {
+   "code": "ML",
+   "name": "Meghalaya",
+   "offices": [
+    {
+     "code": "ML14",
+     "name": "AMPATI",
+     "onboarded": "03-NOV-2017"
+    },
+    {
+     "code": "ML9",
+     "name": "BAGHMARA",
+     "onboarded": "02-FEB-2017"
+    },
+    {
+     "code": "ML98",
+     "name": "Commissioner of Transport - null98( 07-MAY-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "ML4",
+     "name": "JOWAI",
+     "onboarded": "03-AUG-2017"
+    },
+    {
+     "code": "ML11",
+     "name": "KHLIEHRIAT",
+     "onboarded": "11-JUL-2017"
+    },
+    {
+     "code": "ML15",
+     "name": "MAIRANG",
+     "onboarded": "05-JUL-2022"
+    },
+    {
+     "code": "ML12",
+     "name": "MAWKYRWAT",
+     "onboarded": "26-FEB-2018"
+    },
+    {
+     "code": "ML10",
+     "name": "NONGPOH",
+     "onboarded": "06-MAR-2017"
+    },
+    {
+     "code": "ML6",
+     "name": "NONGSTOIN",
+     "onboarded": "08-DEC-2017"
+    },
+    {
+     "code": "ML13",
+     "name": "RESUBELPARA",
+     "onboarded": "19-DEC-2017"
+    },
+    {
+     "code": "ML5",
+     "name": "SHILLONG",
+     "onboarded": "29-FEB-2016"
+    },
+    {
+     "code": "ML99",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "28-NOV-2017"
+    },
+    {
+     "code": "ML8",
+     "name": "TURA",
+     "onboarded": "31-JAN-2017"
+    },
+    {
+     "code": "ML7",
+     "name": "WILLIAMNAGAR",
+     "onboarded": "14-AUG-2017"
+    }
+   ]
+  },
+  {
+   "code": "MN",
+   "name": "Manipur",
+   "offices": [
+    {
+     "code": "MN5",
+     "name": "BISHNUPUR",
+     "onboarded": "27-AUG-2018"
+    },
+    {
+     "code": "MN9",
+     "name": "CHANDEL",
+     "onboarded": "27-OCT-2021"
+    },
+    {
+     "code": "MN2",
+     "name": "CHURACHANDPUR",
+     "onboarded": "11-APR-2018"
+    },
+    {
+     "code": "MN14",
+     "name": "DTO, JIRIBAM",
+     "onboarded": "29-AUG-2025"
+    },
+    {
+     "code": "MN13",
+     "name": "DTO, KAKCHING",
+     "onboarded": "29-AUG-2025"
+    },
+    {
+     "code": "MN12",
+     "name": "DTO, KAMJONG",
+     "onboarded": "13-FEB-2025"
+    },
+    {
+     "code": "MN15",
+     "name": "DTO, NONEY",
+     "onboarded": "29-AUG-2025"
+    },
+    {
+     "code": "MN16",
+     "name": "DTO, PHERZAWL",
+     "onboarded": "29-AUG-2025"
+    },
+    {
+     "code": "MN6",
+     "name": "IMPHAL EAST",
+     "onboarded": "26-SEP-2018"
+    },
+    {
+     "code": "MN1",
+     "name": "IMPHAL WEST",
+     "onboarded": "09-MAY-2017"
+    },
+    {
+     "code": "MN3",
+     "name": "KANGPOKPI",
+     "onboarded": "20-AUG-2018"
+    },
+    {
+     "code": "MN8",
+     "name": "SENAPATI",
+     "onboarded": "11-OCT-2018"
+    },
+    {
+     "code": "MN99",
+     "name": "STA MANIPUR",
+     "onboarded": "08-SEP-2020"
+    },
+    {
+     "code": "MN10",
+     "name": "TAMENGLONG",
+     "onboarded": "27-OCT-2021"
+    },
+    {
+     "code": "MN11",
+     "name": "TENGNOUPAL",
+     "onboarded": "05-MAR-2023"
+    },
+    {
+     "code": "MN4",
+     "name": "THOUBAL",
+     "onboarded": "20-SEP-2018"
+    },
+    {
+     "code": "MN7",
+     "name": "UKHRUL",
+     "onboarded": "08-MAR-2018"
+    }
+   ]
+  },
+  {
+   "code": "MP",
+   "name": "Madhya Pradesh",
+   "offices": [
+    {
+     "code": "MP70",
+     "name": "AGAR MALWA RTO",
+     "onboarded": "25-JUL-2022"
+    },
+    {
+     "code": "MP69",
+     "name": "ALIRAJPUR DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP65",
+     "name": "ANUPPUR DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP67",
+     "name": "ASHOKNAGAR DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP46",
+     "name": "BADWANI DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP50",
+     "name": "BALAGHAT DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP48",
+     "name": "BETUL DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP30",
+     "name": "BHIND DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP4",
+     "name": "BHOPAL RTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP68",
+     "name": "BURHANPUR DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP16",
+     "name": "CHHATARPUR  ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP28",
+     "name": "CHHINDWARA ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP34",
+     "name": "DAMOH DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP32",
+     "name": "DATIA DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP41",
+     "name": "DEWAS DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP11",
+     "name": "DHAR ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP52",
+     "name": "DINDORI DTO",
+     "onboarded": "26-JUL-2022"
+    },
+    {
+     "code": "MP8",
+     "name": "GUNA DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP7",
+     "name": "GWALIOR RTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP47",
+     "name": "HARDA DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP5",
+     "name": "HOSANGABAD DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP9",
+     "name": "INDORE RTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP20",
+     "name": "JABALPUR RTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP45",
+     "name": "JHABUA DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP21",
+     "name": "KATNI ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP12",
+     "name": "KHANDWA ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP10",
+     "name": "KHARGONE ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP51",
+     "name": "MANDLA DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP14",
+     "name": "MANDSAUR ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP6",
+     "name": "MORENA DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP49",
+     "name": "NARSINGHPUR DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP44",
+     "name": "NEEMUCH DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP71",
+     "name": "NIWARI DTO",
+     "onboarded": "20-OCT-2023"
+    },
+    {
+     "code": "MP35",
+     "name": "PANNA DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP38",
+     "name": "RAISEN DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP39",
+     "name": "RAJGARH DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP43",
+     "name": "RATLAM DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP17",
+     "name": "REWA RTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP15",
+     "name": "SAGAR RTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP19",
+     "name": "SATNA ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP37",
+     "name": "SEHORE DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP22",
+     "name": "SEONI ARTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP18",
+     "name": "SHAHDOL RTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP42",
+     "name": "SHAJAPUR DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP31",
+     "name": "SHEOPUR DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP33",
+     "name": "SHIVPURI DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP53",
+     "name": "SIDHI DTO",
+     "onboarded": "26-JUL-2022"
+    },
+    {
+     "code": "MP66",
+     "name": "SINGROLI DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP999",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "14-FEB-2023"
+    },
+    {
+     "code": "MP36",
+     "name": "TIKAMGARH DTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP13",
+     "name": "UJJAIN RTO",
+     "onboarded": "23-JUL-2022"
+    },
+    {
+     "code": "MP54",
+     "name": "UMARIA DTO",
+     "onboarded": "26-JUL-2022"
+    },
+    {
+     "code": "MP40",
+     "name": "VIDISHA DTO",
+     "onboarded": "19-JUL-2022"
+    }
+   ]
+  },
+  {
+   "code": "MZ",
+   "name": "Mizoram",
+   "offices": [
+    {
+     "code": "MZ1",
+     "name": "AIZAWL DTO",
+     "onboarded": "29-AUG-2017"
+    },
+    {
+     "code": "MZ4",
+     "name": "CHAMPHAI",
+     "onboarded": "29-AUG-2017"
+    },
+    {
+     "code": "MZ11",
+     "name": "HNAHTHIAL",
+     "onboarded": "17-OCT-2025"
+    },
+    {
+     "code": "MZ10",
+     "name": "KHAWZAWL",
+     "onboarded": "14-OCT-2025"
+    },
+    {
+     "code": "MZ5",
+     "name": "KOLASIB",
+     "onboarded": "29-AUG-2017"
+    },
+    {
+     "code": "MZ7",
+     "name": "LAWNGTLAI",
+     "onboarded": "10-MAY-2018"
+    },
+    {
+     "code": "MZ2",
+     "name": "LUNGLEI",
+     "onboarded": "29-AUG-2017"
+    },
+    {
+     "code": "MZ8",
+     "name": "MAMIT",
+     "onboarded": "29-AUG-2017"
+    },
+    {
+     "code": "MZ3",
+     "name": "SAIHA",
+     "onboarded": "29-AUG-2017"
+    },
+    {
+     "code": "MZ9",
+     "name": "SAITUAL",
+     "onboarded": "29-AUG-2017"
+    },
+    {
+     "code": "MZ6",
+     "name": "SERCHHIP",
+     "onboarded": "29-AUG-2017"
+    },
+    {
+     "code": "MZ99",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "30-AUG-2017"
+    }
+   ]
+  },
+  {
+   "code": "NL",
+   "name": "Nagaland",
+   "offices": [
+    {
+     "code": "NL7",
+     "name": "DIMAPUR DTO",
+     "onboarded": "19-JUN-2018"
+    },
+    {
+     "code": "NL1",
+     "name": "KOHIMA RTO",
+     "onboarded": "16-SEP-2019"
+    },
+    {
+     "code": "NL2",
+     "name": "MOKOKCHUNG RTO",
+     "onboarded": "05-APR-2019"
+    },
+    {
+     "code": "NL4",
+     "name": "MON DTO",
+     "onboarded": "30-NOV-2018"
+    },
+    {
+     "code": "NL8",
+     "name": "PHEK DTO",
+     "onboarded": "16-NOV-2018"
+    },
+    {
+     "code": "NL99",
+     "name": "TRANSPORT COMMISSIONERATE",
+     "onboarded": "20-JUL-2021"
+    },
+    {
+     "code": "NL3",
+     "name": "TUENSANG DTO",
+     "onboarded": "05-NOV-2018"
+    },
+    {
+     "code": "NL5",
+     "name": "WOKHA DTO",
+     "onboarded": "04-OCT-2018"
+    },
+    {
+     "code": "NL6",
+     "name": "ZUNHEBOTO DTO",
+     "onboarded": "28-MAR-2019"
+    }
+   ]
+  },
+  {
+   "code": "OR",
+   "name": "Odisha",
+   "offices": [
+    {
+     "code": "OD901",
+     "name": "ARTO BADABIL",
+     "onboarded": "04-DEC-2017"
+    },
+    {
+     "code": "OD201",
+     "name": "ARTO KHORDHA",
+     "onboarded": "20-JAN-2018"
+    },
+    {
+     "code": "OD111",
+     "name": "ARTO RAIRANGPUR",
+     "onboarded": "08-NOV-2017"
+    },
+    {
+     "code": "OD19",
+     "name": "RTO ANUGOLA",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD3",
+     "name": "RTO BALANGIR",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD1",
+     "name": "RTO BALESHWAR",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "OD17",
+     "name": "RTO BARAGADA",
+     "onboarded": "04-DEC-2017"
+    },
+    {
+     "code": "OD22",
+     "name": "RTO BHADRAK",
+     "onboarded": "04-DEC-2017"
+    },
+    {
+     "code": "OD32",
+     "name": "RTO BHANJANAGAR",
+     "onboarded": "04-DEC-2017"
+    },
+    {
+     "code": "OD2",
+     "name": "RTO BHUBANESWAR",
+     "onboarded": "22-JAN-2018"
+    },
+    {
+     "code": "OD33",
+     "name": "RTO BHUBANESWAR-II",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "OD27",
+     "name": "RTO BOUDH",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "OD4",
+     "name": "RTO CHANDIKHOLE",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "OD28",
+     "name": "RTO DEBAGADA",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "OD6",
+     "name": "RTO DHENKANAL",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "OD20",
+     "name": "RTO GAJAPATI",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "OD7",
+     "name": "RTO GANJAM",
+     "onboarded": "04-DEC-2017"
+    },
+    {
+     "code": "OD21",
+     "name": "RTO JAGATSINGHPUR",
+     "onboarded": "04-DEC-2017"
+    },
+    {
+     "code": "OD34",
+     "name": "RTO JAJPUR",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "OD23",
+     "name": "RTO JHARSUGUDA",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "OD8",
+     "name": "RTO KALAHANDI",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "OD12",
+     "name": "RTO KANDHAMALA",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "OD5",
+     "name": "RTO KATAKA",
+     "onboarded": "31-MAY-2017"
+    },
+    {
+     "code": "OD29",
+     "name": "RTO KENDRAPADA",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "OD9",
+     "name": "RTO KENDUJHAR",
+     "onboarded": "04-DEC-2017"
+    },
+    {
+     "code": "OD10",
+     "name": "RTO KORAPUT",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD30",
+     "name": "RTO MALKANGIRI",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD11",
+     "name": "RTO MAYURBHANJ",
+     "onboarded": "08-NOV-2017"
+    },
+    {
+     "code": "OD24",
+     "name": "RTO NABARANGPUR",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "OD25",
+     "name": "RTO NAYAGADA",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD26",
+     "name": "RTO NUAPADA",
+     "onboarded": "06-NOV-2017"
+    },
+    {
+     "code": "OD13",
+     "name": "RTO PURI",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD14",
+     "name": "RTO RAURKELA",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD18",
+     "name": "RTO RAYAGADA",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD15",
+     "name": "RTO SAMBALPUR",
+     "onboarded": "04-DEC-2017"
+    },
+    {
+     "code": "OD31",
+     "name": "RTO SUBARNAPUR",
+     "onboarded": "08-NOV-2017"
+    },
+    {
+     "code": "OD16",
+     "name": "RTO SUNDARAGADA",
+     "onboarded": "08-NOV-2017"
+    },
+    {
+     "code": "OD35",
+     "name": "RTO TALACHER",
+     "onboarded": "25-DEC-2017"
+    },
+    {
+     "code": "OD99",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "24-APR-2018"
+    }
+   ]
+  },
+  {
+   "code": "PB",
+   "name": "Punjab",
+   "offices": [
+    {
+     "code": "PB1",
+     "name": "PUNJAB STA(RAC)/(AITP)",
+     "onboarded": "16-FEB-2018"
+    },
+    {
+     "code": "PB2",
+     "name": "RTO AMRITSAR",
+     "onboarded": "02-NOV-2017"
+    },
+    {
+     "code": "PB19",
+     "name": "RTO BARNALA",
+     "onboarded": "02-JAN-2018"
+    },
+    {
+     "code": "PB3",
+     "name": "RTO BATHINDA",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "PB4",
+     "name": "RTO FARIDKOT",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "PB23",
+     "name": "RTO FATEHGARH SAHIB",
+     "onboarded": "11-OCT-2017"
+    },
+    {
+     "code": "PB22",
+     "name": "RTO FAZILKA",
+     "onboarded": "10-NOV-2017"
+    },
+    {
+     "code": "PB5",
+     "name": "RTO FEROZPUR",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "PB6",
+     "name": "RTO GURDASPUR",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB7",
+     "name": "RTO HOSHIARPUR",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB8",
+     "name": "RTO JALANDHAR",
+     "onboarded": "30-OCT-2017"
+    },
+    {
+     "code": "PB9",
+     "name": "RTO KAPURTHALA",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB10",
+     "name": "RTO LUDHIANA",
+     "onboarded": "25-JAN-2018"
+    },
+    {
+     "code": "PB28",
+     "name": "RTO MALERKOTLA",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB31",
+     "name": "RTO MANSA",
+     "onboarded": "24-OCT-2017"
+    },
+    {
+     "code": "PB29",
+     "name": "RTO MOGA",
+     "onboarded": "18-OCT-2017"
+    },
+    {
+     "code": "PB30",
+     "name": "RTO MUKTSAR SAHIB",
+     "onboarded": "27-FEB-2018"
+    },
+    {
+     "code": "PB35",
+     "name": "RTO PATHANKOT",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB11",
+     "name": "RTO PATIALA",
+     "onboarded": "22-DEC-2017"
+    },
+    {
+     "code": "PB12",
+     "name": "RTO ROPAR",
+     "onboarded": "31-OCT-2017"
+    },
+    {
+     "code": "PB65",
+     "name": "RTO SAHIBZADA AJIT SINGH NAGAR",
+     "onboarded": "24-OCT-2017"
+    },
+    {
+     "code": "PB13",
+     "name": "RTO SANGRUR",
+     "onboarded": "13-NOV-2017"
+    },
+    {
+     "code": "PB32",
+     "name": "RTO SBS NAGAR",
+     "onboarded": "28-OCT-2017"
+    },
+    {
+     "code": "PB46",
+     "name": "RTO TARN TARAN",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB15",
+     "name": "SDM ABOHAR",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB94",
+     "name": "SDM ADAMPUR",
+     "onboarded": "26-OCT-2023"
+    },
+    {
+     "code": "PB82",
+     "name": "SDM AHMEDGARH",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB14",
+     "name": "SDM AJNALA",
+     "onboarded": "02-NOV-2017"
+    },
+    {
+     "code": "PB92",
+     "name": "SDM AMARGARH",
+     "onboarded": "22-OCT-2021"
+    },
+    {
+     "code": "PB48",
+     "name": "SDM AMLOH",
+     "onboarded": "04-OCT-2017"
+    },
+    {
+     "code": "PB89",
+     "name": "SDM AMRITSAR-2",
+     "onboarded": "02-NOV-2017"
+    },
+    {
+     "code": "PB16",
+     "name": "SDM ANANDPUR SAHIB",
+     "onboarded": "30-OCT-2017"
+    },
+    {
+     "code": "PB17",
+     "name": "SDM BABA BAKALA",
+     "onboarded": "02-NOV-2017"
+    },
+    {
+     "code": "PB69",
+     "name": "SDM BAGHA PURANA",
+     "onboarded": "18-OCT-2017"
+    },
+    {
+     "code": "PB20",
+     "name": "SDM BALACHAUR",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB78",
+     "name": "SDM BANGA",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB52",
+     "name": "SDM BASSI PATHANA",
+     "onboarded": "28-SEP-2017"
+    },
+    {
+     "code": "PB18",
+     "name": "SDM BATALA",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB84",
+     "name": "SDM BHAWNIGARH",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "PB88",
+     "name": "SDM BHIKHIWIND",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB57",
+     "name": "SDM BHOLATH",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB50",
+     "name": "SDM BUDHLADA",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB71",
+     "name": "SDM CHAMKAUR SAHIB",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB21",
+     "name": "SDM DASUYA",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB58",
+     "name": "SDM DERA BABA NANAK",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB70",
+     "name": "SDM DERA BASSI",
+     "onboarded": "17-OCT-2017"
+    },
+    {
+     "code": "PB76",
+     "name": "SDM DHARAMKOT",
+     "onboarded": "18-OCT-2017"
+    },
+    {
+     "code": "PB68",
+     "name": "SDM DHAR KALAN",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB59",
+     "name": "SDM DHURI",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB99",
+     "name": "SDM DINANAGAR",
+     "onboarded": "25-MAR-2019"
+    },
+    {
+     "code": "PB86",
+     "name": "SDM DIRBA",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB83",
+     "name": "SDM DUDHAN SADHAN",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB24",
+     "name": "SDM GARSHANKAR",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB60",
+     "name": "SDM GIDDARBAHA",
+     "onboarded": "13-OCT-2017"
+    },
+    {
+     "code": "PB77",
+     "name": "SDM GURU HAR SAHAI",
+     "onboarded": "24-OCT-2017"
+    },
+    {
+     "code": "PB25",
+     "name": "SDM JAGRAON",
+     "onboarded": "03-NOV-2017"
+    },
+    {
+     "code": "PB62",
+     "name": "SDM JAITO",
+     "onboarded": "24-OCT-2017"
+    },
+    {
+     "code": "PB61",
+     "name": "SDM JALALABAD",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB90",
+     "name": "SDM JALANDHAR-11",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB85",
+     "name": "SDM KALANAUR",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB63",
+     "name": "SDM KHADUR SAHIB",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB49",
+     "name": "SDM KHAMANO",
+     "onboarded": "26-SEP-2017"
+    },
+    {
+     "code": "PB26",
+     "name": "SDM KHANNA",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB27",
+     "name": "SDM KHARAR",
+     "onboarded": "23-OCT-2017"
+    },
+    {
+     "code": "PB79",
+     "name": "SDM KOTKAPURA",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "PB75",
+     "name": "SDM LEHRAGAGA",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB93",
+     "name": "SDM LOPOKE",
+     "onboarded": "26-OCT-2023"
+    },
+    {
+     "code": "PB91",
+     "name": "SDM LUDHIANA EAST",
+     "onboarded": "29-DEC-2017"
+    },
+    {
+     "code": "PB81",
+     "name": "SDM MAJITHA",
+     "onboarded": "28-OCT-2017"
+    },
+    {
+     "code": "PB53",
+     "name": "SDM MALOUT",
+     "onboarded": "17-OCT-2017"
+    },
+    {
+     "code": "PB80",
+     "name": "SDM MAUR MANDI",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "PB64",
+     "name": "SDM MOONAK",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB87",
+     "name": "SDM MORINDA",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB54",
+     "name": "SDM MUKERIAN",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB34",
+     "name": "SDM NABHA",
+     "onboarded": "13-OCT-2017"
+    },
+    {
+     "code": "PB33",
+     "name": "SDM NAKODAR",
+     "onboarded": "31-OCT-2017"
+    },
+    {
+     "code": "PB74",
+     "name": "SDM NANGAL",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB66",
+     "name": "SDM NIHAL SINGH WALA",
+     "onboarded": "18-OCT-2017"
+    },
+    {
+     "code": "PB72",
+     "name": "SDM PATRAN",
+     "onboarded": "11-OCT-2017"
+    },
+    {
+     "code": "PB38",
+     "name": "SDM PATTI",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB55",
+     "name": "SDM PAYAL",
+     "onboarded": "03-NOV-2017"
+    },
+    {
+     "code": "PB36",
+     "name": "SDM PHAGWARA",
+     "onboarded": "01-NOV-2017"
+    },
+    {
+     "code": "PB37",
+     "name": "SDM PHILLOUR",
+     "onboarded": "28-OCT-2017"
+    },
+    {
+     "code": "PB56",
+     "name": "SDM RAIKOT",
+     "onboarded": "20-NOV-2017"
+    },
+    {
+     "code": "PB39",
+     "name": "SDM RAJPURA",
+     "onboarded": "24-OCT-2017"
+    },
+    {
+     "code": "PB40",
+     "name": "SDM RAMPURA PHUL",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "PB42",
+     "name": "SDM SAMANA",
+     "onboarded": "11-OCT-2017"
+    },
+    {
+     "code": "PB43",
+     "name": "SDM SAMRALA",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB51",
+     "name": "SDM SARDULGARH",
+     "onboarded": "27-OCT-2017"
+    },
+    {
+     "code": "PB67",
+     "name": "SDM SHAHKOT",
+     "onboarded": "30-OCT-2017"
+    },
+    {
+     "code": "PB41",
+     "name": "SDM SULTANPUR LODHI",
+     "onboarded": "30-OCT-2017"
+    },
+    {
+     "code": "PB44",
+     "name": "SDM SUNAM",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "PB45",
+     "name": "SDM TALWANDI SABO",
+     "onboarded": "24-OCT-2017"
+    },
+    {
+     "code": "PB95",
+     "name": "SDM TANDA",
+     "onboarded": "29-AUG-2024"
+    },
+    {
+     "code": "PB73",
+     "name": "SDM TAPA",
+     "onboarded": "03-NOV-2017"
+    },
+    {
+     "code": "PB47",
+     "name": "SDM ZIRA",
+     "onboarded": "26-OCT-2017"
+    }
+   ]
+  },
+  {
+   "code": "PY",
+   "name": "Puducherry",
+   "offices": [
+    {
+     "code": "PY11",
+     "name": "BAHOUR",
+     "onboarded": "27-JAN-2017"
+    },
+    {
+     "code": "PY99",
+     "name": "CHECK POST",
+     "onboarded": "23-MAR-2018"
+    },
+    {
+     "code": "PY2",
+     "name": "KARAIKAL",
+     "onboarded": "16-APR-2018"
+    },
+    {
+     "code": "PY3",
+     "name": "MAHE",
+     "onboarded": "12-MAR-2018"
+    },
+    {
+     "code": "PY5",
+     "name": "OULGARET",
+     "onboarded": "06-FEB-2018"
+    },
+    {
+     "code": "PY1",
+     "name": "PUDUCHERRY",
+     "onboarded": "28-MAY-2018"
+    },
+    {
+     "code": "PY51",
+     "name": "THIRUBUVANAI(VILLIANUR)",
+     "onboarded": "27-JUN-2017"
+    },
+    {
+     "code": "PY4",
+     "name": "YANAM",
+     "onboarded": "03-MAR-2018"
+    }
+   ]
+  },
+  {
+   "code": "RJ",
+   "name": "Rajasthan",
+   "offices": [
+    {
+     "code": "RJ38",
+     "name": "ABU ROAD DTO",
+     "onboarded": "07-JAN-2019"
+    },
+    {
+     "code": "RJ260",
+     "name": "Adinath Fitness Center",
+     "onboarded": "01-JAN-2021"
+    },
+    {
+     "code": "RJ225",
+     "name": "Agarwal Fitness Center",
+     "onboarded": "15-JAN-2020"
+    },
+    {
+     "code": "RJ1",
+     "name": "AJMER RTO",
+     "onboarded": "13-APR-2017"
+    },
+    {
+     "code": "RJ267",
+     "name": "A&L Company",
+     "onboarded": "08-APR-2021"
+    },
+    {
+     "code": "RJ243",
+     "name": "Alwar Auto Mobile Fitness Center",
+     "onboarded": "11-SEP-2020"
+    },
+    {
+     "code": "RJ254",
+     "name": "Alwar Fitness Center",
+     "onboarded": "26-NOV-2020"
+    },
+    {
+     "code": "RJ2",
+     "name": "ALWAR RTO",
+     "onboarded": "19-APR-2018"
+    },
+    {
+     "code": "RJ62",
+     "name": "ANOOPGARH DTO",
+     "onboarded": "24-AUG-2026"
+    },
+    {
+     "code": "RJ218",
+     "name": "ARAVALI FITNESS TESTING CENTER",
+     "onboarded": "02-DEC-2019"
+    },
+    {
+     "code": "RJ257",
+     "name": "Arihant Vehicle Fitness Center",
+     "onboarded": "07-DEC-2020"
+    },
+    {
+     "code": "RJ261",
+     "name": "Atharva Enterprises",
+     "onboarded": "05-JAN-2021"
+    },
+    {
+     "code": "RJ280",
+     "name": "BALAJI ALLIANCE",
+     "onboarded": "07-APR-2022"
+    },
+    {
+     "code": "RJ210",
+     "name": "BALAJI FITNESS CENTER (BHILWARA)",
+     "onboarded": "15-OCT-2019"
+    },
+    {
+     "code": "RJ209",
+     "name": "BALAJI FITNESS CENTER (HANUMANGARH)",
+     "onboarded": "15-OCT-2019"
+    },
+    {
+     "code": "RJ39",
+     "name": "BALOTRA DTO",
+     "onboarded": "17-JUL-2019"
+    },
+    {
+     "code": "RJ3",
+     "name": "BANSWARA DTO",
+     "onboarded": "03-MAY-2018"
+    },
+    {
+     "code": "RJ276",
+     "name": "BANSWARA VEHICLE FITNESS CENTER",
+     "onboarded": "24-MAR-2022"
+    },
+    {
+     "code": "RJ28",
+     "name": "BARAN DTO",
+     "onboarded": "09-JAN-2018"
+    },
+    {
+     "code": "RJ4",
+     "name": "BARMER DTO",
+     "onboarded": "22-DEC-2017"
+    },
+    {
+     "code": "RJ36",
+     "name": "BEAWAR DTO",
+     "onboarded": "24-NOV-2017"
+    },
+    {
+     "code": "RJ5",
+     "name": "BHARATPUR RTO",
+     "onboarded": "12-JUL-2017"
+    },
+    {
+     "code": "RJ250",
+     "name": "Bharat Vahan Fitness Center",
+     "onboarded": "13-NOV-2020"
+    },
+    {
+     "code": "RJ6",
+     "name": "BHILWARA DTO",
+     "onboarded": "28-JUN-2017"
+    },
+    {
+     "code": "RJ46",
+     "name": "BHINMAL DTO",
+     "onboarded": "23-JUL-2019"
+    },
+    {
+     "code": "RJ40",
+     "name": "BHIWARI DTO",
+     "onboarded": "06-FEB-2018"
+    },
+    {
+     "code": "RJ7",
+     "name": "BIKANER RTO",
+     "onboarded": "02-MAY-2017"
+    },
+    {
+     "code": "RJ8",
+     "name": "BUNDI DTO",
+     "onboarded": "19-DEC-2017"
+    },
+    {
+     "code": "RJ9",
+     "name": "CHITTORGARH RTO",
+     "onboarded": "08-NOV-2017"
+    },
+    {
+     "code": "RJ41",
+     "name": "CHOMU DTO",
+     "onboarded": "20-SEP-2017"
+    },
+    {
+     "code": "RJ10",
+     "name": "CHURU DTO",
+     "onboarded": "25-JAN-2018"
+    },
+    {
+     "code": "RJ29",
+     "name": "DAUSA RTO",
+     "onboarded": "20-SEP-2017"
+    },
+    {
+     "code": "RJ63",
+     "name": "DEEG DTO",
+     "onboarded": "24-JAN-2026"
+    },
+    {
+     "code": "RJ11",
+     "name": "DHOLPUR DTO",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "RJ37",
+     "name": "DIDWANA DTO",
+     "onboarded": "04-JUN-2018"
+    },
+    {
+     "code": "RJ47",
+     "name": "DUDU DTO",
+     "onboarded": "11-APR-2017"
+    },
+    {
+     "code": "RJ281",
+     "name": "DUDU FITNESS CENTER",
+     "onboarded": "11-APR-2022"
+    },
+    {
+     "code": "RJ12",
+     "name": "DUNGARPUR DTO",
+     "onboarded": "27-SEP-2017"
+    },
+    {
+     "code": "RJ228",
+     "name": "EXPLORE IT SERVICES PVT. LTD.",
+     "onboarded": "26-FEB-2020"
+    },
+    {
+     "code": "RJ224",
+     "name": "FREEDOM MOTORS",
+     "onboarded": "10-JAN-2020"
+    },
+    {
+     "code": "RJ226",
+     "name": "Ganesh Ji Fitness Center",
+     "onboarded": "23-JAN-2020"
+    },
+    {
+     "code": "RJ223",
+     "name": "G.Y. Fitness Center",
+     "onboarded": "31-DEC-2019"
+    },
+    {
+     "code": "RJ31",
+     "name": "HANUMANGARH DTO",
+     "onboarded": "30-APR-2018"
+    },
+    {
+     "code": "RJ251",
+     "name": "Hindustan Automobiles",
+     "onboarded": "25-NOV-2020"
+    },
+    {
+     "code": "RJ269",
+     "name": "Indira Vehicle Fitness Centre",
+     "onboarded": "27-MAY-2021"
+    },
+    {
+     "code": "RJ231",
+     "name": "INFINITY FITNESS CENTER",
+     "onboarded": "20-MAR-2020"
+    },
+    {
+     "code": "RJ141",
+     "name": "JAGATPURA, JAIPUR ARTO",
+     "onboarded": "20-DEC-2016"
+    },
+    {
+     "code": "RJ236",
+     "name": "Jai Bhawani Fitness Center",
+     "onboarded": "20-AUG-2020"
+    },
+    {
+     "code": "RJ14",
+     "name": "JAIPUR (FIRST) RTO",
+     "onboarded": "28-NOV-2016"
+    },
+    {
+     "code": "RJ59",
+     "name": "JAIPUR (SECOND) RTO",
+     "onboarded": "19-JAN-2023"
+    },
+    {
+     "code": "RJ234",
+     "name": "Jaipur Vehicle Fitness and Maintenance Center",
+     "onboarded": "10-JUL-2020"
+    },
+    {
+     "code": "RJ15",
+     "name": "JAISALMER DTO",
+     "onboarded": "27-FEB-2018"
+    },
+    {
+     "code": "RJ16",
+     "name": "JALORE DTO",
+     "onboarded": "05-OCT-2017"
+    },
+    {
+     "code": "RJ282",
+     "name": "JALORE FITNESS CENTRE",
+     "onboarded": "20-APR-2022"
+    },
+    {
+     "code": "RJ17",
+     "name": "JHALAWAR DTO",
+     "onboarded": "09-JAN-2018"
+    },
+    {
+     "code": "RJ18",
+     "name": "JHUNJHUNU DTO",
+     "onboarded": "16-JAN-2018"
+    },
+    {
+     "code": "RJ242",
+     "name": "Jodhpur Parivahan Fitness Centre",
+     "onboarded": "11-SEP-2020"
+    },
+    {
+     "code": "RJ19",
+     "name": "JODHPUR RTO",
+     "onboarded": "27-DEC-2017"
+    },
+    {
+     "code": "RJ34",
+     "name": "KAROLI DTO",
+     "onboarded": "16-JAN-2018"
+    },
+    {
+     "code": "RJ48",
+     "name": "KEKRI DTO",
+     "onboarded": "14-DEC-2017"
+    },
+    {
+     "code": "RJ64",
+     "name": "KHAIRTHAL-TIJARA DTO",
+     "onboarded": "14-SEP-2026"
+    },
+    {
+     "code": "RJ53",
+     "name": "KHETRI DTO",
+     "onboarded": "13-SEP-2018"
+    },
+    {
+     "code": "RJ42",
+     "name": "KISHANGARH DTO",
+     "onboarded": "20-FEB-2018"
+    },
+    {
+     "code": "RJ20",
+     "name": "KOTA RTO",
+     "onboarded": "06-JUN-2017"
+    },
+    {
+     "code": "RJ263",
+     "name": "Kota Vehicle Fitness Center",
+     "onboarded": "05-APR-2021"
+    },
+    {
+     "code": "RJ32",
+     "name": "KOTPUTALI DTO",
+     "onboarded": "20-SEP-2017"
+    },
+    {
+     "code": "RJ266",
+     "name": "Laxmi Parivahan Fitness Center",
+     "onboarded": "07-APR-2021"
+    },
+    {
+     "code": "RJ233",
+     "name": "Mahadev Fitness Center",
+     "onboarded": "14-JUL-2020"
+    },
+    {
+     "code": "RJ274",
+     "name": "MAHADEV FITNESS CENTER BHILWARA",
+     "onboarded": "08-MAR-2022"
+    },
+    {
+     "code": "RJ273",
+     "name": "MAHADEV FITNESS CENTER JODHPUR",
+     "onboarded": "08-MAR-2022"
+    },
+    {
+     "code": "RJ229",
+     "name": "MAHAVEER JAIN FITNESS CENTRE",
+     "onboarded": "02-MAR-2020"
+    },
+    {
+     "code": "RJ232",
+     "name": "MAHAVEER PRASAD RAM KISHAN",
+     "onboarded": "08-JUN-2020"
+    },
+    {
+     "code": "RJ271",
+     "name": "Marudhara Transport Company",
+     "onboarded": "05-JUL-2021"
+    },
+    {
+     "code": "RJ249",
+     "name": "Marwar Fitness Center",
+     "onboarded": "13-NOV-2020"
+    },
+    {
+     "code": "RJ220",
+     "name": "Matsya Fitness Center",
+     "onboarded": "26-DEC-2019"
+    },
+    {
+     "code": "RJ222",
+     "name": "M & D Automobile Fitness Center",
+     "onboarded": "31-DEC-2019"
+    },
+    {
+     "code": "RJ230",
+     "name": "Meel Motors",
+     "onboarded": "02-MAR-2020"
+    },
+    {
+     "code": "RJ247",
+     "name": "Meera Fitness Center",
+     "onboarded": "22-OCT-2020"
+    },
+    {
+     "code": "RJ215",
+     "name": "MEERA FITNESS TESTING CENTER CHITTORGARH",
+     "onboarded": "06-NOV-2019"
+    },
+    {
+     "code": "RJ239",
+     "name": "M.K. Fitness Center",
+     "onboarded": "03-SEP-2020"
+    },
+    {
+     "code": "RJ201",
+     "name": "M/S Dholpur Fitness Center",
+     "onboarded": "14-MAY-2019"
+    },
+    {
+     "code": "RJ203",
+     "name": "M/S Jagdamba Fitness Center",
+     "onboarded": "30-JUL-2019"
+    },
+    {
+     "code": "RJ204",
+     "name": "M/S Nandan Fitness Testing Center",
+     "onboarded": "22-AUG-2019"
+    },
+    {
+     "code": "RJ202",
+     "name": "M/S OM Fitness & Service Center",
+     "onboarded": "25-JUL-2019"
+    },
+    {
+     "code": "RJ255",
+     "name": "Naganaray Fitness Center",
+     "onboarded": "02-DEC-2020"
+    },
+    {
+     "code": "RJ21",
+     "name": "NAGAUR DTO",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "RJ248",
+     "name": "Navdeep Fitness Test Center",
+     "onboarded": "02-NOV-2020"
+    },
+    {
+     "code": "RJ245",
+     "name": "Navdurga Vahan Fitness Center",
+     "onboarded": "30-SEP-2020"
+    },
+    {
+     "code": "RJ216",
+     "name": "Navkar Shri Fitness Testing Center",
+     "onboarded": "26-NOV-2019"
+    },
+    {
+     "code": "RJ49",
+     "name": "NOHAR DTO",
+     "onboarded": "01-JUN-2018"
+    },
+    {
+     "code": "RJ50",
+     "name": "NOKHA DTO",
+     "onboarded": "07-FEB-2018"
+    },
+    {
+     "code": "RJ253",
+     "name": "Nokha Vehicle Fitness Center",
+     "onboarded": "27-NOV-2020"
+    },
+    {
+     "code": "RJ22",
+     "name": "PALI RTO",
+     "onboarded": "10-APR-2018"
+    },
+    {
+     "code": "RJ240",
+     "name": "Parasvnath Fitness Center",
+     "onboarded": "03-SEP-2020"
+    },
+    {
+     "code": "RJ277",
+     "name": "PAWAN VEHICLE FITNESS CENTER PVT LTD",
+     "onboarded": "05-APR-2022"
+    },
+    {
+     "code": "RJ43",
+     "name": "PHALODI DTO",
+     "onboarded": "12-SEP-2018"
+    },
+    {
+     "code": "RJ54",
+     "name": "PIPAR CITY DTO",
+     "onboarded": "17-AUG-2021"
+    },
+    {
+     "code": "RJ55",
+     "name": "POKHRAN DTO",
+     "onboarded": "17-AUG-2021"
+    },
+    {
+     "code": "RJ35",
+     "name": "PRATAPGARH DTO",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "RJ265",
+     "name": "Preksha Parivahan Fitness Center",
+     "onboarded": "08-APR-2021"
+    },
+    {
+     "code": "RJ272",
+     "name": "Prerna Parivahan Fitness Center",
+     "onboarded": "05-JUL-2021"
+    },
+    {
+     "code": "RJ283",
+     "name": "RAJASTHAN VEHICLE FITNESS CENTER",
+     "onboarded": "21-AUG-2023"
+    },
+    {
+     "code": "RJ30",
+     "name": "RAJSAMAND DTO",
+     "onboarded": "27-AUG-2019"
+    },
+    {
+     "code": "RJ33",
+     "name": "RAMGANJMANDI DTO",
+     "onboarded": "22-FEB-2018"
+    },
+    {
+     "code": "RJ221",
+     "name": "R.K. Fitness Center",
+     "onboarded": "31-DEC-2019"
+    },
+    {
+     "code": "RJ268",
+     "name": "Royal Motors",
+     "onboarded": "27-MAY-2021"
+    },
+    {
+     "code": "RJ56",
+     "name": "SADULSHAHAR DTO",
+     "onboarded": "17-AUG-2021"
+    },
+    {
+     "code": "RJ51",
+     "name": "SAHAPURA (BHILWARA) DTO",
+     "onboarded": "16-FEB-2018"
+    },
+    {
+     "code": "RJ52",
+     "name": "SAHAPURA (JAIPUR) DTO",
+     "onboarded": "15-DEC-2017"
+    },
+    {
+     "code": "RJ58",
+     "name": "SALUMBAR DTO",
+     "onboarded": "10-OCT-2022"
+    },
+    {
+     "code": "RJ25",
+     "name": "SAWAI MADHOPUR DTO",
+     "onboarded": "19-JUL-2016"
+    },
+    {
+     "code": "RJ256",
+     "name": "Schoolnet India Limited",
+     "onboarded": "27-NOV-2020"
+    },
+    {
+     "code": "RJ275",
+     "name": "SHAHPURA BHILWARA FITNESS CENTER",
+     "onboarded": "16-MAR-2022"
+    },
+    {
+     "code": "RJ213",
+     "name": "SHAHPURA VEHICLE FITNESS CENTER (JAIPUR)",
+     "onboarded": "01-NOV-2019"
+    },
+    {
+     "code": "RJ208",
+     "name": "Shanti Vehicle Fitness Testing Center",
+     "onboarded": "10-OCT-2019"
+    },
+    {
+     "code": "RJ227",
+     "name": "Shashank Automobiles",
+     "onboarded": "23-JAN-2020"
+    },
+    {
+     "code": "RJ279",
+     "name": "SHIV KRIPA FITNESS CENTER PVT LTD",
+     "onboarded": "05-APR-2022"
+    },
+    {
+     "code": "RJ241",
+     "name": "SHREE BALAJI FITNESS CENTER PALI",
+     "onboarded": "07-SEP-2020"
+    },
+    {
+     "code": "RJ211",
+     "name": "Shree Fitness Center",
+     "onboarded": "11-OCT-2019"
+    },
+    {
+     "code": "RJ219",
+     "name": "Shree Kamdhenu Fitness Center",
+     "onboarded": "26-DEC-2019"
+    },
+    {
+     "code": "RJ246",
+     "name": "SHREE SHYAM VEHICLE FITNESS CENTER",
+     "onboarded": "08-OCT-2020"
+    },
+    {
+     "code": "RJ206",
+     "name": "SHRI BALAJI FITNESS CENTER BIKANER",
+     "onboarded": "11-SEP-2019"
+    },
+    {
+     "code": "RJ205",
+     "name": "Shri Bikaner Fitness Center",
+     "onboarded": "02-SEP-2019"
+    },
+    {
+     "code": "RJ259",
+     "name": "Shri Fitness Center",
+     "onboarded": "21-DEC-2020"
+    },
+    {
+     "code": "RJ217",
+     "name": "Shri Force Fitness Center",
+     "onboarded": "03-DEC-2019"
+    },
+    {
+     "code": "RJ214",
+     "name": "Shri Karni Fitness Center",
+     "onboarded": "04-NOV-2019"
+    },
+    {
+     "code": "RJ278",
+     "name": "SHRI MAHALAXMI FITNESS CENTER",
+     "onboarded": "05-APR-2022"
+    },
+    {
+     "code": "RJ252",
+     "name": "Shri Vinayak Auto Fitness Center",
+     "onboarded": "27-NOV-2020"
+    },
+    {
+     "code": "RJ23",
+     "name": "SIKAR RTO",
+     "onboarded": "27-SEP-2017"
+    },
+    {
+     "code": "RJ212",
+     "name": "Sikar Vehicle Fitness Center",
+     "onboarded": "23-OCT-2019"
+    },
+    {
+     "code": "RJ24",
+     "name": "SIROHI DTO",
+     "onboarded": "27-FEB-2018"
+    },
+    {
+     "code": "RJ270",
+     "name": "Speedline Auto Fitness Private Limited",
+     "onboarded": "27-MAY-2021"
+    },
+    {
+     "code": "RJ13",
+     "name": "SRI GANGANAGAR DTO",
+     "onboarded": "27-SEP-2017"
+    },
+    {
+     "code": "RJ44",
+     "name": "SUJANGARH DTO",
+     "onboarded": "16-FEB-2018"
+    },
+    {
+     "code": "RJ57",
+     "name": "SUMERPUR DTO",
+     "onboarded": "17-AUG-2021"
+    },
+    {
+     "code": "RJ207",
+     "name": "Swarna Shri Fitness Testing Center",
+     "onboarded": "09-OCT-2019"
+    },
+    {
+     "code": "RJ238",
+     "name": "TIRUPATI ASSOCIATES",
+     "onboarded": "27-AUG-2020"
+    },
+    {
+     "code": "RJ237",
+     "name": "TIRUPATI ASSOCIATES MORIJA CHOMU",
+     "onboarded": "27-AUG-2020"
+    },
+    {
+     "code": "RJ235",
+     "name": "TIRUPATI FITNESS CENTER",
+     "onboarded": "22-JUL-2020"
+    },
+    {
+     "code": "RJ26",
+     "name": "TONK DTO",
+     "onboarded": "07-NOV-2017"
+    },
+    {
+     "code": "RJ244",
+     "name": "Tonk Fitness Center",
+     "onboarded": "30-SEP-2020"
+    },
+    {
+     "code": "RJ262",
+     "name": "Udaipur Fitness Center",
+     "onboarded": "05-APR-2021"
+    },
+    {
+     "code": "RJ27",
+     "name": "UDAIPUR RTO",
+     "onboarded": "06-JUN-2017"
+    },
+    {
+     "code": "RJ264",
+     "name": "Vaahan Fitness Center",
+     "onboarded": "06-APR-2021"
+    },
+    {
+     "code": "RJ258",
+     "name": "VATSAL ENTERPRISES",
+     "onboarded": "18-DEC-2020"
+    }
+   ]
+  },
+  {
+   "code": "SK",
+   "name": "Sikkim",
+   "offices": [
+    {
+     "code": "SK2",
+     "name": "GYALSING",
+     "onboarded": "05-JUL-2017"
+    },
+    {
+     "code": "SK4",
+     "name": "JORETHANG",
+     "onboarded": "19-APR-2018"
+    },
+    {
+     "code": "SK3",
+     "name": "MANGAN",
+     "onboarded": "24-APR-2017"
+    },
+    {
+     "code": "SK5",
+     "name": "NAMCHI",
+     "onboarded": "01-DEC-2017"
+    },
+    {
+     "code": "SK99",
+     "name": "Office of the Secretary, STA",
+     "onboarded": "23-JAN-2024"
+    },
+    {
+     "code": "SK7",
+     "name": "Pakyong",
+     "onboarded": "12-JUN-2018"
+    },
+    {
+     "code": "SK1",
+     "name": "RTO GANGTOK",
+     "onboarded": "12-SEP-2016"
+    },
+    {
+     "code": "SK8",
+     "name": "Singtam, East Sikkim",
+     "onboarded": "25-JAN-2019"
+    },
+    {
+     "code": "SK6",
+     "name": "SORENG",
+     "onboarded": "02-APR-2018"
+    }
+   ]
+  },
+  {
+   "code": "TG",
+   "name": "Telangana",
+   "offices": [
+    {
+     "code": "TG112",
+     "name": "-",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG136",
+     "name": "HUSNABAD",
+     "onboarded": "03-DEC-2026"
+    },
+    {
+     "code": "TG37",
+     "name": "MULUGU",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG38",
+     "name": "NARAYANPET",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG1",
+     "name": "RTA ADILABAD",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG28",
+     "name": "RTA BHADRADRI",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG3",
+     "name": "RTA HANUMAKONDA",
+     "onboarded": "02-MAR-2026"
+    },
+    {
+     "code": "TG9",
+     "name": "RTA-HYDERABAD-CZ",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG11",
+     "name": "RTA-HYDERABAD-EZ",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG10",
+     "name": "RTA-HYDERABAD-NZ",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG12",
+     "name": "RTA-HYDERABAD-SZ",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG13",
+     "name": "RTA-HYDERABAD-WZ",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG107",
+     "name": "RTA IBRAHIMPATNAM",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG21",
+     "name": "RTA JAGITYAL",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG27",
+     "name": "RTA JANGOAN",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG25",
+     "name": "RTA JAYASHANKAR",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG33",
+     "name": "RTA JOGULAMBA",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG17",
+     "name": "RTA KAMAREDDY",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG2",
+     "name": "RTA KARIMNAGAR",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG4",
+     "name": "RTA KHAMMAM",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG20",
+     "name": "RTA KOMRAMBHEEM",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG6",
+     "name": "RTA MAHABOOBNAGAR",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG26",
+     "name": "RTA MAHABUBABAD",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG19",
+     "name": "RTA MANCHERIAL",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG35",
+     "name": "RTA MEDAK",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG8",
+     "name": "RTA MEDCHAL",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG31",
+     "name": "RTA NAGARKURNOOL",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG5",
+     "name": "RTA NALGONDA",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG18",
+     "name": "RTA NIRMAL",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG16",
+     "name": "RTA NIZAMABAD",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG22",
+     "name": "RTA PEDDAPALLI",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG23",
+     "name": "RTA RAJANNA",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG7",
+     "name": "RTA RANGAREDDY",
+     "onboarded": "26-FEB-2026"
+    },
+    {
+     "code": "TG15",
+     "name": "RTA SANGAREDDY",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG36",
+     "name": "RTA SIDDIPET",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG29",
+     "name": "RTA SURYAPET",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG108",
+     "name": "RTA UPPAL",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG34",
+     "name": "RTA VIKARABAD",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG32",
+     "name": "RTA WANAPARTHY",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG24",
+     "name": "RTA WARANGAL",
+     "onboarded": "02-MAR-2026"
+    },
+    {
+     "code": "TG30",
+     "name": "RTA YADADRI",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG116",
+     "name": "UNIT OFFICE ARMOOR",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG128",
+     "name": "UNIT OFFICE BHADRACHALAM",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG216",
+     "name": "UNIT OFFICE BHODAN",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG102",
+     "name": "UNIT OFFICE HUZURABAD",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG131",
+     "name": "UNIT OFFICE KALWAKURTHY",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG129",
+     "name": "UNIT OFFICE KODAD",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG121",
+     "name": "UNIT OFFICE KORUTLA",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG208",
+     "name": "UNIT OFFICE KUKATPALLY",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG305",
+     "name": "UNIT OFFICE MIRYALAGUDA",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG134",
+     "name": "UNIT OFFICE PARGI",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG415",
+     "name": "UNIT OFFICE PATANCHERUVU",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG132",
+     "name": "UNIT OFFICE PEBBAIR",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG122",
+     "name": "UNIT OFFICE RAMAGUNDAM",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG304",
+     "name": "UNIT OFFICE SATTUPALLI",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG207",
+     "name": "UNIT OFFICE SHADNAGAR",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG404",
+     "name": "UNIT OFFICE WYRA",
+     "onboarded": "27-FEB-2026"
+    },
+    {
+     "code": "TG215",
+     "name": "UNIT OFFICE ZAHIRABAD",
+     "onboarded": "27-FEB-2026"
+    }
+   ]
+  },
+  {
+   "code": "TN",
+   "name": "Tamil Nadu",
+   "offices": [
+    {
+     "code": "TN641",
+     "name": "ALANGUDI UO",
+     "onboarded": "04-JUN-2018"
+    },
+    {
+     "code": "TN644",
+     "name": "ALANGULAM UO",
+     "onboarded": "05-MAR-2024"
+    },
+    {
+     "code": "TN611",
+     "name": "AMBASAMUTHIRAM UO",
+     "onboarded": "28-AUG-2018"
+    },
+    {
+     "code": "TN612",
+     "name": "AMBATTUR RTO",
+     "onboarded": "07-JUN-2018"
+    },
+    {
+     "code": "TN628",
+     "name": "AMBUR UO",
+     "onboarded": "11-JUL-2018"
+    },
+    {
+     "code": "TN609",
+     "name": "ARAKKONAM UO",
+     "onboarded": "06-JUL-2018"
+    },
+    {
+     "code": "TN516",
+     "name": "ARANI RTO",
+     "onboarded": "21-MAY-2018"
+    },
+    {
+     "code": "TN592",
+     "name": "ARANTHANGI UO",
+     "onboarded": "19-DEC-2017"
+    },
+    {
+     "code": "TN632",
+     "name": "ARAVAKURICHI UO",
+     "onboarded": "27-JUN-2018"
+    },
+    {
+     "code": "TN61",
+     "name": "ARIYALUR RTO",
+     "onboarded": "14-AUG-2018"
+    },
+    {
+     "code": "TN622",
+     "name": "ARUPPUKOTTAI UO",
+     "onboarded": "25-JUL-2018"
+    },
+    {
+     "code": "TN591",
+     "name": "ATTUR RTO",
+     "onboarded": "08-JAN-2018"
+    },
+    {
+     "code": "TN580",
+     "name": "AVINASHI UO",
+     "onboarded": "14-AUG-2018"
+    },
+    {
+     "code": "TN596",
+     "name": "BATLAGUNDU UO",
+     "onboarded": "20-JUL-2018"
+    },
+    {
+     "code": "TN578",
+     "name": "BHAVANI UO",
+     "onboarded": "30-JUL-2018"
+    },
+    {
+     "code": "TN19",
+     "name": "CHENGALPATTU RTO",
+     "onboarded": "07-JUN-2018"
+    },
+    {
+     "code": "TN1",
+     "name": "CHENNAI (CENTRAL) RTO",
+     "onboarded": "12-JUN-2018"
+    },
+    {
+     "code": "TN4",
+     "name": "CHENNAI (EAST) RTO",
+     "onboarded": "03-JUL-2018"
+    },
+    {
+     "code": "TN3",
+     "name": "CHENNAI (NORTH-EAST) RTO",
+     "onboarded": "03-JUL-2018"
+    },
+    {
+     "code": "TN5",
+     "name": "CHENNAI (NORTH) RTO",
+     "onboarded": "01-JUL-2018"
+    },
+    {
+     "code": "TN6",
+     "name": "CHENNAI (SOUTH-EAST) RTO",
+     "onboarded": "11-JUN-2018"
+    },
+    {
+     "code": "TN7",
+     "name": "CHENNAI (SOUTH) RTO",
+     "onboarded": "01-JUN-2018"
+    },
+    {
+     "code": "TN10",
+     "name": "CHENNAI (SOUTH-WEST) RTO",
+     "onboarded": "03-JUL-2018"
+    },
+    {
+     "code": "TN9",
+     "name": "CHENNAI (WEST) RTO",
+     "onboarded": "28-MAY-2018"
+    },
+    {
+     "code": "TN635",
+     "name": "CHEYYAR UO",
+     "onboarded": "07-APR-2017"
+    },
+    {
+     "code": "TN544",
+     "name": "CHIDAMBARAM RTO",
+     "onboarded": "19-JUN-2018"
+    },
+    {
+     "code": "TN66",
+     "name": "COIMBATORE (CENTRAL) RTO",
+     "onboarded": "17-JUL-2018"
+    },
+    {
+     "code": "TN38",
+     "name": "COIMBATORE (NORTH) RTO",
+     "onboarded": "17-JUL-2018"
+    },
+    {
+     "code": "TN37",
+     "name": "COIMBATORE (SOUTH) RTO",
+     "onboarded": "28-MAY-2018"
+    },
+    {
+     "code": "TN99",
+     "name": "COIMBATORE (WEST) RTO",
+     "onboarded": "17-JUL-2018"
+    },
+    {
+     "code": "TN31",
+     "name": "CUDDALORE RTO",
+     "onboarded": "15-JUN-2018"
+    },
+    {
+     "code": "TN594",
+     "name": "DHARAPURAM RTO",
+     "onboarded": "18-JUL-2018"
+    },
+    {
+     "code": "TN29",
+     "name": "DHARMAPURI RTO",
+     "onboarded": "03-AUG-2018"
+    },
+    {
+     "code": "TN57",
+     "name": "DINDIGUL RTO",
+     "onboarded": "19-JUN-2018"
+    },
+    {
+     "code": "TN33",
+     "name": "ERODE RTO",
+     "onboarded": "14-AUG-2018"
+    },
+    {
+     "code": "TN86",
+     "name": "ERODE (WEST) RTO",
+     "onboarded": "10-AUG-2018"
+    },
+    {
+     "code": "TN627",
+     "name": "GINGEE UO",
+     "onboarded": "14-JUN-2018"
+    },
+    {
+     "code": "TN36",
+     "name": "GOPICHETTIPALAYAM RTO",
+     "onboarded": "30-JUL-2018"
+    },
+    {
+     "code": "TN582",
+     "name": "GUDALORE UO",
+     "onboarded": "18-JUL-2018"
+    },
+    {
+     "code": "TN514",
+     "name": "GUDIYATHAM UO",
+     "onboarded": "06-JUL-2018"
+    },
+    {
+     "code": "TN625",
+     "name": "GUMMIDIPOONDI UO",
+     "onboarded": "07-JUN-2018"
+    },
+    {
+     "code": "TN527",
+     "name": "HARUR UO",
+     "onboarded": "03-AUG-2018"
+    },
+    {
+     "code": "TN70",
+     "name": "HOSUR RTO",
+     "onboarded": "06-JUL-2018"
+    },
+    {
+     "code": "TN629",
+     "name": "ILLUPPUR UO",
+     "onboarded": "24-MAY-2018"
+    },
+    {
+     "code": "TN615",
+     "name": "KALLAKURICHI RTO",
+     "onboarded": "15-JUN-2018"
+    },
+    {
+     "code": "TN21",
+     "name": "KANCHEEPURAM RTO",
+     "onboarded": "05-JUL-2018"
+    },
+    {
+     "code": "TN593",
+     "name": "KANGEYAM UO",
+     "onboarded": "17-AUG-2018"
+    },
+    {
+     "code": "TN602",
+     "name": "KARAIKUDI UO",
+     "onboarded": "21-AUG-2018"
+    },
+    {
+     "code": "TN47",
+     "name": "KARUR RTO",
+     "onboarded": "27-JUN-2018"
+    },
+    {
+     "code": "TN607",
+     "name": "KOVILPATTI RTO",
+     "onboarded": "24-AUG-2018"
+    },
+    {
+     "code": "TN24",
+     "name": "KRISHNAGIRI RTO",
+     "onboarded": "06-JUL-2018"
+    },
+    {
+     "code": "TN585",
+     "name": "KULITHALI UO",
+     "onboarded": "27-JUN-2018"
+    },
+    {
+     "code": "TN638",
+     "name": "KUMARAPALAYAM RTO",
+     "onboarded": "28-JAN-2018"
+    },
+    {
+     "code": "TN68",
+     "name": "KUMBAKONAM RTO",
+     "onboarded": "06-AUG-2018"
+    },
+    {
+     "code": "TN85",
+     "name": "KUNDRATHUR RTO",
+     "onboarded": "19-JUN-2018"
+    },
+    {
+     "code": "TN631",
+     "name": "LALGUDI UO",
+     "onboarded": "28-JUN-2018"
+    },
+    {
+     "code": "TN64",
+     "name": "MADURAI (CENTRAL) RTO",
+     "onboarded": "17-AUG-2018"
+    },
+    {
+     "code": "TN59",
+     "name": "MADURAI (NORTH) RTO",
+     "onboarded": "01-JUN-2018"
+    },
+    {
+     "code": "TN58",
+     "name": "MADURAI (SOUTH) RTO",
+     "onboarded": "06-JUL-2018"
+    },
+    {
+     "code": "TN508",
+     "name": "MADURANTAGAM UO",
+     "onboarded": "07-JUN-2018"
+    },
+    {
+     "code": "TN584",
+     "name": "MANAPARAI UO",
+     "onboarded": "30-MAY-2018"
+    },
+    {
+     "code": "TN637",
+     "name": "MANMANGALAM UO",
+     "onboarded": "25-JUN-2018"
+    },
+    {
+     "code": "TN588",
+     "name": "MANNARGUDI UO",
+     "onboarded": "09-AUG-2018"
+    },
+    {
+     "code": "TN75",
+     "name": "MARTHANDAM RTO",
+     "onboarded": "31-JUL-2018"
+    },
+    {
+     "code": "TN589",
+     "name": "MAYILADUTHURAI RTO",
+     "onboarded": "07-AUG-2018"
+    },
+    {
+     "code": "TN22",
+     "name": "MEENAMBAKKAM RTO",
+     "onboarded": "09-JUL-2018"
+    },
+    {
+     "code": "TN600",
+     "name": "MELUR UO",
+     "onboarded": "01-JUN-2018"
+    },
+    {
+     "code": "TN40",
+     "name": "METTUPALAYAM RTO",
+     "onboarded": "18-JUL-2018"
+    },
+    {
+     "code": "TN590",
+     "name": "METTUR RTO",
+     "onboarded": "30-AUG-2018"
+    },
+    {
+     "code": "TN621",
+     "name": "MUSURI UO",
+     "onboarded": "28-JUN-2018"
+    },
+    {
+     "code": "TN51",
+     "name": "NAGAPATTINAM RTO",
+     "onboarded": "07-AUG-2018"
+    },
+    {
+     "code": "TN74",
+     "name": "NAGERCOIL RTO",
+     "onboarded": "28-AUG-2018"
+    },
+    {
+     "code": "TN28",
+     "name": "NAMAKKAL (NORTH) RTO",
+     "onboarded": "30-AUG-2018"
+    },
+    {
+     "code": "TN88",
+     "name": "NAMAKKAL (SOUTH) RTO",
+     "onboarded": "30-AUG-2018"
+    },
+    {
+     "code": "TN640",
+     "name": "NATHAM UO",
+     "onboarded": "04-JUN-2018"
+    },
+    {
+     "code": "TN562",
+     "name": "NEYVELI UO",
+     "onboarded": "20-JUN-2018"
+    },
+    {
+     "code": "TN595",
+     "name": "ODDANCHATRAM  UO",
+     "onboarded": "24-JUL-2018"
+    },
+    {
+     "code": "TN535",
+     "name": "OMALURE UO",
+     "onboarded": "29-AUG-2018"
+    },
+    {
+     "code": "TN43",
+     "name": "OOTY RTO",
+     "onboarded": "18-JUL-2018"
+    },
+    {
+     "code": "TN616",
+     "name": "PALACODE UO",
+     "onboarded": "03-AUG-2018"
+    },
+    {
+     "code": "TN597",
+     "name": "PALANI RTO",
+     "onboarded": "24-JUL-2018"
+    },
+    {
+     "code": "TN626",
+     "name": "PANRUTI UO",
+     "onboarded": "19-JUN-2018"
+    },
+    {
+     "code": "TN603",
+     "name": "PARAMAKUDI UO",
+     "onboarded": "24-JUL-2018"
+    },
+    {
+     "code": "TN517",
+     "name": "PARAMATHI VELLURE UO",
+     "onboarded": "30-AUG-2018"
+    },
+    {
+     "code": "TN587",
+     "name": "PATTUKOTTAI UNIT OFFICE",
+     "onboarded": "06-AUG-2018"
+    },
+    {
+     "code": "TN46",
+     "name": "PERAMBALUR RTO",
+     "onboarded": "14-AUG-2018"
+    },
+    {
+     "code": "TN56",
+     "name": "PERUNDURAI RTO",
+     "onboarded": "14-AUG-2018"
+    },
+    {
+     "code": "TN41",
+     "name": "POLLACHI RTO",
+     "onboarded": "23-JUL-2018"
+    },
+    {
+     "code": "TN511",
+     "name": "POONAMALLEE RTO",
+     "onboarded": "11-JUN-2018"
+    },
+    {
+     "code": "TN55",
+     "name": "PUDUKOTTAI RTO",
+     "onboarded": "28-DEC-2017"
+    },
+    {
+     "code": "TN643",
+     "name": "RAJAPALAYAM UO",
+     "onboarded": "15-NOV-2023"
+    },
+    {
+     "code": "TN65",
+     "name": "RAMANATHAPURAM RTO",
+     "onboarded": "21-AUG-2018"
+    },
+    {
+     "code": "TN73",
+     "name": "RANIPET RTO",
+     "onboarded": "06-JUL-2018"
+    },
+    {
+     "code": "TN526",
+     "name": "RASIPURAM UO",
+     "onboarded": "30-AUG-2018"
+    },
+    {
+     "code": "TN18",
+     "name": "REDHILLS RTO",
+     "onboarded": "07-JUN-2018"
+    },
+    {
+     "code": "TN2",
+     "name": "RTO CHENNAI (NORTH WEST)",
+     "onboarded": "25-JUN-2018"
+    },
+    {
+     "code": "TN54",
+     "name": "SALEM (EAST) RTO",
+     "onboarded": "29-AUG-2018"
+    },
+    {
+     "code": "TN90",
+     "name": "SALEM (SOUTH) RTO",
+     "onboarded": "29-AUG-2018"
+    },
+    {
+     "code": "TN30",
+     "name": "SALEM (WEST) RTO",
+     "onboarded": "29-AUG-2018"
+    },
+    {
+     "code": "TN52",
+     "name": "SANKAGIRI RTO",
+     "onboarded": "30-AUG-2018"
+    },
+    {
+     "code": "TN610",
+     "name": "SANKARANKOVIL RTO",
+     "onboarded": "28-AUG-2018"
+    },
+    {
+     "code": "TN579",
+     "name": "SATHYAMANGALAM UO",
+     "onboarded": "30-JUL-2018"
+    },
+    {
+     "code": "TN512",
+     "name": "SHOLINGANALLUR RTO",
+     "onboarded": "19-JUN-2018"
+    },
+    {
+     "code": "TN623",
+     "name": "SIRKALI UO",
+     "onboarded": "07-AUG-2018"
+    },
+    {
+     "code": "TN63",
+     "name": "SIVAGANGAI RTO",
+     "onboarded": "21-AUG-2018"
+    },
+    {
+     "code": "TN604",
+     "name": "SIVAKASI RTO",
+     "onboarded": "21-AUG-2018"
+    },
+    {
+     "code": "TN614",
+     "name": "SRIPERUMBUDUR RTO",
+     "onboarded": "01-AUG-2018"
+    },
+    {
+     "code": "TN48",
+     "name": "SRIRANGAM RTO",
+     "onboarded": "28-JUN-2018"
+    },
+    {
+     "code": "TN605",
+     "name": "SRIVILLIPUTHUR RTO",
+     "onboarded": "17-AUG-2018"
+    },
+    {
+     "code": "TN999",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "13-JUN-2018"
+    },
+    {
+     "code": "TN620",
+     "name": "SULUR UO",
+     "onboarded": "28-MAY-2018"
+    },
+    {
+     "code": "TN513",
+     "name": "TAMBARAM RTO",
+     "onboarded": "25-JUN-2018"
+    },
+    {
+     "code": "TN76",
+     "name": "TENKASI RTO",
+     "onboarded": "25-JUL-2018"
+    },
+    {
+     "code": "TN49",
+     "name": "THANJAVUR RTO",
+     "onboarded": "06-AUG-2018"
+    },
+    {
+     "code": "TN60",
+     "name": "THENI RTO",
+     "onboarded": "20-JUL-2018"
+    },
+    {
+     "code": "TN606",
+     "name": "THIRUCHENDUR RTO",
+     "onboarded": "28-AUG-2018"
+    },
+    {
+     "code": "TN639",
+     "name": "THIRUKALUKUNTRAM UO",
+     "onboarded": "04-JUN-2018"
+    },
+    {
+     "code": "TN598",
+     "name": "THIRUMANGALAM  UO",
+     "onboarded": "07-JUL-2018"
+    },
+    {
+     "code": "TN624",
+     "name": "THIRUPATTUR RTO",
+     "onboarded": "11-JUL-2018"
+    },
+    {
+     "code": "TN630",
+     "name": "THIRUTHURAIPOONDI UO",
+     "onboarded": "09-AUG-2018"
+    },
+    {
+     "code": "TN634",
+     "name": "THIRUTTANI UO",
+     "onboarded": "11-JUN-2018"
+    },
+    {
+     "code": "TN69",
+     "name": "THOOTHUKUDI RTO",
+     "onboarded": "24-AUG-2018"
+    },
+    {
+     "code": "TN586",
+     "name": "THURAIYUR UO",
+     "onboarded": "28-JUN-2018"
+    },
+    {
+     "code": "TN571",
+     "name": "TINDIVANAM RTO",
+     "onboarded": "14-JUN-2018"
+    },
+    {
+     "code": "TN34",
+     "name": "TIRUCHENGODE RTO",
+     "onboarded": "15-MAR-2018"
+    },
+    {
+     "code": "TN81",
+     "name": "TIRUCHI(EAST) RTO",
+     "onboarded": "06-JUL-2018"
+    },
+    {
+     "code": "TN45",
+     "name": "TIRUCHI RTO",
+     "onboarded": "30-MAY-2018"
+    },
+    {
+     "code": "TN72",
+     "name": "TIRUNELVELI RTO",
+     "onboarded": "25-JUL-2018"
+    },
+    {
+     "code": "TN39",
+     "name": "TIRUPPUR (NORTH) RTO",
+     "onboarded": "25-JUL-2018"
+    },
+    {
+     "code": "TN42",
+     "name": "TIRUPPUR (SOUTH) RTO",
+     "onboarded": "25-JUL-2018"
+    },
+    {
+     "code": "TN20",
+     "name": "TIRUVALLUR RTO",
+     "onboarded": "11-JUN-2018"
+    },
+    {
+     "code": "TN25",
+     "name": "TIRUVANNAMALAI RTO",
+     "onboarded": "21-MAY-2018"
+    },
+    {
+     "code": "TN50",
+     "name": "TIRUVARUR RTO",
+     "onboarded": "09-AUG-2018"
+    },
+    {
+     "code": "TN583",
+     "name": "TIRUVERANBUR UO",
+     "onboarded": "09-JUL-2018"
+    },
+    {
+     "code": "TN581",
+     "name": "UDUMALPET RTO",
+     "onboarded": "17-AUG-2018"
+    },
+    {
+     "code": "TN577",
+     "name": "ULUNDURPET RTO",
+     "onboarded": "15-JUN-2018"
+    },
+    {
+     "code": "TN636",
+     "name": "USILAMPATTI UO",
+     "onboarded": "14-AUG-2018"
+    },
+    {
+     "code": "TN601",
+     "name": "UTHAMAPALAYAM UO",
+     "onboarded": "20-JUL-2018"
+    },
+    {
+     "code": "TN599",
+     "name": "VADIPATTI UO",
+     "onboarded": "05-JUN-2018"
+    },
+    {
+     "code": "TN613",
+     "name": "VALAPPADI UO",
+     "onboarded": "08-JAN-2018"
+    },
+    {
+     "code": "TN608",
+     "name": "VALLIYUR UO",
+     "onboarded": "25-JUL-2018"
+    },
+    {
+     "code": "TN633",
+     "name": "VALPARAI UO",
+     "onboarded": "24-JUL-2018"
+    },
+    {
+     "code": "TN515",
+     "name": "VANIYAMBADI RTO",
+     "onboarded": "11-JUL-2018"
+    },
+    {
+     "code": "TN617",
+     "name": "VEDACHANDUR UO",
+     "onboarded": "20-JUL-2018"
+    },
+    {
+     "code": "TN23",
+     "name": "VELLORE RTO",
+     "onboarded": "05-JUL-2018"
+    },
+    {
+     "code": "TN32",
+     "name": "VILUPPURAM RTO",
+     "onboarded": "14-JUN-2018"
+    },
+    {
+     "code": "TN553",
+     "name": "VIRUDHACHALAM UO",
+     "onboarded": "19-JUN-2018"
+    },
+    {
+     "code": "TN67",
+     "name": "VIRUDHUNAGAR RTO",
+     "onboarded": "25-JUL-2018"
+    }
+   ]
+  },
+  {
+   "code": "TR",
+   "name": "Tripura",
+   "offices": [
+    {
+     "code": "TR4",
+     "name": "DHALAI DTO",
+     "onboarded": "22-DEC-2016"
+    },
+    {
+     "code": "TR3",
+     "name": "GOMATI DTO",
+     "onboarded": "23-FEB-2017"
+    },
+    {
+     "code": "TR6",
+     "name": "KHOWAI DTO",
+     "onboarded": "22-FEB-2017"
+    },
+    {
+     "code": "TR5",
+     "name": "NORTH TRIPURA DTO",
+     "onboarded": "03-MAR-2017"
+    },
+    {
+     "code": "TR7",
+     "name": "SEPAHIJALA DTO",
+     "onboarded": "09-DEC-2016"
+    },
+    {
+     "code": "TR8",
+     "name": "SOUTH TRIPURA DTO",
+     "onboarded": "23-FEB-2017"
+    },
+    {
+     "code": "TR99",
+     "name": "STA TRIPURA",
+     "onboarded": "01-MAR-2017"
+    },
+    {
+     "code": "TR2",
+     "name": "UNAKOTI DTO",
+     "onboarded": "03-MAR-2017"
+    },
+    {
+     "code": "TR1",
+     "name": "WEST TRIPURA JTC",
+     "onboarded": "01-MAR-2017"
+    }
+   ]
+  },
+  {
+   "code": "UK",
+   "name": "Uttarakhand",
+   "offices": [
+    {
+     "code": "UK1",
+     "name": "ALMORA RTO",
+     "onboarded": "30-MAR-2017"
+    },
+    {
+     "code": "UK2",
+     "name": "BAGESHWAR ARTO",
+     "onboarded": "03-MAY-2017"
+    },
+    {
+     "code": "UK7",
+     "name": "DEHRADUN RTO",
+     "onboarded": "14-AUG-2015"
+    },
+    {
+     "code": "UK4",
+     "name": "HALDWANI RTO",
+     "onboarded": "01-AUG-2016"
+    },
+    {
+     "code": "UK8",
+     "name": "HARIDWAR ARTO",
+     "onboarded": "29-JAN-2016"
+    },
+    {
+     "code": "UK11",
+     "name": "KARANPRAYAG ARTO",
+     "onboarded": "18-APR-2016"
+    },
+    {
+     "code": "UK18",
+     "name": "KASHIPUR ARTO",
+     "onboarded": "30-DEC-2015"
+    },
+    {
+     "code": "UK15",
+     "name": "KOTDWAR ARTO",
+     "onboarded": "19-JAN-2016"
+    },
+    {
+     "code": "UK12",
+     "name": "PAURI RTO",
+     "onboarded": "21-APR-2016"
+    },
+    {
+     "code": "UK5",
+     "name": "PITHORAGARH ARTO",
+     "onboarded": "28-MAR-2017"
+    },
+    {
+     "code": "UK19",
+     "name": "RAMNAGAR ARTO",
+     "onboarded": "30-JAN-2017"
+    },
+    {
+     "code": "UK20",
+     "name": "RANIKHET ARTO",
+     "onboarded": "30-JAN-2017"
+    },
+    {
+     "code": "UK14",
+     "name": "RISHIKESH ARTO",
+     "onboarded": "16-DEC-2015"
+    },
+    {
+     "code": "UK17",
+     "name": "ROORKEE ARTO",
+     "onboarded": "03-OCT-2016"
+    },
+    {
+     "code": "UK13",
+     "name": "RUDRAPRAYAG ARTO",
+     "onboarded": "19-FEB-2016"
+    },
+    {
+     "code": "UK111",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "29-FEB-2016"
+    },
+    {
+     "code": "UK3",
+     "name": "TANAKPUR ARTO",
+     "onboarded": "01-FEB-2017"
+    },
+    {
+     "code": "UK9",
+     "name": "TEHRI ARTO",
+     "onboarded": "07-JUN-2016"
+    },
+    {
+     "code": "UK6",
+     "name": "UDHAM SINGH NAGAR ARTO",
+     "onboarded": "29-DEC-2015"
+    },
+    {
+     "code": "UK10",
+     "name": "UTTARKASHI ARTO",
+     "onboarded": "05-MAY-2017"
+    },
+    {
+     "code": "UK16",
+     "name": "VIKAS NAGAR ARTO",
+     "onboarded": "16-MAY-2016"
+    }
+   ]
+  },
+  {
+   "code": "UP",
+   "name": "Uttar Pradesh",
+   "offices": [
+    {
+     "code": "UP80",
+     "name": "Agra RTO",
+     "onboarded": "23-NOV-2017"
+    },
+    {
+     "code": "UP45",
+     "name": "AKBARPUR(AMBEDKAR NAGAR)",
+     "onboarded": "27-DEC-2017"
+    },
+    {
+     "code": "UP81",
+     "name": "ALIGARH RTO",
+     "onboarded": "20-DEC-2017"
+    },
+    {
+     "code": "UP36",
+     "name": "Amethi ARTO",
+     "onboarded": "28-DEC-2017"
+    },
+    {
+     "code": "UP22",
+     "name": "ARTO OFFICE RAMPUR",
+     "onboarded": "12-FEB-2018"
+    },
+    {
+     "code": "UP79",
+     "name": "AURAIYA",
+     "onboarded": "12-OCT-2017"
+    },
+    {
+     "code": "UP42",
+     "name": "AYODHYA RTO",
+     "onboarded": "26-DEC-2017"
+    },
+    {
+     "code": "UP50",
+     "name": "Azamgarh RTO",
+     "onboarded": "26-FEB-2018"
+    },
+    {
+     "code": "UP24",
+     "name": "Badaun",
+     "onboarded": "12-FEB-2018"
+    },
+    {
+     "code": "UP17",
+     "name": "Baghpat",
+     "onboarded": "14-NOV-2017"
+    },
+    {
+     "code": "UP40",
+     "name": "Bahraich",
+     "onboarded": "11-DEC-2017"
+    },
+    {
+     "code": "UP60",
+     "name": "Ballia",
+     "onboarded": "15-JAN-2018"
+    },
+    {
+     "code": "UP47",
+     "name": "Balrampur",
+     "onboarded": "11-DEC-2017"
+    },
+    {
+     "code": "UP90",
+     "name": "BANDARTO",
+     "onboarded": "22-FEB-2018"
+    },
+    {
+     "code": "UP41",
+     "name": "Barabanki ARTO",
+     "onboarded": "12-JAN-2016"
+    },
+    {
+     "code": "UP25",
+     "name": "BAREILLY",
+     "onboarded": "13-FEB-2018"
+    },
+    {
+     "code": "UP51",
+     "name": "BASTI RTO",
+     "onboarded": "13-DEC-2017"
+    },
+    {
+     "code": "UP66",
+     "name": "Bhadohi(SANT RAVIDAS NAGAR)",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "UP20",
+     "name": "Bijnor",
+     "onboarded": "13-FEB-2018"
+    },
+    {
+     "code": "UP13",
+     "name": "Bulandshahar",
+     "onboarded": "22-JAN-2018"
+    },
+    {
+     "code": "UP67",
+     "name": "Chandauli",
+     "onboarded": "17-JAN-2018"
+    },
+    {
+     "code": "UP96",
+     "name": "Chitrakoot",
+     "onboarded": "22-FEB-2018"
+    },
+    {
+     "code": "UP52",
+     "name": "DEORIA",
+     "onboarded": "23-JAN-2018"
+    },
+    {
+     "code": "UP82",
+     "name": "Etah",
+     "onboarded": "27-NOV-2017"
+    },
+    {
+     "code": "UP75",
+     "name": "Etawah",
+     "onboarded": "11-OCT-2017"
+    },
+    {
+     "code": "UP76",
+     "name": "Farrukhabad",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "UP71",
+     "name": "FATHEHPUR",
+     "onboarded": "24-JAN-2018"
+    },
+    {
+     "code": "UP83",
+     "name": "FEROZABAD",
+     "onboarded": "25-OCT-2017"
+    },
+    {
+     "code": "UP14",
+     "name": "GHAZIABAD",
+     "onboarded": "23-JAN-2018"
+    },
+    {
+     "code": "UP61",
+     "name": "Ghazipur",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "UP43",
+     "name": "GONDA",
+     "onboarded": "14-DEC-2017"
+    },
+    {
+     "code": "UP53",
+     "name": "Gorakhpur RTO",
+     "onboarded": "08-NOV-2017"
+    },
+    {
+     "code": "UP91",
+     "name": "HAMIRPUR(UP)",
+     "onboarded": "24-FEB-2018"
+    },
+    {
+     "code": "UP37",
+     "name": "Hapur",
+     "onboarded": "23-JAN-2018"
+    },
+    {
+     "code": "UP30",
+     "name": "HARDOI",
+     "onboarded": "11-SEP-2017"
+    },
+    {
+     "code": "UP86",
+     "name": "HATHRAS",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "UP62",
+     "name": "JAUNPUR",
+     "onboarded": "18-JAN-2018"
+    },
+    {
+     "code": "UP93",
+     "name": "JhansiRTO",
+     "onboarded": "19-DEC-2017"
+    },
+    {
+     "code": "UP23",
+     "name": "JPNAGAR",
+     "onboarded": "17-NOV-2017"
+    },
+    {
+     "code": "UP74",
+     "name": "Kannauj",
+     "onboarded": "13-FEB-2018"
+    },
+    {
+     "code": "UP77",
+     "name": "Kanpur Dehat",
+     "onboarded": "11-DEC-2017"
+    },
+    {
+     "code": "UP78",
+     "name": "KANPUR NAGAR",
+     "onboarded": "05-DEC-2016"
+    },
+    {
+     "code": "UP87",
+     "name": "Kasganj(kashi ram nagar)",
+     "onboarded": "29-NOV-2017"
+    },
+    {
+     "code": "UP73",
+     "name": "Kaushambi",
+     "onboarded": "11-OCT-2017"
+    },
+    {
+     "code": "UP31",
+     "name": "LAKHIMPUR KHERI",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "UP94",
+     "name": "Lalitpur",
+     "onboarded": "26-OCT-2017"
+    },
+    {
+     "code": "UP56",
+     "name": "Maharajganj",
+     "onboarded": "18-SEP-2017"
+    },
+    {
+     "code": "UP95",
+     "name": "Mahoba",
+     "onboarded": "23-FEB-2018"
+    },
+    {
+     "code": "UP84",
+     "name": "Mainpuri",
+     "onboarded": "20-FEB-2018"
+    },
+    {
+     "code": "UP85",
+     "name": "MATHURA",
+     "onboarded": "22-FEB-2018"
+    },
+    {
+     "code": "UP54",
+     "name": "Mau",
+     "onboarded": "23-JAN-2018"
+    },
+    {
+     "code": "UP15",
+     "name": "MEERUT RTO",
+     "onboarded": "15-JAN-2018"
+    },
+    {
+     "code": "UP63",
+     "name": "MIRZAPUR RTO",
+     "onboarded": "20-DEC-2017"
+    },
+    {
+     "code": "UP21",
+     "name": "MORADABAD",
+     "onboarded": "17-NOV-2017"
+    },
+    {
+     "code": "UP214",
+     "name": "M/S Sai Dham Super Srv Soln Pvt Ltd Ghaziabad",
+     "onboarded": "20-JAN-2021"
+    },
+    {
+     "code": "UP12",
+     "name": "MuzaffarNagar",
+     "onboarded": "19-FEB-2018"
+    },
+    {
+     "code": "UP16",
+     "name": "Noida",
+     "onboarded": "13-NOV-2017"
+    },
+    {
+     "code": "UP92",
+     "name": "Orai",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "UP57",
+     "name": "PADRAUNA(KUSHI NAGAR)",
+     "onboarded": "08-NOV-2017"
+    },
+    {
+     "code": "UP26",
+     "name": "Pilibhit",
+     "onboarded": "12-FEB-2018"
+    },
+    {
+     "code": "UP72",
+     "name": "PRATAPGARH",
+     "onboarded": "09-FEB-2018"
+    },
+    {
+     "code": "UP70",
+     "name": "Prayagraj RTO",
+     "onboarded": "29-JAN-2018"
+    },
+    {
+     "code": "UP33",
+     "name": "Raibareilly",
+     "onboarded": "23-AUG-2017"
+    },
+    {
+     "code": "UP11",
+     "name": "SAHARANPUR RTO",
+     "onboarded": "18-JAN-2018"
+    },
+    {
+     "code": "UP27",
+     "name": "SAHJAHANPUR",
+     "onboarded": "15-FEB-2018"
+    },
+    {
+     "code": "UP38",
+     "name": "Sambhal ARTO",
+     "onboarded": "30-NOV-2017"
+    },
+    {
+     "code": "UP58",
+     "name": "Sant Kabir Nagar",
+     "onboarded": "12-DEC-2017"
+    },
+    {
+     "code": "UP19",
+     "name": "SHAMLI ARTO",
+     "onboarded": "08-FEB-2018"
+    },
+    {
+     "code": "UP46",
+     "name": "Shravasti",
+     "onboarded": "14-DEC-2017"
+    },
+    {
+     "code": "UP55",
+     "name": "Siddharth Nagar(naugarh)",
+     "onboarded": "19-SEP-2017"
+    },
+    {
+     "code": "UP34",
+     "name": "Sitapur",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "UP64",
+     "name": "SONBHADRA",
+     "onboarded": "18-DEC-2017"
+    },
+    {
+     "code": "UP999",
+     "name": "STATE TRANSPORT AUTHORITY",
+     "onboarded": "20-FEB-2019"
+    },
+    {
+     "code": "UP44",
+     "name": "Sultanpur",
+     "onboarded": "11-OCT-2017"
+    },
+    {
+     "code": "UP321",
+     "name": "TRANS GOMTI ARTO LUCKNOW (UP321)",
+     "onboarded": "22-NOV-2017"
+    },
+    {
+     "code": "UP32",
+     "name": "TRANSPORT NAGAR RTO LUCKNOW (UP32)",
+     "onboarded": "19-JUL-2016"
+    },
+    {
+     "code": "UP35",
+     "name": "Unnao",
+     "onboarded": "12-SEP-2017"
+    },
+    {
+     "code": "UP65",
+     "name": "VARANASI RTO",
+     "onboarded": "17-JAN-2018"
+    }
+   ]
+  },
+  {
+   "code": "WB",
+   "name": "West Bengal",
+   "offices": [
+    {
+     "code": "WB19",
+     "name": "ALIPORE RTO",
+     "onboarded": "13-DEC-2016"
+    },
+    {
+     "code": "WB69",
+     "name": "ALIPURDUAR RTO",
+     "onboarded": "22-FEB-2017"
+    },
+    {
+     "code": "WB18",
+     "name": "ARAMBAG ARTO",
+     "onboarded": "10-JAN-2017"
+    },
+    {
+     "code": "WB27",
+     "name": "BANGAON ARTO",
+     "onboarded": "17-JAN-2017"
+    },
+    {
+     "code": "WB67",
+     "name": "BANKURA RTO",
+     "onboarded": "11-APR-2017"
+    },
+    {
+     "code": "WB25",
+     "name": "BARASAT RTO",
+     "onboarded": "17-JAN-2017"
+    },
+    {
+     "code": "WB23",
+     "name": "BARRACKPORE ARTO",
+     "onboarded": "27-DEC-2016"
+    },
+    {
+     "code": "WB95",
+     "name": "BARUIPUR ARTO",
+     "onboarded": "31-JAN-2017"
+    },
+    {
+     "code": "WB21",
+     "name": "BASIRHAT ARTO",
+     "onboarded": "17-JAN-2017"
+    },
+    {
+     "code": "WB9",
+     "name": "BEHALA ARTO",
+     "onboarded": "27-DEC-2017"
+    },
+    {
+     "code": "WB53",
+     "name": "BIRBHUM RTO",
+     "onboarded": "28-FEB-2017"
+    },
+    {
+     "code": "WB87",
+     "name": "BISHNUPUR ARTO",
+     "onboarded": "11-APR-2017"
+    },
+    {
+     "code": "WB47",
+     "name": "BOLPUR ARTO",
+     "onboarded": "28-FEB-2017"
+    },
+    {
+     "code": "WB62",
+     "name": "BUNIADPUR ARTO - null62( 19-MAY-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "WB98",
+     "name": "CANNING ARTO - null98( 19-MAY-2025 )",
+     "onboarded": null
+    },
+    {
+     "code": "WB83",
+     "name": "CHANCHOL ARTO",
+     "onboarded": "23-MAR-2017"
+    },
+    {
+     "code": "WB31",
+     "name": "CONTAI ARTO",
+     "onboarded": "09-FEB-2017"
+    },
+    {
+     "code": "WB63",
+     "name": "COOCHBEHAR RTO",
+     "onboarded": "28-MAR-2017"
+    },
+    {
+     "code": "WB61",
+     "name": "DAKSHIN DINAJPUR RTO",
+     "onboarded": "06-APR-2017"
+    },
+    {
+     "code": "WB76",
+     "name": "DARJEELING RTO",
+     "onboarded": "30-MAR-2017"
+    },
+    {
+     "code": "WB97",
+     "name": "DIAMOND HARBOUR ARTO",
+     "onboarded": "31-JAN-2017"
+    },
+    {
+     "code": "WB39",
+     "name": "DURGAPORE ARTO",
+     "onboarded": "21-FEB-2017"
+    },
+    {
+     "code": "WB50",
+     "name": "GHATAL ARTO",
+     "onboarded": "07-MAR-2017"
+    },
+    {
+     "code": "WB32",
+     "name": "HALDIA ARTO",
+     "onboarded": "10-JUL-2017"
+    },
+    {
+     "code": "WB15",
+     "name": "HOOGHLY RTO",
+     "onboarded": "10-JAN-2017"
+    },
+    {
+     "code": "WB11",
+     "name": "HOWRAH RTO",
+     "onboarded": "20-DEC-2016"
+    },
+    {
+     "code": "WB91",
+     "name": "ISLAMPUR ARTO",
+     "onboarded": "28-MAR-2017"
+    },
+    {
+     "code": "WB71",
+     "name": "JALPAIGURI RTO",
+     "onboarded": "21-FEB-2017"
+    },
+    {
+     "code": "WB93",
+     "name": "JANGIPUR ARTO",
+     "onboarded": "16-MAR-2017"
+    },
+    {
+     "code": "WB49",
+     "name": "JHARGRAM RTO",
+     "onboarded": "07-MAR-2017"
+    },
+    {
+     "code": "WB78",
+     "name": "KALIMPONG RTO",
+     "onboarded": "30-MAR-2017"
+    },
+    {
+     "code": "WB43",
+     "name": "KALNA ARTO",
+     "onboarded": "21-FEB-2017"
+    },
+    {
+     "code": "WB89",
+     "name": "KALYANI ARTO",
+     "onboarded": "16-MAR-2017"
+    },
+    {
+     "code": "WB99",
+     "name": "KANDI",
+     "onboarded": "11-JUL-2024"
+    },
+    {
+     "code": "WB5",
+     "name": "KASBA ARTO",
+     "onboarded": "28-SEP-2016"
+    },
+    {
+     "code": "WB75",
+     "name": "KATWA ARTO",
+     "onboarded": "04-SEP-2018"
+    },
+    {
+     "code": "WB35",
+     "name": "KHARAGPUR ARTO",
+     "onboarded": "07-MAR-2017"
+    },
+    {
+     "code": "WB65",
+     "name": "MALDA RTO",
+     "onboarded": "21-MAR-2017"
+    },
+    {
+     "code": "WB80",
+     "name": "MANBAZAR",
+     "onboarded": "09-JUN-2023"
+    },
+    {
+     "code": "WB85",
+     "name": "MATHABHANGA ARTO",
+     "onboarded": "28-MAR-2017"
+    },
+    {
+     "code": "WB57",
+     "name": "MURSHIDABAD RTO",
+     "onboarded": "23-MAR-2017"
+    },
+    {
+     "code": "WB51",
+     "name": "NADIA RTO",
+     "onboarded": "06-APR-2017"
+    },
+    {
+     "code": "WB37",
+     "name": "PASCHIM BURDWAN RTO",
+     "onboarded": "04-APR-2017"
+    },
+    {
+     "code": "WB33",
+     "name": "PASCHIM MIDNAPORE RTO",
+     "onboarded": "07-MAR-2017"
+    },
+    {
+     "code": "WB41",
+     "name": "PURBA BURDWAN RTO",
+     "onboarded": "21-FEB-2017"
+    },
+    {
+     "code": "WB55",
+     "name": "PURULIA RTO",
+     "onboarded": "16-FEB-2017"
+    },
+    {
+     "code": "WB1",
+     "name": "PVD KOLKATA",
+     "onboarded": "25-JAN-2017"
+    },
+    {
+     "code": "WB81",
+     "name": "RAGHUNATHPUR ARTO",
+     "onboarded": "16-FEB-2017"
+    },
+    {
+     "code": "WB45",
+     "name": "RAMPURHAT ARTO",
+     "onboarded": "28-FEB-2017"
+    },
+    {
+     "code": "WB7",
+     "name": "SALTLAKE ARTO",
+     "onboarded": "03-JAN-2017"
+    },
+    {
+     "code": "WB73",
+     "name": "SILIGURI ARTO",
+     "onboarded": "30-MAR-2017"
+    },
+    {
+     "code": "WB17",
+     "name": "SRIRAMPUR ARTO",
+     "onboarded": "10-JAN-2017"
+    },
+    {
+     "code": "WB997",
+     "name": "STA-Durgapur",
+     "onboarded": "08-MAR-2019"
+    },
+    {
+     "code": "WB998",
+     "name": "STA-North Bengal (Siliguri)",
+     "onboarded": "13-MAR-2019"
+    },
+    {
+     "code": "WB999",
+     "name": "STA WEST BENGAL",
+     "onboarded": "08-AUG-2018"
+    },
+    {
+     "code": "WB29",
+     "name": "TAMLUK RTO",
+     "onboarded": "09-FEB-2017"
+    },
+    {
+     "code": "WB52",
+     "name": "TEHATTA ARTO",
+     "onboarded": "08-JUL-2020"
+    },
+    {
+     "code": "WB13",
+     "name": "ULUBERIA ARTO",
+     "onboarded": "25-JAN-2017"
+    },
+    {
+     "code": "WB59",
+     "name": "UTTAR DINAJPUR RTO",
+     "onboarded": "04-APR-2017"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,217 @@
+[
+ {
+  "slug": "change-of-address",
+  "name": {
+   "en": "Change of address",
+   "hi": "पता परिवर्तन",
+   "ta": "முகவரி மாற்றம்"
+  },
+  "forms": [
+   "Form 33"
+  ],
+  "rule": "CMVR rule 59",
+  "fee": "Half of the registration fee for the vehicle class (CMVR rule 81)",
+  "documents": [
+   "Registration certificate",
+   "Proof of new address",
+   "Insurance certificate",
+   "PUC certificate",
+   "Financier NOC if hypothecated"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 2
+   }
+  ],
+  "applyWithin": "14 days of moving"
+ },
+ {
+  "slug": "transfer-of-ownership",
+  "name": {
+   "en": "Transfer of ownership",
+   "hi": "स्वामित्व हस्तांतरण",
+   "ta": "உரிமை மாற்றம்"
+  },
+  "forms": [
+   "Form 29",
+   "Form 30",
+   "Form 31 (succession)",
+   "Form 32 (auction)"
+  ],
+  "rule": "MV Act chapter IV; CMVR",
+  "fee": "As per CMVR rule 81, plus state tax",
+  "documents": [
+   "Registration certificate",
+   "Insurance certificate",
+   "PUC certificate",
+   "Proof of address",
+   "PAN or Form 60"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 2
+   }
+  ],
+  "applyWithin": "14 days within the state, 45 days outside"
+ },
+ {
+  "slug": "duplicate-rc",
+  "name": {
+   "en": "Duplicate registration certificate",
+   "hi": "डुप्लीकेट पंजीकरण प्रमाणपत्र",
+   "ta": "நகல் பதிவுச் சான்றிதழ்"
+  },
+  "forms": [
+   "Form 26"
+  ],
+  "rule": "CMVR rule 53",
+  "fee": "Half of the registration fee for the vehicle class (CMVR rule 81)",
+  "documents": [
+   "Police report if lost or stolen",
+   "PUC certificate",
+   "Insurance certificate",
+   "Proof of address"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 2
+   }
+  ]
+ },
+ {
+  "slug": "add-hypothecation",
+  "name": {
+   "en": "Add hypothecation",
+   "hi": "बंधक (हाइपोथिकेशन) जोड़ना",
+   "ta": "அடமானப் பதிவு சேர்த்தல்"
+  },
+  "forms": [
+   "Form 34"
+  ],
+  "rule": "CMVR rule 60",
+  "fee": "₹500 motorcycle; ₹1,500 light vehicle; ₹3,000 medium or heavy",
+  "documents": [
+   "Registration certificate",
+   "Form signed by owner and financier",
+   "Proof of address"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 2
+   }
+  ]
+ },
+ {
+  "slug": "remove-hypothecation",
+  "name": {
+   "en": "Remove hypothecation",
+   "hi": "बंधक (हाइपोथिकेशन) हटाना",
+   "ta": "அடமானப் பதிவு நீக்கம்"
+  },
+  "forms": [
+   "Form 35"
+  ],
+  "rule": "CMVR rule 61",
+  "fee": "No separate fee for cancellation",
+  "documents": [
+   "Registration certificate",
+   "Form signed by owner and financier",
+   "Financier NOC",
+   "Insurance certificate"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 2
+   }
+  ]
+ },
+ {
+  "slug": "renewal-of-registration",
+  "name": {
+   "en": "Renewal of registration",
+   "hi": "पंजीकरण नवीनीकरण",
+   "ta": "பதிவு புதுப்பித்தல்"
+  },
+  "forms": [
+   "Form 25"
+  ],
+  "rule": "CMVR rule 52",
+  "fee": "By vehicle class and age (CMVR rule 81); late fee applies",
+  "documents": [
+   "Registration certificate",
+   "PUC certificate",
+   "Insurance certificate",
+   "Road tax receipt",
+   "Fitness certificate where required"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "inspector",
+    "slaDays": 3
+   },
+   {
+    "role": "approver",
+    "slaDays": 2
+   }
+  ],
+  "applyWithin": "up to 60 days before expiry"
+ },
+ {
+  "slug": "no-objection-certificate",
+  "name": {
+   "en": "No objection certificate",
+   "hi": "अनापत्ति प्रमाणपत्र",
+   "ta": "தடையில்லாச் சான்றிதழ்"
+  },
+  "forms": [
+   "Form 28"
+  ],
+  "rule": "CMVR rule 54",
+  "fee": "As per CMVR rule 81",
+  "documents": [
+   "Registration certificate",
+   "Insurance certificate",
+   "Tax paid up to date",
+   "PUC certificate"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 2
+   }
+  ]
+ }
+]

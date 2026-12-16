@@ -1,0 +1,74 @@
+import { act, complain } from "../../actions.ts";
+import { db } from "../../../lib/data/store.ts";
+import { serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
+import { slaState } from "../../../lib/domain/sla.ts";
+import { currentStage, dueAt } from "../../../lib/domain/workflow.ts";
+import { translator } from "../../../lib/i18n/index.ts";
+import { currentUser } from "../../../lib/session-user.ts";
+
+export default async function Track({ params, searchParams }: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ no?: string; error?: string }>;
+}) {
+  const { locale } = await params;
+  const { no, error } = await searchParams;
+  const t = translator(locale);
+  const user = await currentUser();
+  const found = db().applications.find((a) => a.no === no?.trim().toUpperCase());
+  // A file is visible only to its applicant, the handling office and oversight roles.
+  const visible = found && user && (found.applicantId === user.id || (user.role !== "citizen" && user.role !== "dealer" && (user.office === null || user.office === found.office)));
+  const app = visible ? found : undefined;
+  const service = app && serviceBySlug(app.service);
+  const mine = db().applications.filter((a) => a.applicantId === user?.id).slice(-10).reverse();
+  const date = (d: Date) => d.toLocaleDateString(locale, { dateStyle: "medium", timeZone: "Asia/Kolkata" });
+
+  return (
+    <>
+      <h1>{t("trackTitle")}</h1>
+      <form className="row">
+        <label>{t("applicationNo")}<input name="no" required maxLength={20} defaultValue={no} /></label>
+        <button>{t("search")}</button>
+      </form>
+      {error && <p className="error" role="alert">{error}</p>}
+      {no && !app && <p>{t("notFound")}</p>}
+      {app && service && (
+        <section className="card">
+          <h2>{app.no} · {serviceName(service, locale)}</h2>
+          <p>{app.vehicle} · {t("status")}: <strong>{app.status.replaceAll("_", " ")}</strong></p>
+          {app.status === "in_progress" && (
+            <p>
+              {t("stage")}: {currentStage(app, service).role} · {t("due")} {date(dueAt(app, service))}{" "}
+              <Badge state={slaState(new Date(app.stageStartedAt), currentStage(app, service).slaDays, new Date())} label={t} />
+            </p>
+          )}
+          {app.note && <p>{app.note}</p>}
+          <ol>{app.history.map((h) => <li key={h.endedAt + h.role}>{h.role} · {date(new Date(h.endedAt))}</li>)}</ol>
+          {app.applicantId === user?.id && app.status === "with_applicant" && (
+            <form action={act}>
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="from" value="track" />
+              <input type="hidden" name="no" value={app.no} />
+              <input type="hidden" name="version" value={app.version} />
+              <button name="action" value="resubmit">{t("resubmit")}</button>
+            </form>
+          )}
+          {app.applicantId === user?.id && app.history.length > 0 && (
+            <form action={complain}>
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="no" value={app.no} />
+              <label>{t("complain")}<textarea name="text" required maxLength={500} /></label>
+              <button>{t("complain")}</button>
+            </form>
+          )}
+        </section>
+      )}
+      {mine.length > 0 && (
+        <ul>{mine.map((a) => <li key={a.no}><a href={`?no=${a.no}`}>{a.no}</a> · {a.vehicle} · {a.status.replaceAll("_", " ")}</li>)}</ul>
+      )}
+    </>
+  );
+}
+
+function Badge({ state, label }: { state: "onTrack" | "atRisk" | "breached"; label: ReturnType<typeof translator> }) {
+  return <span className={`badge ${state}`}>{label(state)}</span>;
+}

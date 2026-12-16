@@ -1,0 +1,218 @@
+[
+ {
+  "code": "AN",
+  "name": "Andaman & Nicobar Island",
+  "offices": 10,
+  "onlineServices": null
+ },
+ {
+  "code": "AP",
+  "name": "Andhra Pradesh",
+  "offices": 84,
+  "onlineServices": 17
+ },
+ {
+  "code": "AR",
+  "name": "Arunachal Pradesh",
+  "offices": 29,
+  "onlineServices": 11
+ },
+ {
+  "code": "AS",
+  "name": "Assam",
+  "offices": 39,
+  "onlineServices": 17
+ },
+ {
+  "code": "BR",
+  "name": "Bihar",
+  "offices": 49,
+  "onlineServices": 22
+ },
+ {
+  "code": "CG",
+  "name": "Chhattisgarh",
+  "offices": 31,
+  "onlineServices": 22
+ },
+ {
+  "code": "CH",
+  "name": "Chandigarh",
+  "offices": 1,
+  "onlineServices": 16
+ },
+ {
+  "code": "DD",
+  "name": "UT of DNH and DD",
+  "offices": 3,
+  "onlineServices": null
+ },
+ {
+  "code": "DL",
+  "name": "Delhi",
+  "offices": 23,
+  "onlineServices": 28
+ },
+ {
+  "code": "GA",
+  "name": "Goa",
+  "offices": 13,
+  "onlineServices": 19
+ },
+ {
+  "code": "GJ",
+  "name": "Gujarat",
+  "offices": 38,
+  "onlineServices": 21
+ },
+ {
+  "code": "HP",
+  "name": "Himachal Pradesh",
+  "offices": 116,
+  "onlineServices": 18
+ },
+ {
+  "code": "HR",
+  "name": "Haryana",
+  "offices": 184,
+  "onlineServices": 16
+ },
+ {
+  "code": "JH",
+  "name": "Jharkhand",
+  "offices": 31,
+  "onlineServices": 22
+ },
+ {
+  "code": "JK",
+  "name": "Jammu and Kashmir",
+  "offices": 21,
+  "onlineServices": 27
+ },
+ {
+  "code": "KA",
+  "name": "Karnataka",
+  "offices": 68,
+  "onlineServices": 19
+ },
+ {
+  "code": "KL",
+  "name": "Kerala",
+  "offices": 87,
+  "onlineServices": 23
+ },
+ {
+  "code": "LA",
+  "name": "Ladakh",
+  "offices": 3,
+  "onlineServices": 15
+ },
+ {
+  "code": "LD",
+  "name": "Lakshadweep",
+  "offices": 9,
+  "onlineServices": null
+ },
+ {
+  "code": "MH",
+  "name": "Maharashtra",
+  "offices": 61,
+  "onlineServices": 24
+ },
+ {
+  "code": "ML",
+  "name": "Meghalaya",
+  "offices": 14,
+  "onlineServices": 18
+ },
+ {
+  "code": "MN",
+  "name": "Manipur",
+  "offices": 17,
+  "onlineServices": 22
+ },
+ {
+  "code": "MP",
+  "name": "Madhya Pradesh",
+  "offices": 53,
+  "onlineServices": 27
+ },
+ {
+  "code": "MZ",
+  "name": "Mizoram",
+  "offices": 12,
+  "onlineServices": 10
+ },
+ {
+  "code": "NL",
+  "name": "Nagaland",
+  "offices": 9,
+  "onlineServices": 3
+ },
+ {
+  "code": "OR",
+  "name": "Odisha",
+  "offices": 39,
+  "onlineServices": 18
+ },
+ {
+  "code": "PB",
+  "name": "Punjab",
+  "offices": 96,
+  "onlineServices": 21
+ },
+ {
+  "code": "PY",
+  "name": "Puducherry",
+  "offices": 8,
+  "onlineServices": 21
+ },
+ {
+  "code": "RJ",
+  "name": "Rajasthan",
+  "offices": 145,
+  "onlineServices": 23
+ },
+ {
+  "code": "SK",
+  "name": "Sikkim",
+  "offices": 9,
+  "onlineServices": 26
+ },
+ {
+  "code": "TG",
+  "name": "Telangana",
+  "offices": 58,
+  "onlineServices": null
+ },
+ {
+  "code": "TN",
+  "name": "Tamil Nadu",
+  "offices": 148,
+  "onlineServices": 20
+ },
+ {
+  "code": "TR",
+  "name": "Tripura",
+  "offices": 9,
+  "onlineServices": 24
+ },
+ {
+  "code": "UK",
+  "name": "Uttarakhand",
+  "offices": 21,
+  "onlineServices": 17
+ },
+ {
+  "code": "UP",
+  "name": "Uttar Pradesh",
+  "offices": 78,
+  "onlineServices": 20
+ },
+ {
+  "code": "WB",
+  "name": "West Bengal",
+  "offices": 59,
+  "onlineServices": 15
+ }
+]

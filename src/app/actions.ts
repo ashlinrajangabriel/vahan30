@@ -1,0 +1,128 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { db, findUser, offboard, saveApplication, submitApplication } from "../lib/data/store.ts";
+import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
+import { normaliseVehicle, serviceBySlug } from "../lib/domain/reference.ts";
+import { RuleError, type User } from "../lib/domain/types.ts";
+import { transition, type Action } from "../lib/domain/workflow.ts";
+import { DEFAULT_LOCALE, isLocale } from "../lib/i18n/index.ts";
+import { demoMode, issueSession, SESSION_COOKIE, SESSION_SECONDS } from "../lib/security/session.ts";
+import { currentUser } from "../lib/session-user.ts";
+
+const field = (form: FormData, name: string) => String(form.get(name) ?? "").slice(0, 600);
+const localeOf = (form: FormData) => (isLocale(field(form, "locale")) ? field(form, "locale") : DEFAULT_LOCALE);
+
+/** Runs a signed-in action and returns to `back`, showing rule errors to the user. */
+async function run(form: FormData, back: string, work: (actor: User) => string | void) {
+  const locale = localeOf(form);
+  const actor = await currentUser();
+  if (!actor) redirect(`/${locale}/demo`);
+  let target = back;
+  try {
+    target = work(actor) || back;
+  } catch (error) {
+    if (!(error instanceof RuleError)) throw error;
+    target = `${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(error.message)}`;
+  }
+  revalidatePath(`/${locale}`, "layout");
+  redirect(`/${locale}${target}`);
+}
+
+export async function switchUser(form: FormData) {
+  const locale = localeOf(form);
+  const jar = await cookies();
+  const user = demoMode() ? findUser(field(form, "userId")) : undefined;
+  if (user) {
+    jar.set(SESSION_COOKIE, issueSession(user.id), {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
+      maxAge: SESSION_SECONDS, path: "/",
+    });
+  } else {
+    jar.delete(SESSION_COOKIE);
+  }
+  redirect(`/${locale}/demo`);
+}
+
+export async function apply(form: FormData) {
+  const slug = field(form, "service");
+  if (!serviceBySlug(slug)) redirect(`/${localeOf(form)}/services`);
+  await run(form, `/services/${slug}`, (actor) => {
+    const vehicle = normaliseVehicle(field(form, "vehicle"));
+    if (!vehicle) throw new RuleError("Enter a valid registration number, for example TN01AB1234.");
+    return `/track?no=${submitApplication(actor, slug, vehicle).no}`;
+  });
+}
+
+export async function act(form: FormData) {
+  const back = field(form, "from") === "track" ? `/track?no=${encodeURIComponent(field(form, "no"))}` : "/workbench";
+  await run(form, back, (actor) => {
+    const app = db().applications.find((a) => a.no === field(form, "no"));
+    const service = app && serviceBySlug(app.service);
+    if (!app || !service) throw new RuleError("Application not found.");
+    saveApplication(transition(app, service, actor, {
+      action: field(form, "action") as Action,
+      note: field(form, "note"),
+      expectedVersion: Number(field(form, "version")),
+    }));
+  });
+}
+
+export async function complain(form: FormData) {
+  const no = field(form, "no");
+  await run(form, `/track?no=${encodeURIComponent(no)}`, (actor) => {
+    const store = db();
+    const app = store.applications.find((a) => a.no === no && a.applicantId === actor.id);
+    const officerId = app?.history.at(-1)?.actorId ?? app?.assigneeId;
+    const text = field(form, "text").trim();
+    if (!app || !officerId) throw new RuleError("A complaint can be raised once an officer has handled your file.");
+    if (!text) throw new RuleError("Describe the problem.");
+    if (store.complaints.some((c) => c.applicationNo === no && c.status === "open")) {
+      throw new RuleError("A complaint on this file is already open.");
+    }
+    store.complaints.push({ id: `C${store.complaints.length + 1}`, officerId, applicationNo: no,
+      raisedBy: actor.id, text, status: "open", decidedBy: null });
+  });
+}
+
+export async function decideComplaint(form: FormData) {
+  await run(form, "/admin", (actor) => {
+    if (actor.role !== "vigilance") throw new RuleError("Only the vigilance officer decides complaints.");
+    const c = db().complaints.find((x) => x.id === field(form, "id") && x.status === "open");
+    if (!c) throw new RuleError("Complaint not open.");
+    c.status = field(form, "decision") === "confirmed" ? "confirmed" : "dismissed";
+    c.decidedBy = actor.id;
+  });
+}
+
+export async function openCase(form: FormData) {
+  await run(form, "/admin", (actor) => {
+    if (actor.role !== "hr") throw new RuleError("Only HR can open a case.");
+    const store = db();
+    const officerId = field(form, "officerId");
+    const reason = field(form, "reason").trim();
+    if (!findUser(officerId)) throw new RuleError("Unknown officer.");
+    if (assess(officerId, store.applications, store.complaints).signal !== "review") {
+      throw new RuleError("The review threshold has not been met.");
+    }
+    if (!reason) throw new RuleError("A written reason is required.");
+    if (store.cases.some((c) => c.officerId === officerId && c.step !== "closed")) {
+      throw new RuleError("A case already exists.");
+    }
+    store.cases.push({ id: `P${store.cases.length + 1}`, officerId, step: "review", openedBy: actor.id,
+      orderedAt: null, log: [{ at: new Date().toISOString(), by: actor.id, event: "open", reason }] });
+  });
+}
+
+export async function caseEvent(form: FormData) {
+  await run(form, "/admin", (actor) => {
+    const store = db();
+    const i = store.cases.findIndex((c) => c.id === field(form, "id"));
+    if (i < 0) throw new RuleError("Case not found.");
+    const event = field(form, "event") as CaseEvent;
+    store.cases[i] = advanceCase(store.cases[i]!, actor, event, field(form, "reason"));
+    if (event === "offboard") offboard(store.cases[i]!.id);
+  });
+}

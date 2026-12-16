@@ -1,0 +1,81 @@
+-- PostgreSQL 16+. Target schema for the production data layer.
+create table offices (
+  code text primary key,
+  state_code text not null,
+  name text not null
+);
+
+create table users (
+  id uuid primary key default gen_random_uuid(),
+  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin')),
+  office_code text references offices(code),
+  display_name text not null,
+  active boolean not null default true
+);
+
+create table applications (
+  no text primary key,
+  service text not null,
+  applicant_id uuid not null references users(id),
+  vehicle text not null,
+  office_code text not null references offices(code),
+  status text not null check (status in ('in_progress','with_applicant','approved','rejected')),
+  stage_index int not null default 0,
+  assignee_id uuid references users(id),
+  stage_started_at timestamptz not null,
+  submitted_at timestamptz not null default now(),
+  note text,
+  version int not null default 1
+);
+create unique index one_open_request on applications (vehicle, service)
+  where status in ('in_progress','with_applicant');
+create index work_queue on applications (office_code, stage_started_at) where status = 'in_progress';
+
+create table stage_history (
+  id bigserial primary key,
+  application_no text not null references applications(no),
+  role text not null,
+  actor_id uuid not null references users(id),
+  started_at timestamptz not null,
+  ended_at timestamptz not null,
+  breached boolean not null,
+  excused boolean not null default false
+);
+create index stage_history_actor on stage_history (actor_id, ended_at);
+
+create table complaints (
+  id uuid primary key default gen_random_uuid(),
+  officer_id uuid not null references users(id),
+  application_no text not null references applications(no),
+  raised_by uuid not null references users(id),
+  body text not null check (length(body) <= 500),
+  status text not null default 'open' check (status in ('open','confirmed','dismissed')),
+  decided_by uuid references users(id)
+);
+
+create table performance_cases (
+  id uuid primary key default gen_random_uuid(),
+  officer_id uuid not null references users(id),
+  step text not null,
+  opened_by uuid not null references users(id),
+  ordered_at timestamptz
+);
+
+-- Grant the application role INSERT and SELECT only, so entries cannot be altered.
+create table audit_log (
+  id bigserial primary key,
+  at timestamptz not null default now(),
+  actor_id uuid,
+  action text not null,
+  entity text not null,
+  detail jsonb not null default '{}'
+);
+
+create table vacancies (
+  id uuid primary key default gen_random_uuid(),
+  role text not null,
+  office_code text not null references offices(code),
+  case_id uuid not null references performance_cases(id),
+  opened_at timestamptz not null default now(),
+  filled_at timestamptz
+);

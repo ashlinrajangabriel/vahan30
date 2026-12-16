@@ -1,0 +1,129 @@
+/**
+ * Demo data store. Everything here is synthetic and held in memory, so it
+ * resets on restart. Replace with a PostgreSQL adapter (see db/schema.sql).
+ */
+import { serviceBySlug } from "../domain/reference.ts";
+import type { PerformanceCase } from "../domain/performance.ts";
+import { RuleError, type Application, type Complaint, type Role, type User } from "../domain/types.ts";
+
+export const DEMO_OFFICE = "TN01";
+
+export interface Vacancy { id: string; role: Role; office: string; openedAt: string; caseId: string }
+
+export interface Store {
+  users: User[];
+  applications: Application[];
+  complaints: Complaint[];
+  cases: PerformanceCase[];
+  vacancies: Vacancy[];
+}
+
+const user = (id: string, name: string, role: Role, office: string | null = DEMO_OFFICE): User =>
+  ({ id, name, role, office, active: true });
+
+export function seed(now = new Date()): Store {
+  const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+  const users = [
+    user("citizen1", "Demo Citizen", "citizen", null),
+    user("dealer1", "Demo Dealer", "dealer"),
+    user("clerk1", "Demo Clerk A", "clerk"),
+    user("clerk2", "Demo Clerk B", "clerk"),
+    user("inspector1", "Demo Inspector", "inspector"),
+    user("approver1", "Demo ARTO", "approver"),
+    user("rto1", "Demo RTO", "rto"),
+    user("vigilance1", "Demo Vigilance Officer", "vigilance", null),
+    user("hr1", "Demo HR Officer", "hr", null),
+    user("admin1", "Demo State Administrator", "state_admin", null),
+  ];
+
+  const app = (n: number, service: string, over: Partial<Application> = {}): Application => ({
+    no: `DEMO-${String(n).padStart(6, "0")}`,
+    service,
+    applicantId: "citizen1",
+    vehicle: `TN01ZZ${String(1000 + n)}`,
+    office: DEMO_OFFICE,
+    status: "in_progress",
+    stageIndex: 0,
+    assigneeId: null,
+    stageStartedAt: ago(1),
+    submittedAt: ago(1),
+    note: null,
+    history: [],
+    version: 1,
+    ...over,
+  });
+
+  const closed = (from: number, count: number, actorId: string, breaches: number) =>
+    Array.from({ length: count }, (_, i) =>
+      app(from + i, "duplicate-rc", {
+        status: "approved",
+        history: [{ role: "clerk", actorId, startedAt: ago(20), endedAt: ago(15), breached: i < breaches, excused: false }],
+      }),
+    );
+
+  return {
+    users,
+    applications: [
+      app(1, "change-of-address"),
+      app(2, "transfer-of-ownership", { stageStartedAt: ago(6), submittedAt: ago(6) }),
+      app(3, "renewal-of-registration"),
+      ...closed(100, 24, "clerk1", 1),
+      ...closed(200, 24, "clerk2", 11),
+    ],
+    complaints: [
+      { id: "C1", officerId: "clerk2", applicationNo: "DEMO-000200", raisedBy: "citizen1",
+        text: "Asked to visit the office although the service is online.", status: "open", decidedBy: null },
+    ],
+    cases: [],
+    vacancies: [],
+  };
+}
+
+const holder = globalThis as unknown as { __store?: Store };
+export const db = (): Store => (holder.__store ??= seed());
+
+export const findUser = (id: string | null | undefined) => db().users.find((u) => u.id === id && u.active);
+
+export function submitApplication(actor: User, service: string, vehicle: string): Application {
+  if (actor.role !== "citizen" && actor.role !== "dealer") throw new RuleError("Only applicants can apply.");
+  if (!serviceBySlug(service)) throw new RuleError("Unknown service.");
+  const store = db();
+  const open = store.applications.find(
+    (a) => a.vehicle === vehicle && a.service === service && (a.status === "in_progress" || a.status === "with_applicant"),
+  );
+  // Repeat submissions return the existing file, so retries are safe.
+  if (open) {
+    if (open.applicantId !== actor.id) throw new RuleError("A request for this vehicle is already open.");
+    return open;
+  }
+  if (store.applications.length >= 5000) throw new RuleError("Demo capacity reached. Restart to reset.");
+  const at = new Date().toISOString();
+  const created: Application = {
+    no: `DEMO-${String(store.applications.length + 1000).padStart(6, "0")}`,
+    service, applicantId: actor.id, vehicle, office: DEMO_OFFICE, status: "in_progress",
+    stageIndex: 0, assigneeId: null, stageStartedAt: at, submittedAt: at, note: null, history: [], version: 1,
+  };
+  store.applications.push(created);
+  return created;
+}
+
+export function saveApplication(next: Application): void {
+  const list = db().applications;
+  list[list.findIndex((a) => a.no === next.no)] = next;
+}
+
+export function offboard(caseId: string): void {
+  const store = db();
+  const c = store.cases.find((x) => x.id === caseId);
+  const officer = c && store.users.find((u) => u.id === c.officerId);
+  if (!c || c.step !== "offboarded" || !officer?.office) throw new RuleError("Case is not ready for offboarding.");
+  officer.active = false;
+  store.applications = store.applications.map((a) => (a.assigneeId === officer.id ? { ...a, assigneeId: null } : a));
+  store.vacancies.push({
+    id: `V${store.vacancies.length + 1}`,
+    role: officer.role,
+    office: officer.office,
+    openedAt: new Date().toISOString(),
+    caseId,
+  });
+}

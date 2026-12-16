@@ -1,0 +1,34 @@
+# vahan30
+
+A pro bono proposal and working prototype for a simpler, faster citizen vehicle-services portal and RTO back office.
+
+> **Unofficial prototype.** Not affiliated with, endorsed by, or operated by the Ministry of Road Transport and Highways, NIC or any State Transport Department. No real citizen, vehicle, officer or payment data is used. All people, applications and complaints in the demo are synthetic. The State Emblem and official logos are deliberately not used.
+
+## What is here
+
+| Path | Contents |
+| --- | --- |
+| `docs/` | Site survey, gap analysis, PRD, architecture, URL map, SLA and performance policy, security |
+| `data/reference/` | Public reference data: states, offices, languages, services |
+| `src/` | Next.js app (citizen portal, officer workbench, administration) |
+| `db/schema.sql` | PostgreSQL schema for the production data layer |
+| `deploy/` | Reverse-proxy configuration |
+| `tests/` | Domain and security tests |
+
+## Run it
+
+Requires Node.js 24 or newer.
+
+```bash
+npm ci
+npm run demo      # development server with demo users, http://localhost:3000
+npm test
+npm run typecheck
+npm run build
+```
+
+Open `/en/demo` to switch between roles.
+
+## Status
+
+Prototype. Before any production use it needs: a PostgreSQL adapter for `src/lib/data/store.ts`, real identity (OTP, Aadhaar/DigiLocker, staff SSO with MFA), payment gateway integration, document storage with malware scanning, shared rate-limit storage, an accessibility audit (GIGW 3.0 / WCAG 2.1 AA), STQC certification and an independent security audit.
