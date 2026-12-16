@@ -269,3 +269,6 @@ button.danger:hover:enabled { background:var(--error-bg); border-color:var(--err
 .check-row { flex-wrap:wrap; }
 .marks { display:flex; flex-wrap:wrap; gap:.25rem 1rem; align-items:center; }
 .marks .declare { flex:none; }
+/* Long option text must not widen grid columns on small screens. */
+.layout > *, .grid > * { min-width: 0; }
+select { max-width: 100%; text-overflow: ellipsis; }

@@ -84,7 +84,7 @@ state Right to Public Services Acts. See the escalation rules in the [PRD](03-pr
 
 ### Still open
 
-- No document upload, fee payment or receipt.
+- No document upload; payments and receipts are simulated, with no gateway.
 - Ownership is matched against a synthetic register; identity (Aadhaar) is not integrated.
 - No notifications; alert preferences are saved but nothing is sent.
 - Improvement plan check-ins at 30, 60 and 90 days are not recorded.

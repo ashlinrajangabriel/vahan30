@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { db, fillVacancy, findUser, offboard, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
+import { db, fillVacancy, findUser, issuePass, offboard, payDue, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
 import { escalate, respond } from "../lib/domain/escalation.ts";
@@ -207,5 +207,23 @@ export async function caseEvent(form: FormData) {
     const event = field(form, "event") as CaseEvent;
     store.cases[i] = advanceCase(store.cases[i]!, actor, event, field(form, "reason"));
     if (event === "offboard") offboard(store.cases[i]!.id);
+  });
+}
+
+export async function pay(form: FormData) {
+  await run(form, "/dues", (actor) => {
+    const kind = field(form, "kind");
+    if (kind !== "tax" && kind !== "challan" && kind !== "toll") throw new RuleError("Unknown payment.");
+    const receipt = payDue(actor, kind, field(form, "vehicle"), field(form, "ref"));
+    return `/dues?receipt=${receipt.no}`;
+  });
+}
+
+export async function requestPass(form: FormData) {
+  const params = new URLSearchParams({ route: field(form, "route"), vehicle: field(form, "vehicle"), date: field(form, "date"), entry: field(form, "entry") });
+  await run(form, `/passes?${params}`, (actor) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(field(form, "date")) || !/^\d{2}:\d{2}$/.test(field(form, "entry"))) throw new RuleError("Give a date and entry time.");
+    const pass = issuePass(actor, field(form, "route"), normaliseVehicle(field(form, "vehicle")) ?? "", field(form, "date"), field(form, "entry"));
+    return `/passes?pass=${pass.no}`;
   });
 }

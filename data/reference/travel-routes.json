@@ -1,0 +1,33 @@
+{
+  "note": "Rules gathered from news reports and travel sources; each is to be confirmed with the forest department or district administration.",
+  "routes": [
+    {
+      "id": "valparai-athirappilly", "name": "Athirappilly – Malakkappara – Valparai (SH 21)", "states": ["KL", "TN"],
+      "kind": "forest_transit", "authority": "Kerala Forest Department (Vazhachal and Malakkappara checkposts); Tamil Nadu e-pass at Malakkappara and Aliyar",
+      "opens": "06:00", "closes": "18:00", "maxMinutes": 120, "passNeeded": true, "exemptPrefixes": [],
+      "rules": ["Cross the 45 km forest stretch from Vazhachal to Malakkappara within two hours.", "Do not stop or leave the vehicle inside the forest.", "No single-use plastic or liquor; vehicles may be checked."],
+      "status": "to_confirm"
+    },
+    {
+      "id": "nilgiris", "name": "Nilgiris district (Ooty, Coonoor)", "states": ["TN"],
+      "kind": "hill_epass", "authority": "Nilgiris district administration, under a Madras High Court order (MV Act section 115)",
+      "opens": "00:00", "closes": "23:59", "maxMinutes": null, "passNeeded": true, "exemptPrefixes": ["TN43"],
+      "rules": ["E-pass needed for each visit by a vehicle from outside the district.", "Vehicles registered in the district (TN43) and public transport are exempt.", "Daily caps may apply in the summer season."],
+      "status": "to_confirm"
+    },
+    {
+      "id": "kodaikanal", "name": "Kodaikanal", "states": ["TN"],
+      "kind": "hill_epass", "authority": "Dindigul district administration, under a Madras High Court order",
+      "opens": "00:00", "closes": "23:59", "maxMinutes": null, "passNeeded": true, "exemptPrefixes": [],
+      "rules": ["E-pass needed for each visit.", "Local residents and public transport are exempt; residents show proof at the checkpost.", "Daily caps may apply in the summer season."],
+      "status": "to_confirm"
+    },
+    {
+      "id": "bandipur-mudumalai", "name": "Bandipur – Mudumalai (NH 766 and NH 181)", "states": ["KA", "TN", "KL"],
+      "kind": "night_closure", "authority": "Karnataka and Tamil Nadu forest departments",
+      "opens": "06:00", "closes": "21:00", "maxMinutes": null, "passNeeded": false, "exemptPrefixes": [],
+      "rules": ["No traffic through the tiger reserves at night; plan to be out of the reserve before closing.", "No pass needed in the day; drive slowly and do not stop for animals."],
+      "status": "to_confirm"
+    }
+  ]
+}

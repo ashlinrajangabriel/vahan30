@@ -30,19 +30,19 @@ function navFor(user: Awaited<ReturnType<typeof currentUser>>, t: ReturnType<typ
   const role = user?.role;
   if (!role) {
     return [["", t("home"), "home"], ["/services", t("services"), "grid"], ["/track", t("track"), "track"],
-      ["/offices", t("offices"), "office"], ["/foreigners", t("international"), "globe"]];
+      ["/passes", t("passesNav"), "pin"], ["/offices", t("offices"), "office"], ["/foreigners", t("international"), "globe"]];
   }
   if (role === "citizen") {
     return [
-      ["", t("home"), "home"], ["/services?category=rc", t("services"), "grid"], ["/services?category=licence", t("licenceNav"), "file"],
-      ["/track", t("myApplications"), "track"], ["/consents", t("confirmations"), "check"],
+      ["/services?category=rc", t("services"), "grid"], ["/services?category=licence", t("licenceNav"), "file"],
+      ["/track", t("myApplications"), "track"], ["/dues", t("duesNav"), "receipt"], ["/passes", t("passesNav"), "pin"], ["/consents", t("confirmations"), "check"],
       ...(user.profile?.identity && user.profile.identity !== "aadhaar" ? [["/foreigners", t("international"), "globe"]] : []),
       ["/profile", t("profile"), "users"],
     ];
   }
   if (role === "dealer") {
     return [["/services?category=new", t("dealerDesk"), "plus"], ["/services?category=rc", t("services"), "grid"],
-      ["/track", t("myApplications"), "track"], ["/consents", t("confirmations"), "check"], ["/profile", t("profile"), "users"]];
+      ["/track", t("myApplications"), "track"], ["/dues", t("duesNav"), "receipt"], ["/consents", t("confirmations"), "check"], ["/profile", t("profile"), "users"]];
   }
   if (role === "financier") return [["/consents", t("confirmations"), "check"]];
   if (role === "rto") return [["/workbench", t("queue"), "work"], ["/admin", t("admin"), "admin"]];

@@ -2,7 +2,9 @@
  * Demo data store. Everything here is synthetic and held in memory, so it
  * resets on restart. Replace with a PostgreSQL adapter (see db/schema.sql).
  */
+import { duesChecks, nextQuarter, taxStatus, type Challan, type Receipt, type TollDue } from "../domain/dues.ts";
 import { licenceChecks, type LicenceRecord } from "../domain/licence.ts";
+import { passCheck, routeById, type TravelPass } from "../domain/passes.ts";
 import { newVehicleChecks, reRegistrationChecks, type NewVehicle, type OtherStateVehicle } from "../domain/registration.ts";
 import { serviceBySlug } from "../domain/reference.ts";
 import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type Check, type VehicleRecord } from "../domain/requirements.ts";
@@ -24,6 +26,12 @@ export interface Store {
   stock: NewVehicle[];
   /** Vehicles registered in other states, from the national register. */
   otherState: OtherStateVehicle[];
+  /** From the e-challan system. */
+  challans: Challan[];
+  /** Unpaid tolls reported by highway operators. */
+  tolls: TollDue[];
+  receipts: Receipt[];
+  passes: TravelPass[];
   /** Serial for numbers this office assigns. */
   serial: number;
   /** Synthetic stand-in for the driving licence register. */
@@ -133,6 +141,14 @@ export function seed(now = new Date()): Store {
         pucUntil: ago(-60), financierId: null, noc: null },
     ],
     serial: 100,
+    challans: [
+      { no: "TN-CH-0001", regNo: "TN01DL7777", offence: "Speeding (sample)", amount: 1000, issuedAt: ago(40), status: "pending" },
+      { no: "TN-CH-0002", regNo: "TN01DL7777", offence: "No seat belt (sample)", amount: 1000, issuedAt: ago(25), status: "pending" },
+      { no: "TN-CH-0003", regNo: "TN01CD4321", offence: "Riding without helmet (sample)", amount: 1000, issuedAt: ago(120), status: "court" },
+    ],
+    tolls: [{ id: "TOLL-0001", regNo: "TN01TR5678", plaza: "Sample toll plaza, NH 44", amount: 345, since: ago(30), paid: false }],
+    receipts: [],
+    passes: [],
     licences: [
       { no: "TN0120150001234", holderId: "citizen1", kind: "driving", classes: ["LMV", "MCWG"], issuedAt: ago(4000), validUntil: ago(-2000),
         address: "12 Sample Street, Chennai 600001", idpUntil: null },
@@ -147,7 +163,8 @@ export function seed(now = new Date()): Store {
       // The certificate misspells the owner's name and has an old address, so corrections can be tried.
       vehicle("TN01AB1234", "Petrol car with a bank loan", { financierId: "financier1", ownerName: "Demo Citisen", address: "8 Old Street, Chennai 600005" }),
       vehicle("TN01EV2025", "Electric scooter", { fuel: "electric", pucUntil: null }),
-      vehicle("TN01TR5678", "Diesel goods vehicle", { use: "transport", fuel: "diesel", fitnessUntil: ago(-300) }),
+      // Quarterly tax falls due in ten days, so it can be paid in the demo.
+      vehicle("TN01TR5678", "Diesel goods vehicle", { use: "transport", fuel: "diesel", fitnessUntil: ago(-300), taxUntil: ago(-10) }),
       vehicle("TN01CD4321", "Petrol motorcycle, PUC expired", { pucUntil: ago(10) }),
       vehicle("TN01OC3030", "Petrol car owned by an OCI cardholder", { ownerId: "oci1", ownerName: "Demo OCI Holdr", address: "7 Harbour View, Chennai 600004" }),
       vehicle("TN01FR4040", "Electric car owned by a foreign resident", { ownerId: "foreign1", ownerName: "Demo Foreign Resident", fuel: "electric", pucUntil: null, address: "2 Old Lane, Chennai 600009" }),
@@ -235,7 +252,8 @@ export function checksFor(service: Service, person: User, subject: string, answe
   const applicant = applicantFacts(person);
   if (service.subject === "vehicle") {
     const v = store.vehicles.find((x) => x.regNo === subject)!;
-    return { checks: requirements(service.slug, v, answers, applicant), lenderId: v.financierId };
+    const dues = duesChecks(service.slug, v.regNo, store.challans, store.tolls);
+    return { checks: [...requirements(service.slug, v, answers, applicant), ...dues], lenderId: v.financierId };
   }
   if (service.subject === "new_vehicle") {
     return { checks: newVehicleChecks(service.slug, store.stock.find((x) => x.chassis === subject)!, answers), lenderId: null };
@@ -425,4 +443,60 @@ export function signOutEverywhere(actor: User, now = Date.now()): void {
   const target = db().users.find((u) => u.id === actor.id);
   if (!target?.profile) throw new RuleError("Only applicants have a profile.");
   target.profile = { ...target.profile, sessionsValidAfter: now };
+}
+
+/** Vehicles whose dues this person may see and pay: their own. */
+const ownVehicle = (person: User, regNo: string) => {
+  const v = db().vehicles.find((x) => x.regNo === regNo && x.ownerId === person.id);
+  if (!v) throw new RuleError("This vehicle is not registered in your name.");
+  return v;
+};
+
+/**
+ * Records a payment. The prototype moves no money: in production this happens
+ * only after the payment gateway confirms, and the receipt is the gateway's.
+ */
+export function payDue(person: User, kind: Receipt["kind"], regNo: string, ref: string): Receipt {
+  const store = db();
+  const v = ownVehicle(person, regNo);
+  let amount = 0;
+  if (kind === "tax") {
+    const tax = taxStatus(v);
+    if (tax.mode !== "quarterly" || !tax.due) throw new RuleError("No tax is due for this vehicle now.");
+    amount = tax.amount;
+    v.taxUntil = nextQuarter(v.taxUntil);
+    ref = `Quarter to ${v.taxUntil.slice(0, 10)}`;
+  } else if (kind === "challan") {
+    const c = store.challans.find((x) => x.no === ref && x.regNo === regNo);
+    if (!c || c.status === "paid") throw new RuleError("Challan not found or already paid.");
+    if (c.status === "court") throw new RuleError("This challan is with a court; it cannot be paid online.");
+    c.status = "paid";
+    amount = c.amount;
+  } else {
+    const t = store.tolls.find((x) => x.id === ref && x.regNo === regNo);
+    if (!t || t.paid) throw new RuleError("Toll due not found or already paid.");
+    t.paid = true;
+    amount = t.amount;
+  }
+  const receipt: Receipt = { no: `DEMO-RCPT-${String(store.receipts.length + 1).padStart(5, "0")}`, regNo, kind, ref, amount, paidAt: new Date().toISOString(), by: person.id };
+  store.receipts.push(receipt);
+  return receipt;
+}
+
+/** Issues a travel pass for the holder's own vehicle or a licensed rental they are driving. */
+export function issuePass(person: User, routeId: string, regNo: string, date: string, entry: string): TravelPass {
+  const store = db();
+  const route = routeById(routeId);
+  if (!route) throw new RuleError("Unknown route.");
+  const v = store.vehicles.find((x) => x.regNo === regNo);
+  if (!v || (v.ownerId !== person.id && !v.rentalLicence)) throw new RuleError("Use your own vehicle or a licensed rental.");
+  const check = passCheck(route, v, date, entry);
+  if (check.verdict === "stop") throw new RuleError(check.lines.find((l) => !l.ok)!.detail);
+  if (check.verdict === "exempt") throw new RuleError("No pass is needed for this vehicle on this route.");
+  const existing = store.passes.find((p) => p.route === routeId && p.regNo === regNo && p.date === date);
+  if (existing) return existing;
+  if (store.passes.length >= 5000) throw new RuleError("Demo capacity reached. Restart to reset.");
+  const pass: TravelPass = { no: `DEMO-PASS-${String(store.passes.length + 1).padStart(5, "0")}`, route: routeId, regNo, holderId: person.id, date, entry, issuedAt: new Date().toISOString() };
+  store.passes.push(pass);
+  return pass;
 }

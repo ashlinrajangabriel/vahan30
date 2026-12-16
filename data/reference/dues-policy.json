@@ -1,0 +1,10 @@
+{
+  "note": "Sample settings. Rates are illustrative, not any state's schedule. Which services unpaid challans and toll dues block is to be confirmed per state.",
+  "tax": {
+    "private": { "mode": "lifetime", "note": "Paid once at registration for the vehicle's life." },
+    "transport": { "mode": "quarterly", "amount": 3000, "note": "Paid each quarter; sample figure." }
+  },
+  "blockedByChallans": ["transfer-of-ownership", "no-objection-certificate", "renewal-of-registration"],
+  "blockedByTolls": ["transfer-of-ownership", "no-objection-certificate"],
+  "status": "to_confirm"
+}

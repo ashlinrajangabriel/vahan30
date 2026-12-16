@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applicantFacts, db, saveApplication, seed, submitApplication } from "../src/lib/data/store.ts";
+import { applicantFacts, db, issuePass, payDue, saveApplication, seed, submitApplication } from "../src/lib/data/store.ts";
+import { passCheck, routeById } from "../src/lib/domain/passes.ts";
+import { taxStatus } from "../src/lib/domain/dues.ts";
 import { cleanAnswers, questionsFor, requirements } from "../src/lib/domain/requirements.ts";
 import { canDrive, checkRental, statePolicy } from "../src/lib/domain/visitor.ts";
 import * as licenceRules from "../src/lib/domain/licence.ts";
@@ -350,4 +352,49 @@ test("licence services follow the waiting period, age and Aadhaar rules", () => 
   buyer.profile!.visaUntil = "2020-01-01T00:00:00Z";
   assert.throws(() => submitApplication(user("oci1"), "transfer-of-ownership", "TN01OC3030", {}, { buyer_mobile: buyer.profile!.mobile }), /visa/);
   buyer.profile!.visaUntil = visa;
+});
+
+test("challans and tolls block transfers until paid; quarterly tax can be paid online", () => {
+  const dealer = db().users.find((u) => u.id === "dealer1")!;
+  // AC-DUE-1: unpaid challans stop a transfer; paying them clears the block.
+  assert.throws(() => submitApplication(dealer, "transfer-of-ownership", "TN01DL7777", {}, { buyer_mobile: "9000000002" }), /challan/i);
+  for (const no of ["TN-CH-0001", "TN-CH-0002"]) payDue(dealer, "challan", "TN01DL7777", no);
+  const app = submitApplication(dealer, "transfer-of-ownership", "TN01DL7777", {}, { buyer_mobile: "9000000002" });
+  assert.equal(app.checks.find((c) => c.key === "challans")!.status, "on_record");
+  // AC-DUE-2: a court challan cannot be paid online.
+  assert.throws(() => payDue(db().users.find((u) => u.id === "citizen1")!, "challan", "TN01CD4321", "TN-CH-0003"), /court/);
+  // AC-DUE-3: only the owner can pay, and quarterly tax moves on by three months.
+  const owner = db().users.find((u) => u.id === "citizen1")!;
+  assert.throws(() => payDue(dealer, "tax", "TN01TR5678", "q"), /not registered in your name/);
+  const truck = db().vehicles.find((v) => v.regNo === "TN01TR5678")!;
+  assert.equal(taxStatus(truck).due, true);
+  const before = Date.parse(truck.taxUntil);
+  const receipt = payDue(owner, "tax", "TN01TR5678", "q");
+  assert.equal(receipt.amount, 3000);
+  assert.ok(Date.parse(truck.taxUntil) > before + 80 * 86_400_000);
+  assert.throws(() => payDue(owner, "tax", "TN01TR5678", "q"), /No tax is due/);
+  // AC-DUE-4: toll dues block an NOC until paid.
+  assert.throws(() => submitApplication(owner, "no-objection-certificate", "TN01TR5678", { to_state: "KA" }), /Toll/);
+  payDue(owner, "toll", "TN01TR5678", "TOLL-0001");
+  assert.ok(submitApplication(owner, "no-objection-certificate", "TN01TR5678", { to_state: "KA" }).no);
+});
+
+test("forest and hill route passes follow the time window, exemptions and the register", () => {
+  const forest = routeById("valparai-athirappilly")!;
+  const car = db().vehicles.find((v) => v.regNo === "TN01EV2025")!;
+  const date = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+  // AC-PASS-1: entry must leave the two hours before closing.
+  assert.equal(passCheck(forest, car, date, "09:00").verdict, "ok");
+  assert.equal(passCheck(forest, car, date, "16:30").verdict, "stop");
+  // AC-PASS-2: lapsed insurance or PUC on the travel date stops the pass.
+  assert.equal(passCheck(forest, db().vehicles.find((v) => v.regNo === "TN01CD4321"), date, "09:00").verdict, "stop");
+  // AC-PASS-3: exempt registrations and no-pass routes need no pass.
+  assert.equal(passCheck(routeById("nilgiris")!, { ...car, regNo: "TN43AA0001" }, date, "09:00").verdict, "exempt");
+  assert.equal(passCheck(routeById("bandipur-mudumalai")!, car, date, "22:00").verdict, "stop");
+  // AC-PASS-4: a pass is issued for your own vehicle or a licensed rental, once per day.
+  const citizen = db().users.find((u) => u.id === "citizen1")!;
+  const pass = issuePass(citizen, "valparai-athirappilly", "TN01EV2025", date, "09:00");
+  assert.equal(issuePass(citizen, "valparai-athirappilly", "TN01EV2025", date, "09:00").no, pass.no);
+  assert.ok(issuePass(db().users.find((u) => u.id === "foreign1")!, "valparai-athirappilly", "TN01RC1111", date, "08:00").no);
+  assert.throws(() => issuePass(citizen, "valparai-athirappilly", "TN01OC3030", date, "09:00"), /own vehicle/);
 });
