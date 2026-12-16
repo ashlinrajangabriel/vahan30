@@ -1,3 +1,4 @@
+import { loadStore } from "../../lib/data/persist.ts";
 import Link from "next/link";
 import { Icon } from "../../components/icon.tsx";
 import { ServiceDirectory } from "../../components/service-directory.tsx";
@@ -12,6 +13,7 @@ export default async function Home({ params, searchParams }: {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ category?: string; region?: string }>;
 }) {
+  await loadStore();
   const { locale } = await params;
   const { category, region: regionId } = await searchParams;
   const t = translator(locale);

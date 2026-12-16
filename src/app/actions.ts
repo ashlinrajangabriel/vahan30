@@ -2,6 +2,7 @@
 
 import type { DisciplineEvent } from "../lib/domain/discipline.ts";
 import type { Change, LeaderLevel, RegionKind } from "../lib/domain/platform.ts";
+import { loadStore, transact } from "../lib/data/persist.ts";
 import { sizeText } from "../lib/domain/documents.ts";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -23,11 +24,14 @@ const localeOf = (form: FormData) => (isLocale(field(form, "locale")) ? field(fo
 /** Runs a signed-in action and returns to `back`, showing rule errors to the user. */
 async function run(form: FormData, back: string, work: (actor: User) => string | void) {
   const locale = localeOf(form);
-  const actor = await currentUser();
-  if (!actor) redirect(`/${locale}/demo`);
   let target = back;
   try {
-    target = work(actor) || back;
+    // Each change runs on the latest saved data and is saved before the redirect.
+    target = (await transact(async () => {
+      const actor = await currentUser();
+      if (!actor) return null;
+      return work(actor) || back;
+    })) ?? `/demo`;
   } catch (error) {
     if (!(error instanceof RuleError)) throw error;
     target = `${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(error.message)}`;
@@ -42,6 +46,7 @@ const landing = (role: Role) =>
 export async function switchUser(form: FormData) {
   const locale = localeOf(form);
   const jar = await cookies();
+  await loadStore();
   const user = demoMode() ? findUser(field(form, "userId")) : undefined;
   if (user) {
     jar.set(SESSION_COOKIE, issueSession(user.id), {
@@ -116,8 +121,10 @@ export async function updateProfile(form: FormData) {
 }
 
 export async function endAllSessions(form: FormData) {
-  const actor = await currentUser();
-  if (actor) signOutEverywhere(actor);
+  await transact(async () => {
+    const actor = await currentUser();
+    if (actor) signOutEverywhere(actor);
+  });
   (await cookies()).delete(SESSION_COOKIE);
   revalidatePath(`/${localeOf(form)}`, "layout");
   redirect(`/${localeOf(form)}`);

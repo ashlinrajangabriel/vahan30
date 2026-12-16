@@ -1,3 +1,4 @@
+import { saveDocumentBytes, transact } from "../../../../lib/data/persist.ts";
 import { storeDocument } from "../../../../lib/data/store.ts";
 import { MAX_BYTES } from "../../../../lib/domain/documents.ts";
 import { QUESTIONS } from "../../../../lib/domain/requirements.ts";
@@ -38,12 +39,16 @@ export async function POST(request: Request) {
     for (const q of QUESTIONS[service] ?? []) if (text(form, `q_${q.name}`)) query.set(q.name, text(form, `q_${q.name}`));
   }
   try {
-    const user = await currentUser();
-    if (!user) throw new RuleError("Sign in to upload.");
     const file = form.get("file");
     if (!(file instanceof File)) throw new RuleError("Choose a file.");
     if (file.size > MAX_BYTES) throw new RuleError("The file is over 2 MB. Scan at a lower resolution or as a PDF.");
-    storeDocument(user, { service, subject, key: text(form, "key"), appNo: appNo || undefined }, file.name, new Uint8Array(await file.arrayBuffer()));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    await transact(async () => {
+      const user = await currentUser();
+      if (!user) throw new RuleError("Sign in to upload.");
+      const doc = storeDocument(user, { service, subject, key: text(form, "key"), appNo: appNo || undefined }, file.name, bytes);
+      await saveDocumentBytes(doc);
+    });
   } catch (e) {
     if (!(e instanceof RuleError)) throw e;
     query.set("error", e.message);

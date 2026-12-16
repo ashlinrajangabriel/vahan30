@@ -8,7 +8,7 @@ import { checkFile, isFileItem, safeName, sizeText, type StoredDocument } from "
 import { licenceChecks, type LicenceRecord } from "../domain/licence.ts";
 import { availability, canEnterNow, capFor, isResident, passCheck, ROUTES, routeById, type CapChange, type DailyCap, type TravelPass } from "../domain/passes.ts";
 import { newVehicleChecks, reRegistrationChecks, type NewVehicle, type OtherStateVehicle } from "../domain/registration.ts";
-import { serviceBySlug, serviceName } from "../domain/reference.ts";
+import { serviceBySlug, serviceName, SERVICES } from "../domain/reference.ts";
 import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type Check, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
 import { canParent, cleanText, isPlatformAdmin, normalise, STAFF_ROLES, targetOf, type ArchiveRecord, type Change, type Leader, type Office, type Proposal, type Region } from "../domain/platform.ts";
@@ -61,6 +61,8 @@ export interface Store {
   leaders: Leader[];
   designations: string[];
   proposals: Proposal[];
+  /** Approved time-limit changes, by service: working days per stage. */
+  sla: Record<string, number[]>;
   vacancies: Vacancy[];
 }
 
@@ -100,7 +102,7 @@ function platformSeed(now: Date, posts: string[]) {
     ...regions.filter((r) => r.kind === "district").map((r) => slot("district", r.id)),
     ...regions.filter((r) => ["city", "town", "village"].includes(r.kind)).map((r) => slot("local", r.id)),
   ];
-  return { regions, offices, leaders, designations: [...new Set(posts)], proposals: [] as Proposal[] };
+  return { regions, offices, leaders, designations: [...new Set(posts)], proposals: [] as Proposal[], sla: {} as Record<string, number[]> };
 }
 
 export function seed(now = new Date()): Store {
@@ -289,8 +291,37 @@ export function seed(now = new Date()): Store {
 // The store lives on globalThis so it survives hot reloads in development. Its
 // shape is fingerprinted, so a reload that adds new data rebuilds it instead of
 // serving an old object that lacks the new fields.
-const SHAPE = Object.keys(seed()).sort().join(",");
-const holder = globalThis as unknown as { __vahanStore?: Store; __vahanShape?: string };
+export const SHAPE = Object.keys(seed()).sort().join(",");
+const holder = globalThis as unknown as { __vahanStore?: Store; __vahanShape?: string; __vahanVersion?: number };
+
+/** Time limits as published, before any approved change. */
+const BASE_SLA = Object.fromEntries(SERVICES.map((s) => [s.slug, s.stages.map((st) => st.slaDays)]));
+function applySla(store: Store): void {
+  for (const s of SERVICES) s.stages.forEach((st, i) => { st.slaDays = store.sla[s.slug]?.[i] ?? BASE_SLA[s.slug]![i]!; });
+}
+
+/** The saved form of the store. Document files are left out; they are stored apart. */
+export function snapshot(): string {
+  return JSON.stringify(db(), (key, value) => (key === "bytes" ? undefined : value));
+}
+
+/** Replaces the store with a saved one, at the version it was saved as. */
+export function restore(json: string, version: number): void {
+  holder.__vahanStore = JSON.parse(json) as Store;
+  holder.__vahanShape = SHAPE;
+  holder.__vahanVersion = version;
+  applySla(holder.__vahanStore);
+}
+
+/** Version of the saved store this copy was loaded from; -1 when it may hold unsaved or discarded changes. */
+export const localVersion = () => holder.__vahanVersion ?? -1;
+export const setLocalVersion = (v: number) => { holder.__vahanVersion = v; };
+/** Starts again from the sample data, for a store that is new or could not be read. */
+export function reseed(): void {
+  holder.__vahanStore = seed();
+  holder.__vahanShape = SHAPE;
+  applySla(holder.__vahanStore);
+}
 export const db = (): Store => {
   if (!holder.__vahanStore || holder.__vahanShape !== SHAPE) {
     holder.__vahanStore = seed();
@@ -919,7 +950,7 @@ function apply(p: Proposal, approver: User, at: string): void {
   const c = p.change;
   const record = (snapshot: Record<string, unknown>): ArchiveRecord => ({ at, proposalId: p.id, reason: p.reason, proposedBy: p.proposedBy, approvedBy: approver.id, snapshot });
   switch (c.kind) {
-    case "sla": serviceBySlug(c.service)!.stages.forEach((st, i) => { st.slaDays = c.days[i]!; }); return;
+    case "sla": s.sla[c.service] = c.days; applySla(s); return;
     case "reports_to": activeStaff(c.officer).reportsTo = c.to; return;
     case "post": activeStaff(c.officer).post = c.post; return;
     case "designation_add": s.designations.push(c.name); return;

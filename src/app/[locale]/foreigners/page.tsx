@@ -1,3 +1,4 @@
+import { loadStore } from "../../../lib/data/persist.ts";
 import Link from "next/link";
 import { Icon } from "../../../components/icon.tsx";
 import { db, DEMO_OFFICE } from "../../../lib/data/store.ts";
@@ -10,6 +11,7 @@ export default async function Foreigners({ params, searchParams }: {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ licence?: string; entered?: string; vehicle?: string; state?: string }>;
 }) {
+  await loadStore();
   const { locale } = await params;
   const q = await searchParams;
   const t = translator(locale);

@@ -1,10 +1,12 @@
 import { cookies } from "next/headers";
+import { loadStore } from "./data/persist.ts";
 import { findUser } from "./data/store.ts";
 import { demoMode, issuedAt, readSession, SESSION_COOKIE, SESSION_SECONDS } from "./security/session.ts";
 import type { User } from "./domain/types.ts";
 
 export async function currentUser(): Promise<User | undefined> {
   if (!demoMode()) return undefined;
+  await loadStore();
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const user = findUser(readSession(token));
   // Sessions issued before "sign out everywhere" are refused.

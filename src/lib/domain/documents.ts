@@ -22,7 +22,8 @@ export interface StoredDocument {
   type: DocType;
   size: number;
   sha256: string;
-  bytes: Uint8Array;
+  /** The file itself. Kept out of the saved store and stored apart; loaded on demand. */
+  bytes?: Uint8Array;
   uploadedAt: string;
   /** Set when the document is attached to an application. */
   appNo: string | null;
