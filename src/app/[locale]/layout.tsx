@@ -6,7 +6,7 @@ import { Icon } from "../../components/icon.tsx";
 import { RoleSwitcher } from "../../components/role-switcher.tsx";
 import { Nav } from "../../components/nav.tsx";
 import { RegisterServiceWorker } from "../../components/register-sw.tsx";
-import { db, DEMO_OFFICE } from "../../lib/data/store.ts";
+import { db, intakeOffice } from "../../lib/data/store.ts";
 import { isLocale, isTranslated, language, translator } from "../../lib/i18n/index.ts";
 import { currentUser } from "../../lib/session-user.ts";
 import { demoMode } from "../../lib/security/session.ts";
@@ -46,6 +46,7 @@ function navFor(user: Awaited<ReturnType<typeof currentUser>>, t: ReturnType<typ
   }
   if (role === "financier") return [["/consents", t("confirmations"), "check"]];
   if (role === "checkpost") return [["/checkpost", t("checkpostNav"), "pin"]];
+  if (role === "platform_admin") return [["/platform", t("platformNav"), "admin"], ["", t("home"), "home"]];
   if (role === "rto") return [["/workbench", t("queue"), "work"], ["/admin", t("admin"), "admin"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
   if (role === "approver") return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
   if (["clerk", "inspector"].includes(role)) return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"], ["/staff", t("staffNav"), "users"]];
@@ -58,6 +59,7 @@ export default async function Layout({ children, params }: { children: ReactNode
   const t = translator(locale);
   const user = await currentUser();
   const nav = navFor(user, t);
+  const office = intakeOffice();
 
   return (
     <html lang={locale} dir={language(locale).dir}>
@@ -68,7 +70,7 @@ export default async function Layout({ children, params }: { children: ReactNode
           <div className="wrap">
             <Link className="brand" href={`/${locale}`}>
               <span className="mark"><Icon name="car" /></span>
-              <span><strong>{t("appName")}</strong><small>{t("portal")} · {DEMO_OFFICE}</small></span>
+              <span><strong>{t("appName")}</strong><small>{t("portal")} · {office.code}</small></span>
             </Link>
             <div className="actions">
               <Link className="pill" href={`/${locale}/language`}><Icon name="globe" /> {language(locale).nativeName}</Link>
@@ -79,7 +81,7 @@ export default async function Layout({ children, params }: { children: ReactNode
             </div>
           </div>
         </header>
-        <Nav label={t("menu")} jurisdiction={`${DEMO_OFFICE} · Chennai (Central)`}
+        <Nav label={t("menu")} jurisdiction={`${office.code} · ${office.name}`}
           items={nav.map(([path, label, icon]) => ({ href: `/${locale}${path}`, label: label!, icon: icon! }))} />
         <main id="main">
           {!isTranslated(locale) && <p className="hint">{t("translationPending")}</p>}

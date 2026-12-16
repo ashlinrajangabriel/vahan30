@@ -7,7 +7,7 @@ create table offices (
 
 create table users (
   id uuid primary key default gen_random_uuid(),
-  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin','financier','checkpost')),
+  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin','financier','checkpost','platform_admin')),
   office_code text references offices(code),
   display_name text not null,
   active boolean not null default true
@@ -195,3 +195,56 @@ create table travel_passes (
   unique (route, reg_no, travel_date)
 );
 create index passes_by_day on travel_passes (route, travel_date);
+
+-- Platform configuration. Rows are archived, never deleted; every change is an approved proposal.
+create table regions (
+  id text primary key,
+  name text not null,
+  kind text not null check (kind in ('state','district','city','town','village')),
+  parent_id text references regions(id),
+  status text not null default 'active' check (status in ('active','archived')),
+  archived jsonb
+);
+
+create table platform_offices (
+  code text primary key,
+  name text not null,
+  region_id text not null references regions(id),
+  registered_at timestamptz not null default now(),
+  status text not null default 'active' check (status in ('active','archived')),
+  archived jsonb
+);
+
+create table office_holders (
+  id text primary key,
+  level text not null check (level in ('union','state','district','local')),
+  region_id text references regions(id),
+  name text,
+  designation text,
+  email text,
+  source text check (source is null or source like 'https://%'),
+  checked_on date,
+  status text not null default 'active' check (status in ('active','archived')),
+  archived jsonb
+);
+
+create table config_proposals (
+  id text primary key,
+  change jsonb not null,
+  summary text not null,
+  reason text not null,
+  before_state text not null,
+  proposed_by uuid not null references users(id),
+  proposed_at timestamptz not null default now(),
+  status text not null check (status in ('pending','approved','rejected','withdrawn')),
+  decided_by uuid references users(id),
+  decided_at timestamptz,
+  note text,
+  check (decided_by is null or decided_by <> proposed_by or status = 'withdrawn')
+);
+
+-- Nothing in configuration is ever deleted.
+create rule no_delete_regions as on delete to regions do instead nothing;
+create rule no_delete_offices as on delete to platform_offices do instead nothing;
+create rule no_delete_holders as on delete to office_holders do instead nothing;
+create rule no_delete_proposals as on delete to config_proposals do instead nothing;

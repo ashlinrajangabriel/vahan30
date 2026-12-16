@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { endAllSessions, updateProfile } from "../../actions.ts";
 import { Icon } from "../../../components/icon.tsx";
-import { db, DEMO_OFFICE } from "../../../lib/data/store.ts";
+import { db, intakeOffice } from "../../../lib/data/store.ts";
 import { serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
 import { translator } from "../../../lib/i18n/index.ts";
 import { currentUser, sessionExpiry } from "../../../lib/session-user.ts";
@@ -43,7 +43,7 @@ export default async function Profile({ params, searchParams }: {
         <span className="avatar" aria-hidden="true">{initials}</span>
         <div>
           <h2>{user.name} <span className="pill-tag upload">{t(p.identity === "oci" ? "idOci" : p.identity === "foreign_resident" ? "idForeign" : "identitySimulated")}</span></h2>
-          <span className="mono muted">{user.id.toUpperCase()} · {DEMO_OFFICE} Chennai (Central){p.nationality && <> · {p.nationality}</>}{p.visaUntil && <> · {t("visaUntil")} {day(p.visaUntil)}</>}</span>
+          <span className="mono muted">{user.id.toUpperCase()} · {intakeOffice().code} {intakeOffice().name}{p.nationality && <> · {p.nationality}</>}{p.visaUntil && <> · {t("visaUntil")} {day(p.visaUntil)}</>}</span>
         </div>
         <span className="meta">{vehicles.length} {t("vehiclesCount")}</span>
       </section>

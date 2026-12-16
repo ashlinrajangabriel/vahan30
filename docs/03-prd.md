@@ -47,6 +47,7 @@ Let a citizen finish a vehicle service on a phone without an office visit wherev
 | Foreign resident / OCI cardholder | Same services as a citizen, verified from Home Affairs records |
 | Lender (financier) | Confirm loan position online |
 | Forest checkpost officer | Check passes, record entry and exit, see overstays |
+| Platform administrator (two) | Propose and approve configuration changes |
 | Scrutiny clerk | Check documents, forward or return |
 | Motor vehicle inspector | Inspect where required |
 | Approving officer (ARTO) | Approve or reject |
@@ -82,6 +83,7 @@ Menus show only what that person needs ([menus](../src/app/[locale]/layout.tsx))
 | Dealer | Dealer desk (new and temporary registration), Services, My applications, Dues, Confirmations, Profile | Dealer desk |
 | Lender | Confirmations | Confirmations |
 | Forest checkpost officer | Checkpost | Checkpost |
+| Platform administrator | Platform, Home | Platform, Home |
 | Clerk, inspector, approver | Work queue, My record | Work queue |
 | Office head (RTO) | Office queue, Administration | Office queue |
 | Vigilance, HR, Transport Commissioner | Administration | Administration |
@@ -148,7 +150,8 @@ Legend: **P** in this prototype, **N** next, **L** later.
 - P SLA monitoring and performance signals
 - P Complaint inquiry
 - P Improvement plan, due process, offboarding, vacancy creation
-- N Holiday calendar, state-wise rules and fees configuration
+- P Platform configuration with two-person approval: time limits, reporting lines, designations, regions, offices, office holders; archive and restore, never delete
+- N Holiday calendar, state-wise fees configuration
 - P Reporting lines, memos, suspension, decisions and appeals
 - P Office reports with CSV export
 - N Audit search
@@ -222,6 +225,18 @@ Each officer has a post and reports to one officer: Assistant and Motor Vehicle 
 - AC-DIS-5. Removal or dismissal takes effect only after the 30-day appeal period: access ends, held files return to the queue, reports move to the officer's own supervisor, and a vacancy opens with the same post and line. An appeal goes to the authority above the one who decided. *T*
 - **Gaps:** subsistence allowance and pay effects are not modelled; inquiry hearings, witnesses and documents are a single note; state cadre posts and authorities need each state's rules.
 
+### Platform administration ([platform](../src/lib/domain/platform.ts))
+
+Two platform administrators keep the platform's configuration: time limits per stage, reporting lines, designations, regions (state, district, city, town, village), registered offices, and the "who is responsible" list on the home page. Reporting lines and designations are changed by dragging a person onto a manager or a designation (or tapping one, then the other; plain selects work without JavaScript).
+
+- AC-PLAT-1. Only platform administrators propose changes; a change takes effect only when the other administrator approves it; nobody approves their own; a rejection needs a reason; only one change per record can wait at a time. *T, B*
+- AC-PLAT-2. Reporting changes cannot create a loop; designations come from a list that is itself changed by proposal. *T, B*
+- AC-PLAT-3. Approval is refused if the record changed after the proposal was made; the proposer can withdraw. *T*
+- AC-PLAT-4. Nothing is deleted. A region with active regions or offices under it cannot be archived; office codes are never reused, an archived office is restored instead. *T*
+- AC-PLAT-5. Archiving an office with open files or staff needs a successor office; open files, staff and dealers move to it, and new applications go there. The archive record keeps the office as it was, the files, staff and dealers moved, the count of decided files kept under the old code, the reason, the proposer and the approver. Restoring keeps the record. *T, B*
+- AC-PLAT-6. "Who is responsible" entries (Union, State, District, Local body) start with name, designation and email not set; administrators fill them only with an https link to an official page, and the date it was checked is shown. Entries are archived with their region. The home page shows the entries for the chosen area and every level above it. *T, B*
+- **Gaps:** time-limit changes apply to stages already running; production needs versioned configuration with an effective date. Configuration lives in memory; production keeps it in the database with the same approval records. Names and contacts of office holders are left empty on purpose until filled from official sources.
+
 ### Reports ([reports](../src/lib/domain/reports.ts))
 
 - AC-REP-1. Supervisors, HR, vigilance and the state see, for 30, 90 or 365 days: per service received, approved, rejected, open, with applicant, on time against charter days (time with the applicant not counted) and average days; per officer stages, late, returned, rejected, held and confirmed complaints; open files by age; collections. Office staff see their office, the state sees all. *B*
@@ -241,7 +256,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 26, police report, insurance, PUC, address proof, tax receipt, financier NOC on paper; some states also ask for a stamp-paper affidavit; office visit common.
 - **Proposed:** pick vehicle and reason. Lost or stolen: police report number only. Damaged or faded: photo, old card posted back. Lender confirms online if a loan exists. Everything else from the register.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L193), [submit](../src/lib/data/store.ts#L316).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L193), [submit](../src/lib/data/store.ts#L357).
 - AC-DUP-1. Lost asks for a lost-document report number; stolen asks for an FIR number; damaged or faded asks for neither. *T, B*
 - AC-DUP-2. No affidavit is asked for (pending D2). *B*
 - **Gaps:** police report number is not checked with the police system; the old certificate is not marked as replaced.
@@ -250,7 +265,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 33, address proof, RC, insurance, PUC, financier NOC; listed among the Aadhaar-authenticated faceless services.
 - **Proposed:** if Aadhaar shows the new address, it is fetched with consent; otherwise type it and give a proof number. Lender confirms online if a loan exists.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L203), [register update](../src/lib/data/store.ts#L439).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L203), [register update](../src/lib/data/store.ts#L480).
 - AC-ADR-1. With Aadhaar, nothing is typed or uploaded; the address to be printed is shown before submitting. *T, B*
 - AC-ADR-2. If the certificate already shows the Aadhaar address, the request is stopped as unnecessary. *T*
 - AC-ADR-3. On approval the register address changes. *T*
@@ -260,7 +275,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** state procedure, usually an application with an affidavit and identity documents, decided at the office.
 - **Proposed:** choose which name. If Aadhaar is already correct, the name (or the care-of name, with "S/O" removed) is matched by e-KYC and no document is needed. If Aadhaar has no care-of entry, or the applicant prefers, type it and give a proof number.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L214), [register update](../src/lib/data/store.ts#L440).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L214), [register update](../src/lib/data/store.ts#L481).
 - AC-NAM-1. With Aadhaar, the old and new names are both shown before submitting. *T, B*
 - AC-NAM-2. If the certificate already matches Aadhaar, the request is stopped. *T, B*
 - AC-NAM-3. On approval the register name changes. *T, B*
@@ -270,7 +285,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** seller and buyer sign Forms 29 and 30 (Aadhaar OTP signing exists in some states), plus insurance, PUC, address proof, PAN or Form 60, financier NOC.
 - **Proposed:** seller enters the buyer's registered mobile number; the buyer and, if any, the lender confirm online; the register changes owner on approval.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L233), [buyer lookup](../src/lib/data/store.ts#L316), [owner update](../src/lib/data/store.ts#L436).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L233), [buyer lookup](../src/lib/data/store.ts#L357), [owner update](../src/lib/data/store.ts#L477).
 - AC-TRF-1. An unknown mobile number, or the seller's own, is refused. *T*
 - AC-TRF-2. The buyer sees the seller, vehicle and verified facts before confirming. *B*
 - AC-TRF-3. On approval the buyer owns the vehicle. *T*
@@ -280,7 +295,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** forms signed by owner and financier, plus NOC for removal, submitted at the office.
 - **Proposed:** the lender confirms online; adding is stopped if a loan is already recorded, removing if none is.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L183), [register update](../src/lib/data/store.ts#L437).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L183), [register update](../src/lib/data/store.ts#L478).
 - AC-HYP-1. Add without a lender confirmation never reaches staff. *T*
 - AC-HYP-2. On approval the register loan entry is added or cleared. *T*
 - **Gaps:** the lender is fixed in the demo; a real flow needs the lender chosen from a registered list.
@@ -289,7 +304,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 25, insurance, PUC, tax receipt and a vehicle inspection.
 - **Proposed:** documents from the register; one inspection visit, stated up front.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L238), [register update](../src/lib/data/store.ts#L445).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L238), [register update](../src/lib/data/store.ts#L486).
 - AC-REN-1. The page says one visit is needed. *T, B*
 - AC-REN-2. Transport vehicles are directed to fitness renewal instead. *T*
 - AC-REN-3. On approval registration is extended by five years. *T*
@@ -306,7 +321,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** dealer uploads invoice, insurance, Form 21 and 22, buyer's ID and address proof; inspection in some states.
 - **Proposed:** vehicle details from the maker's type-approval data; invoice and insurance arrive electronically; buyer confirms online with their verified address; no inspection for fully built vehicles; a body built after sale is inspected once.
-- **Code:** [rules](../src/lib/domain/registration.ts#L42), [subjects](../src/lib/data/store.ts#L276), [number assignment](../src/lib/data/store.ts#L383).
+- **Code:** [rules](../src/lib/domain/registration.ts#L42), [subjects](../src/lib/data/store.ts#L317), [number assignment](../src/lib/data/store.ts#L424).
 - AC-NEW-1. No invoice or no valid insurance stops the request. *T*
 - AC-NEW-2. Approval creates the vehicle on the register in the buyer's name, with a new number, and removes it from the dealer's stock. *T, B*
 - AC-NEW-3. Temporary registration is valid one month (six months for body building) and cannot be issued twice. *T*
@@ -383,7 +398,7 @@ The same principle applies: use records the government already holds. For people
 | Foreign resident on a visa | IDP for a year, then an Indian licence | Passport, visa, FRRO registration; Aadhaar optional after 182 days, lapses with the visa | Own and register vehicles |
 | OCI cardholder | IDP for a year, then an Indian licence | OCI card; no FRRO registration; Aadhaar optional, valid 10 years | Own and register vehicles like a citizen |
 
-Code: [identity rules](../src/lib/domain/requirements.ts#L124), [applicant facts](../src/lib/data/store.ts#L264), [licence check](../src/lib/domain/visitor.ts#L19), [rental check](../src/lib/domain/visitor.ts#L35), [state settings](../data/reference/foreigner-policy.json).
+Code: [identity rules](../src/lib/domain/requirements.ts#L124), [applicant facts](../src/lib/data/store.ts#L305), [licence check](../src/lib/domain/visitor.ts#L19), [rental check](../src/lib/domain/visitor.ts#L35), [state settings](../data/reference/foreigner-policy.json).
 
 - AC-INT-1. People without Aadhaar are never shown an Aadhaar question; the document route is used. *T, B*
 - AC-INT-2. OCI and foreign-resident identity is shown as verified from the Ministry of Home Affairs record. *T, B*
@@ -419,6 +434,7 @@ Code: [identity rules](../src/lib/domain/requirements.ts#L124), [applicant facts
 | Documents: a fake PDF is refused; a PNG bill is uploaded and the request made; another citizen cannot open it; the clerk sees the preview, returns it, the applicant uploads a clearer PDF, the clerk is stopped until opening it, then forwards | Browser and test |
 | Discipline: RTO issues a major charge memo to the inspector and suspends them; the organisation chart shows the suspension and open memo | Browser and test |
 | Reports: RTO sees 90-day figures and downloads officer CSV; a clerk gets "not found" | Browser and test |
+| Platform: admin A drags the inspector onto the RTO, admin B approves; archiving TN01 without a successor is refused; with TN2, admin A approves and the archive record lists files, staff and dealers moved; Tamil home page on a phone shows "not set" entries for Valparai and every level above | Browser and test |
 | Return, resubmit, complaint, outage, performance case, offboarding, rehire | Browser and test (earlier rounds) |
 
 Run the tests with `npm test`; see [domain tests](../tests/domain.test.ts).

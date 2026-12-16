@@ -13,6 +13,8 @@
 | Forest and hill route passes | District and forest department sites | `/{lang}/passes?route=&vehicle=&date=&entry=` |
 | Forest checkpost | Paper registers at checkposts | `/{lang}/checkpost?route=&q=` |
 | Staff, reporting lines and discipline | Paper files and orders | `/{lang}/staff` |
+| Platform administration | Separate admin consoles per module | `/{lang}/platform?tab=approvals\|people\|limits\|places\|leaders\|history` |
+| Who is responsible, by area | Not available | `/{lang}?region=` (home page) |
 | Office reports | MIS reports in the back office | `/{lang}/reports?days=`, `/api/v1/reports/{services,officers,ageing,collections}.csv` |
 | Document upload and viewing | Upload screens in each service | `POST /api/v1/documents`, `/api/v1/documents/{id}` |
 | Administration | Separate logins | `/{lang}/admin` |

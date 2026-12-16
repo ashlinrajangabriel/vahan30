@@ -1,11 +1,12 @@
 "use server";
 
 import type { DisciplineEvent } from "../lib/domain/discipline.ts";
+import type { Change, LeaderLevel, RegionKind } from "../lib/domain/platform.ts";
 import { sizeText } from "../lib/domain/documents.ts";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { contestChallan, db, disciplineStep, enforceSeparation, memo, reviewSuspended, suspendOfficer, returnedDocument, viewedItems, fillVacancy, findUser, issuePass, offboard, payDue, recordCheckpost, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
+import { contestChallan, db, decide, propose, withdrawProposal, disciplineStep, enforceSeparation, memo, reviewSuspended, suspendOfficer, returnedDocument, viewedItems, fillVacancy, findUser, issuePass, offboard, payDue, recordCheckpost, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
 import { escalate, respond } from "../lib/domain/escalation.ts";
@@ -36,7 +37,7 @@ async function run(form: FormData, back: string, work: (actor: User) => string |
 }
 
 const landing = (role: Role) =>
-  role === "checkpost" ? "/checkpost" : role === "citizen" ? "/track" : role === "dealer" ? "/services?category=new" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
+  role === "platform_admin" ? "/platform" : role === "checkpost" ? "/checkpost" : role === "citizen" ? "/track" : role === "dealer" ? "/services?category=new" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
 
 export async function switchUser(form: FormData) {
   const locale = localeOf(form);
@@ -276,5 +277,52 @@ export async function suspensionAction(form: FormData) {
     if (what === "suspend") return void suspendOfficer(actor, field(form, "officer"), field(form, "note"), field(form, "case"));
     if (what !== "extend" && what !== "revoke") throw new RuleError("Unknown action.");
     reviewSuspended(actor, field(form, "officer"), what === "extend", field(form, "note"));
+  });
+}
+
+const CHANGE_KINDS = ["sla", "reports_to", "post", "designation_add", "region_add", "region_rename", "region_archive", "region_restore",
+  "office_register", "office_update", "office_archive", "office_restore", "leader_add", "leader_set", "leader_archive", "leader_restore"] as const;
+
+/** Reads a proposed platform change from the form; field checks happen in the domain. */
+function changeFrom(form: FormData): Change {
+  const kind = CHANGE_KINDS.find((k) => k === field(form, "kind"));
+  const f = (name: string) => field(form, name);
+  const opt = (name: string) => f(name) || null;
+  switch (kind) {
+    case "sla": {
+      const days: number[] = [];
+      for (let i = 0; form.has(`day_${i}`) && i < 10; i++) days.push(Number(f(`day_${i}`)));
+      return { kind, service: f("service"), days };
+    }
+    case "reports_to": return { kind, officer: f("officer"), to: f("to") };
+    case "post": return { kind, officer: f("officer"), post: f("post") };
+    case "designation_add": return { kind, name: f("name") };
+    case "region_add": return { kind, name: f("name"), type: f("type") as RegionKind, parentId: f("parent") };
+    case "region_rename": return { kind, id: f("id"), name: f("name") };
+    case "region_archive": case "region_restore": return { kind, id: f("id") };
+    case "office_register": case "office_update": return { kind, code: f("code").toUpperCase(), name: f("name"), regionId: f("region") };
+    case "office_archive": return { kind, code: f("code"), transferTo: opt("transferTo") };
+    case "office_restore": return { kind, code: f("code") };
+    case "leader_add": return { kind, level: f("level") as LeaderLevel, regionId: opt("region") };
+    case "leader_set": return { kind, id: f("id"), name: opt("name"), designation: opt("designation"), email: opt("email"), source: opt("source") };
+    case "leader_archive": case "leader_restore": return { kind, id: f("id") };
+    default: throw new RuleError("Unknown change.");
+  }
+}
+
+export async function proposeAction(form: FormData) {
+  const tab = field(form, "tab");
+  await run(form, `/platform${/^[a-z]{3,12}$/.test(tab) ? `?tab=${tab}` : ""}`, (actor) => {
+    const p = propose(actor, changeFrom(form), field(form, "reason"));
+    return `/platform?tab=approvals&proposed=${p.id}`;
+  });
+}
+
+export async function decideAction(form: FormData) {
+  await run(form, "/platform?tab=approvals", (actor) => {
+    const what = field(form, "decision");
+    if (what === "withdraw") return void withdrawProposal(actor, field(form, "id"));
+    if (what !== "approve" && what !== "reject") throw new RuleError("Unknown decision.");
+    decide(actor, field(form, "id"), what === "approve", field(form, "note"));
   });
 }

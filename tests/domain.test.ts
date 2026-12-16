@@ -3,7 +3,7 @@ import { chainOf, disciplineEvents, onDuty, teamOf } from "../src/lib/domain/dis
 import { toCsv } from "../src/lib/domain/reports.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { disciplineStep, enforceSeparation, memo, reviewSuspended, suspendOfficer, returnedDocument, storeDocument, viewedItems, applicantFacts, contestChallan, db, issuePass, passesLeft, payDue, recordCheckpost, saveApplication, seed, setPassCap, submitApplication, todayIST } from "../src/lib/data/store.ts";
+import { DEMO_OFFICE, decide, propose, withdrawProposal, disciplineStep, enforceSeparation, memo, reviewSuspended, suspendOfficer, returnedDocument, storeDocument, viewedItems, applicantFacts, contestChallan, db, issuePass, passesLeft, payDue, recordCheckpost, saveApplication, seed, setPassCap, submitApplication, todayIST } from "../src/lib/data/store.ts";
 import { availability, passCheck, passState, routeById, slotOf } from "../src/lib/domain/passes.ts";
 import { taxStatus } from "../src/lib/domain/dues.ts";
 import { cleanAnswers, questionsFor, requirements } from "../src/lib/domain/requirements.ts";
@@ -554,4 +554,74 @@ test("reporting lines decide who may issue memos, decide, suspend and dismiss", 
 
 test("report exports cannot smuggle spreadsheet formulas", () => {
   assert.equal(toCsv([{ a: "=HYPERLINK(1)", b: 'say "hi"', c: null }]), '"a","b","c"\r\n"\'=HYPERLINK(1)","say ""hi""",""\r\n');
+});
+
+test("platform changes need a second administrator and nothing is deleted", () => {
+  const a = user("platform1"), b = user("platform2");
+  // AC-PLAT-1: only platform administrators propose; nobody approves their own change; a rejection needs a reason.
+  assert.throws(() => propose(user("admin1"), { kind: "designation_add", name: "Office Superintendent" }, "Needed for the new wing"), /platform administrators/);
+  const post = propose(a, { kind: "designation_add", name: "Office Superintendent" }, "Needed for the new wing");
+  assert.throws(() => decide(a, post.id, true, ""), /Another administrator/);
+  assert.throws(() => propose(b, { kind: "designation_add", name: "office superintendent" }, "Same again please"), /already waiting/);
+  assert.throws(() => decide(b, post.id, false, ""), /why/);
+  decide(b, post.id, true, "");
+  assert.ok(db().designations.includes("Office Superintendent"));
+
+  // AC-PLAT-2: reporting changes cannot make a loop; designations come from the list.
+  assert.throws(() => propose(a, { kind: "reports_to", officer: "approver1", to: "inspector1" }, "Reorganise the branch"), /loop/);
+  assert.throws(() => propose(a, { kind: "post", officer: "clerk2", post: "Chief" }, "Promotion order"), /from the list/);
+  const line = propose(a, { kind: "reports_to", officer: "inspector1", to: "rto1" }, "Inspections report to the RTO directly");
+  decide(b, line.id, true, "Order seen");
+  assert.equal(db().users.find((u) => u.id === "inspector1")!.reportsTo, "rto1");
+
+  // AC-PLAT-3: a proposal is refused if the record changed after it was made.
+  const one = propose(a, { kind: "office_update", code: "TN41", name: "Pollachi Regional Transport Office", regionId: "pollachi" }, "Full name on the board");
+  const svc = SERVICES.find((x) => x.slug === "change-of-address")!;
+  const old = svc.stages.map((st) => st.slaDays);
+  const sla = propose(b, { kind: "sla", service: svc.slug, days: old.map((d) => d + 1) }, "Charter revised");
+  db().offices.find((o) => o.code === "TN41")!.name = "Edited elsewhere";
+  assert.throws(() => decide(b, one.id, true, ""), /changed after/);
+  withdrawProposal(a, one.id);
+  decide(a, sla.id, true, "");
+  assert.deepEqual(svc.stages.map((st) => st.slaDays), old.map((d) => d + 1));
+  svc.stages.forEach((st, i) => { st.slaDays = old[i]!; });
+
+  // AC-PLAT-4: a region with offices or regions under it cannot be archived; codes are never reused.
+  assert.throws(() => propose(a, { kind: "region_archive", id: "coimbatore" }, "Merged district"), /under it/);
+  assert.throws(() => propose(a, { kind: "office_register", code: "TN41", name: "Another", regionId: "pollachi" }, "New office"), /never reused/);
+  const reg = propose(a, { kind: "office_register", code: "TN999", name: "Sample new office", regionId: "aliyar" }, "Opened this year");
+  decide(b, reg.id, true, "");
+
+  // AC-PLAT-5: archiving an office with open files and staff needs a successor; everything moves and the snapshot records it.
+  const open = db().applications.filter((x) => x.office === DEMO_OFFICE && (x.status === "in_progress" || x.status === "with_applicant")).map((x) => x.no);
+  assert.ok(open.length > 0);
+  assert.throws(() => propose(a, { kind: "office_archive", code: DEMO_OFFICE, transferTo: null }, "Office closed"), /takes them over/);
+  const close = propose(a, { kind: "office_archive", code: DEMO_OFFICE, transferTo: "TN2" }, "Office merged into TN2");
+  decide(b, close.id, true, "Government order seen");
+  const archived = db().offices.find((o) => o.code === DEMO_OFFICE)!;
+  assert.equal(archived.status, "archived");
+  assert.deepEqual(archived.archived!.snapshot.filesMoved, open);
+  assert.ok(open.every((no) => db().applications.find((x) => x.no === no)!.office === "TN2"));
+  assert.equal(db().users.find((u) => u.id === "clerk2")!.office, "TN2");
+  assert.equal(archived.archived!.approvedBy, "platform2");
+  assert.ok(!(archived.archived!.snapshot.staffMoved as { id: string }[]).some((x) => x.id === "dealer1"), "dealers are listed apart from staff");
+  // New applications go to the office that took over.
+  storeDocument(user("citizen1"), { service: "duplicate-rc", subject: "TN01EV2025", key: "damaged" }, "card.png", PNG);
+  assert.equal(submitApplication(user("citizen1"), "duplicate-rc", "TN01EV2025", { reason: "damaged" }, {}).office, "TN2");
+  // Restored the same way; the archive record stays.
+  decide(a, propose(b, { kind: "office_restore", code: DEMO_OFFICE }, "Merger reversed").id, true, "");
+  assert.equal(archived.status, "active");
+  assert.ok(archived.archived);
+
+  // AC-PLAT-6: leader entries start empty, accept only official https links, and are archived with their region.
+  const entry = db().leaders.find((l) => l.regionId === "aliyar")!;
+  assert.equal(entry.name, null);
+  assert.equal(entry.designation, null);
+  assert.throws(() => propose(a, { kind: "leader_set", id: entry.id, name: "X", designation: "Y", email: null, source: "http://example.org" }, "From the site"), /https/);
+  assert.throws(() => propose(a, { kind: "region_archive", id: "aliyar" }, "Village merged"), /Offices are registered/);
+  decide(b, propose(a, { kind: "office_archive", code: "TN999", transferTo: null }, "Not opened after all").id, true, "");
+  decide(b, propose(a, { kind: "region_archive", id: "aliyar" }, "Village merged").id, true, "");
+  assert.equal(entry.status, "archived");
+  assert.deepEqual(db().regions.find((r) => r.id === "aliyar")!.archived!.snapshot.leadersArchived, [entry.id]);
+  assert.ok(db().regions.find((r) => r.id === "aliyar"), "kept, not deleted");
 });

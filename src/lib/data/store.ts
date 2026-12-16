@@ -8,10 +8,11 @@ import { checkFile, isFileItem, safeName, sizeText, type StoredDocument } from "
 import { licenceChecks, type LicenceRecord } from "../domain/licence.ts";
 import { availability, canEnterNow, capFor, isResident, passCheck, ROUTES, routeById, type CapChange, type DailyCap, type TravelPass } from "../domain/passes.ts";
 import { newVehicleChecks, reRegistrationChecks, type NewVehicle, type OtherStateVehicle } from "../domain/registration.ts";
-import { serviceBySlug } from "../domain/reference.ts";
+import { serviceBySlug, serviceName } from "../domain/reference.ts";
 import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type Check, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
-import { advanceDiscipline, issueMemo, onDuty, PENALTY_LABEL, reviewSuspension, SEPARATING, separationDue, suspend,
+import { canParent, cleanText, isPlatformAdmin, normalise, STAFF_ROLES, targetOf, type ArchiveRecord, type Change, type Leader, type Office, type Proposal, type Region } from "../domain/platform.ts";
+import { advanceDiscipline, issueMemo, teamOf, onDuty, PENALTY_LABEL, reviewSuspension, SEPARATING, separationDue, suspend,
   type DisciplineCase, type DisciplineEvent, type Severity } from "../domain/discipline.ts";
 import { RuleError, type Application, type Complaint, type Profile, type Role, type Service, type User } from "../domain/types.ts";
 
@@ -54,6 +55,12 @@ export interface Store {
   cases: PerformanceCase[];
   /** Memos, charges, decisions and appeals. */
   discipline: DisciplineCase[];
+  /** Platform configuration, changed only through approved proposals. */
+  regions: Region[];
+  offices: Office[];
+  leaders: Leader[];
+  designations: string[];
+  proposals: Proposal[];
   vacancies: Vacancy[];
 }
 
@@ -65,6 +72,36 @@ const contact = (mobile: string, mail: string, address: string, over: Partial<Pr
   alerts: { sms: true, email: false }, sessionsValidAfter: 0,
   identity: "aadhaar", visaUntil: null, nationality: null, ...over,
 });
+
+/** Regions, offices and empty "who is responsible" entries for the demo state. Office codes are from the national dashboard. */
+function platformSeed(now: Date, posts: string[]) {
+  const region = (id: string, name: string, kind: Region["kind"], parentId: string | null): Region => ({ id, name, kind, parentId, status: "active", archived: null });
+  const regions = [
+    region("tn", "Tamil Nadu", "state", null),
+    region("chennai", "Chennai", "district", "tn"), region("coimbatore", "Coimbatore", "district", "tn"), region("madurai", "Madurai", "district", "tn"),
+    region("chennai-city", "Chennai", "city", "chennai"), region("coimbatore-city", "Coimbatore", "city", "coimbatore"),
+    region("madurai-city", "Madurai", "city", "madurai"), region("pollachi", "Pollachi", "town", "coimbatore"),
+    region("valparai", "Valparai", "town", "coimbatore"), region("aliyar", "Aliyar", "village", "pollachi"),
+  ];
+  const at = now.toISOString();
+  const office = (code: string, name: string, regionId: string): Office => ({ code, name, regionId, registeredAt: at, status: "active", archived: null });
+  const offices = [
+    office(DEMO_OFFICE, "Chennai (Central)", "chennai-city"), office("TN2", "Chennai (North West)", "chennai-city"),
+    office("TN66", "Coimbatore (Central)", "coimbatore-city"), office("TN41", "Pollachi", "pollachi"),
+    office("TN633", "Valparai (unit office)", "valparai"), office("TN64", "Madurai (Central)", "madurai-city"),
+  ];
+  // Entries start empty: names, designations and contacts are filled in by administrators from official sources.
+  let n = 0;
+  const slot = (level: Leader["level"], regionId: string | null): Leader => ({
+    id: `L${++n}`, level, regionId, name: null, designation: null, email: null, source: null, checkedOn: null, status: "active", archived: null,
+  });
+  const leaders = [
+    slot("union", null), slot("union", null), slot("state", "tn"), slot("state", "tn"),
+    ...regions.filter((r) => r.kind === "district").map((r) => slot("district", r.id)),
+    ...regions.filter((r) => ["city", "town", "village"].includes(r.kind)).map((r) => slot("local", r.id)),
+  ];
+  return { regions, offices, leaders, designations: [...new Set(posts)], proposals: [] as Proposal[] };
+}
 
 export function seed(now = new Date()): Store {
   const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
@@ -87,6 +124,9 @@ export function seed(now = new Date()): Store {
     user("admin1", "Demo State Administrator", "state_admin", null),
     // Forest checkpost staff work for the forest department, not the RTO.
     user("checkpost1", "Demo Forest Checkpost", "checkpost", null),
+    // Two platform administrators: every configuration change needs both.
+    user("platform1", "Demo Platform Admin A", "platform_admin", null),
+    user("platform2", "Demo Platform Admin B", "platform_admin", null),
   ];
   // Posts and reporting lines. Post names are samples; each state's cadre rules differ.
   const LINES: Record<string, [string, string | null]> = {
@@ -236,6 +276,7 @@ export function seed(now = new Date()): Store {
       ] as const).map(([days, by, event, reason]) => ({ at: ago(days), by, event, reason })),
     }],
     vacancies: [],
+    ...platformSeed(now, Object.values(LINES).map(([post]) => post).filter((p) => !p.includes("forest"))),
     discipline: [{
       id: "M1", officerId: "clerk2", severity: "minor", issuedBy: "approver1", issuedAt: ago(3), replyDue: ago(-12),
       charge: "Asked an applicant to visit the office although the service is online (sample).",
@@ -371,7 +412,7 @@ export function submitApplication(
   const at = new Date().toISOString();
   const created: Application = {
     no: `DEMO-${String(store.applications.length + 1000).padStart(6, "0")}`,
-    service, applicantId: actor.id, vehicle, office: DEMO_OFFICE, status: "in_progress",
+    service, applicantId: actor.id, vehicle, office: intakeOffice().code, status: "in_progress",
     stageIndex: 0, assigneeId: null, stageStartedAt: at, submittedAt: at, note: null, outage: null,
     history: [], checks, request, escalations: [], returnItems: [], verified: {}, consents, version: 1,
   };
@@ -733,4 +774,256 @@ export function storeDocument(
 export function viewedItems(app: Application, person: User): string[] {
   const docs = db().documents;
   return app.checks.filter((c) => c.doc && docs.find((d) => d.id === c.doc)?.views.some((v) => v.by === person.id)).map((c) => c.key);
+}
+
+/* ---------- Platform configuration: proposals, approval, archive ---------- */
+
+const activeStaff = (id: string) => {
+  const u = db().users.find((x) => x.id === id);
+  if (!u || !u.active || !STAFF_ROLES.includes(u.role)) throw new RuleError("Pick an officer who is in service.");
+  return u;
+};
+const regionById = (id: string | null) => db().regions.find((r) => r.id === id);
+
+/** The affected records as they are now, to detect changes made after a proposal. */
+function current(c: Change): string {
+  const s = db();
+  switch (c.kind) {
+    case "sla": return JSON.stringify(serviceBySlug(c.service)?.stages.map((x) => x.slaDays) ?? null);
+    case "reports_to": case "post": { const u = s.users.find((x) => x.id === c.officer); return JSON.stringify(u ? [u.reportsTo, u.post, u.active] : null); }
+    case "region_rename": case "region_archive": case "region_restore": return JSON.stringify(regionById(c.id) ?? null);
+    case "office_update": case "office_archive": case "office_restore": return JSON.stringify(s.offices.find((o) => o.code === c.code) ?? null);
+    case "leader_set": case "leader_archive": case "leader_restore": return JSON.stringify(s.leaders.find((l) => l.id === c.id) ?? null);
+    default: return "";
+  }
+}
+
+/** A plain description of the change, for the approver. */
+function describe(c: Change): string {
+  const s = db();
+  const who = (id: string) => s.users.find((u) => u.id === id)?.name ?? id;
+  const where = (id: string | null) => (id ? regionById(id)?.name ?? id : "India");
+  switch (c.kind) {
+    case "sla": { const svc = serviceBySlug(c.service); return `Time limits for ${svc ? serviceName(svc, "en") : c.service}: ${svc?.stages.map((st, i) => `${st.role} ${st.slaDays}→${c.days[i]} days`).join(", ")}`; }
+    case "reports_to": return `${who(c.officer)} to report to ${who(c.to)} (now ${who(s.users.find((u) => u.id === c.officer)?.reportsTo ?? "") || "nobody"})`;
+    case "post": return `${who(c.officer)}: designation "${s.users.find((u) => u.id === c.officer)?.post ?? "none"}" → "${c.post}"`;
+    case "designation_add": return `New designation "${c.name}"`;
+    case "region_add": return `New ${c.type} "${c.name}" under ${where(c.parentId)}`;
+    case "region_rename": return `Rename ${where(c.id)} to "${c.name}"`;
+    case "region_archive": return `Archive ${regionById(c.id)?.kind ?? "region"} ${where(c.id)}`;
+    case "region_restore": return `Restore ${where(c.id)}`;
+    case "office_register": return `Register office ${c.code} "${c.name}" in ${where(c.regionId)}`;
+    case "office_update": return `Office ${c.code}: name "${c.name}", region ${where(c.regionId)}`;
+    case "office_archive": return `Archive office ${c.code}${c.transferTo ? `, moving its open files and staff to ${c.transferTo}` : ""}`;
+    case "office_restore": return `Restore office ${c.code}`;
+    case "leader_add": return `New ${c.level} entry for ${where(c.regionId)}`;
+    case "leader_set": return `Entry ${c.id}: ${c.name ?? "name not set"}, ${c.designation ?? "designation not set"}, ${c.email ?? "no email"}`;
+    case "leader_archive": return `Archive entry ${c.id}`;
+    case "leader_restore": return `Restore entry ${c.id}`;
+  }
+}
+
+/** Rules that depend on stored data; run when proposing and again when approving. */
+function check(c: Change): void {
+  const s = db();
+  switch (c.kind) {
+    case "sla": {
+      const svc = serviceBySlug(c.service);
+      if (!svc || svc.stages.length !== c.days.length) throw new RuleError("Give a time limit for every stage of the service.");
+      if (svc.stages.every((st, i) => st.slaDays === c.days[i])) throw new RuleError("Nothing would change.");
+      return;
+    }
+    case "reports_to": {
+      const officer = activeStaff(c.officer);
+      const boss = activeStaff(c.to);
+      if (officer.id === boss.id) throw new RuleError("An officer cannot report to themselves.");
+      if (teamOf(s.users, officer.id).some((u) => u.id === boss.id)) throw new RuleError(`${boss.name} reports to ${officer.name}; that would make a loop.`);
+      if (officer.reportsTo === boss.id) throw new RuleError("Nothing would change.");
+      return;
+    }
+    case "post":
+      activeStaff(c.officer);
+      if (!s.designations.includes(c.post)) throw new RuleError("Pick a designation from the list, or propose a new one first.");
+      return;
+    case "designation_add":
+      if (s.designations.some((d) => d.toLowerCase() === c.name.toLowerCase())) throw new RuleError("That designation exists.");
+      return;
+    case "region_add":
+      if (!canParent(c.type, regionById(c.parentId))) throw new RuleError(`A ${c.type} cannot sit under that region.`);
+      if (s.regions.some((r) => r.parentId === c.parentId && r.status === "active" && r.name.toLowerCase() === c.name.toLowerCase())) throw new RuleError("That name is already used there.");
+      return;
+    case "region_rename": {
+      const r = regionById(c.id);
+      if (!r || r.status !== "active") throw new RuleError("Region not found.");
+      if (s.regions.some((x) => x.id !== r.id && x.parentId === r.parentId && x.status === "active" && x.name.toLowerCase() === c.name.toLowerCase())) throw new RuleError("That name is already used there.");
+      return;
+    }
+    case "region_archive": {
+      const r = regionById(c.id);
+      if (!r || r.status !== "active") throw new RuleError("Region not found.");
+      if (r.kind === "state") throw new RuleError("A state is not archived here.");
+      const kids = s.regions.filter((x) => x.parentId === r.id && x.status === "active");
+      if (kids.length) throw new RuleError(`Archive or move what is under it first: ${kids.map((k) => k.name).join(", ")}.`);
+      const offices = s.offices.filter((o) => o.regionId === r.id && o.status === "active");
+      if (offices.length) throw new RuleError(`Offices are registered here: ${offices.map((o) => o.code).join(", ")}. Archive or move them first.`);
+      return;
+    }
+    case "region_restore": {
+      const r = regionById(c.id);
+      if (!r || r.status !== "archived") throw new RuleError("Region is not archived.");
+      if (regionById(r.parentId)?.status !== "active") throw new RuleError("Restore the region above it first.");
+      return;
+    }
+    case "office_register":
+      if (s.offices.some((o) => o.code === c.code)) throw new RuleError("That code is registered (or archived; restore it instead). Codes are never reused.");
+      if (regionById(c.regionId)?.status !== "active" || regionById(c.regionId)?.kind === "state") throw new RuleError("Pick an active district, city, town or village.");
+      return;
+    case "office_update": {
+      const o = s.offices.find((x) => x.code === c.code);
+      if (!o || o.status !== "active") throw new RuleError("Office not found.");
+      if (regionById(c.regionId)?.status !== "active" || regionById(c.regionId)?.kind === "state") throw new RuleError("Pick an active district, city, town or village.");
+      if (o.name === c.name && o.regionId === c.regionId) throw new RuleError("Nothing would change.");
+      return;
+    }
+    case "office_archive": {
+      const o = s.offices.find((x) => x.code === c.code);
+      if (!o || o.status !== "active") throw new RuleError("Office not found.");
+      const busy = s.applications.some((a) => a.office === o.code && (a.status === "in_progress" || a.status === "with_applicant")) ||
+        s.users.some((u) => u.active && u.office === o.code);
+      if (busy && !c.transferTo) throw new RuleError("It has open files or staff: pick the office that takes them over.");
+      if (c.transferTo && (c.transferTo === o.code || s.offices.find((x) => x.code === c.transferTo)?.status !== "active")) throw new RuleError("Pick another active office to take over.");
+      return;
+    }
+    case "office_restore": {
+      const o = s.offices.find((x) => x.code === c.code);
+      if (!o || o.status !== "archived") throw new RuleError("Office is not archived.");
+      if (regionById(o.regionId)?.status !== "active") throw new RuleError("Restore its region first.");
+      return;
+    }
+    case "leader_add":
+      if (c.level !== "union" && regionById(c.regionId)?.status !== "active") throw new RuleError("Pick an active region.");
+      return;
+    case "leader_set": case "leader_archive": {
+      const l = s.leaders.find((x) => x.id === c.id);
+      if (!l || l.status !== "active") throw new RuleError("Entry not found.");
+      return;
+    }
+    case "leader_restore":
+      if (s.leaders.find((x) => x.id === c.id)?.status !== "archived") throw new RuleError("Entry is not archived.");
+      return;
+  }
+}
+
+function apply(p: Proposal, approver: User, at: string): void {
+  const s = db();
+  const c = p.change;
+  const record = (snapshot: Record<string, unknown>): ArchiveRecord => ({ at, proposalId: p.id, reason: p.reason, proposedBy: p.proposedBy, approvedBy: approver.id, snapshot });
+  switch (c.kind) {
+    case "sla": serviceBySlug(c.service)!.stages.forEach((st, i) => { st.slaDays = c.days[i]!; }); return;
+    case "reports_to": activeStaff(c.officer).reportsTo = c.to; return;
+    case "post": activeStaff(c.officer).post = c.post; return;
+    case "designation_add": s.designations.push(c.name); return;
+    case "region_add": {
+      const base = `${c.parentId}-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`.slice(0, 60);
+      const id = s.regions.some((r) => r.id === base) ? `${base}-${s.regions.length}` : base;
+      s.regions.push({ id, name: c.name, kind: c.type, parentId: c.parentId, status: "active", archived: null });
+      return;
+    }
+    case "region_rename": regionById(c.id)!.name = c.name; return;
+    case "region_archive": {
+      const r = regionById(c.id)!;
+      // Its entries in the "who is responsible" list are archived with it, and recorded.
+      const leaders = s.leaders.filter((l) => l.regionId === r.id && l.status === "active");
+      for (const l of leaders) { l.status = "archived"; l.archived = record({ withRegion: r.id, entry: structuredClone(l) }); }
+      r.archived = record({ region: structuredClone(r), leadersArchived: leaders.map((l) => l.id) });
+      r.status = "archived";
+      return;
+    }
+    case "region_restore": { const r = regionById(c.id)!; r.status = "active"; r.archived = { ...r.archived!, snapshot: { ...r.archived!.snapshot, restoredAt: at, restoredBy: [p.proposedBy, approver.id] } }; return; }
+    case "office_register": s.offices.push({ code: c.code, name: c.name, regionId: c.regionId, registeredAt: at, status: "active", archived: null }); return;
+    case "office_update": { const o = s.offices.find((x) => x.code === c.code)!; o.name = c.name; o.regionId = c.regionId; return; }
+    case "office_archive": {
+      const o = s.offices.find((x) => x.code === c.code)!;
+      const files = s.applications.filter((a) => a.office === o.code && (a.status === "in_progress" || a.status === "with_applicant"));
+      const people = s.users.filter((u) => u.active && u.office === o.code);
+      const staff = people.filter((u) => STAFF_ROLES.includes(u.role));
+      const dealers = people.filter((u) => !STAFF_ROLES.includes(u.role));
+      const closed = s.applications.filter((a) => a.office === o.code && !files.includes(a)).length;
+      // Open files and staff move together, so nothing is left without an office; decided files keep the old code for the record.
+      s.applications = s.applications.map((a) => (files.includes(a) ? { ...a, office: c.transferTo!, assigneeId: null, version: a.version + 1 } : a));
+      for (const u of people) u.office = c.transferTo;
+      o.archived = record({
+        office: { code: o.code, name: o.name, regionId: o.regionId, registeredAt: o.registeredAt },
+        transferTo: c.transferTo, filesMoved: files.map((a) => a.no), staffMoved: staff.map((u) => ({ id: u.id, post: u.post ?? u.role })),
+        dealersMoved: dealers.map((u) => u.id),
+        decidedFilesKept: closed,
+      });
+      o.status = "archived";
+      return;
+    }
+    case "office_restore": { const o = s.offices.find((x) => x.code === c.code)!; o.status = "active"; o.archived = { ...o.archived!, snapshot: { ...o.archived!.snapshot, restoredAt: at, restoredBy: [p.proposedBy, approver.id] } }; return; }
+    case "leader_add": s.leaders.push({ id: `L${s.leaders.length + 1}`, level: c.level, regionId: c.level === "union" ? null : c.regionId, name: null, designation: null, email: null, source: null, checkedOn: null, status: "active", archived: null }); return;
+    case "leader_set": {
+      const l = s.leaders.find((x) => x.id === c.id)!;
+      Object.assign(l, { name: c.name, designation: c.designation, email: c.email, source: c.source, checkedOn: c.source ? at.slice(0, 10) : null });
+      return;
+    }
+    case "leader_archive": { const l = s.leaders.find((x) => x.id === c.id)!; l.archived = record({ entry: structuredClone(l) }); l.status = "archived"; return; }
+    case "leader_restore": { const l = s.leaders.find((x) => x.id === c.id)!; l.status = "active"; return; }
+  }
+}
+
+/** A platform administrator proposes a change; it waits for the other administrator. */
+export function propose(actor: User, change: Change, reason: string): Proposal {
+  if (!isPlatformAdmin(actor)) throw new RuleError("Only platform administrators change the platform.");
+  const s = db();
+  const c = normalise(change);
+  check(c);
+  const target = targetOf(c);
+  if (s.proposals.some((p) => p.status === "pending" && targetOf(p.change) === target)) throw new RuleError("A change to this is already waiting for approval.");
+  if (s.proposals.filter((p) => p.status === "pending").length >= 200) throw new RuleError("Too many changes waiting. Approve or reject some first.");
+  const p: Proposal = {
+    id: `CH${s.proposals.length + 1}`, change: c, summary: describe(c), reason: cleanText(reason, 5, 500, "Reason"), before: current(c),
+    proposedBy: actor.id, proposedAt: new Date().toISOString(), status: "pending", decidedBy: null, decidedAt: null, note: null,
+  };
+  s.proposals.push(p);
+  return p;
+}
+
+/** The second administrator approves or rejects. Nobody approves their own change. */
+export function decide(actor: User, id: string, approve: boolean, note: string, now = new Date()): Proposal {
+  if (!isPlatformAdmin(actor)) throw new RuleError("Only platform administrators approve changes.");
+  const p = db().proposals.find((x) => x.id === id);
+  if (!p || p.status !== "pending") throw new RuleError("Nothing waiting with that number.");
+  if (p.proposedBy === actor.id) throw new RuleError("Another administrator must approve your change.");
+  const why = note.trim().slice(0, 500);
+  if (!approve && why.length < 5) throw new RuleError("Say why you reject it.");
+  const at = now.toISOString();
+  if (approve) {
+    if (current(p.change) !== p.before) throw new RuleError("This changed after it was proposed. Reject it and propose again.");
+    check(p.change);
+    apply(p, actor, at);
+  }
+  Object.assign(p, { status: approve ? "approved" : "rejected", decidedBy: actor.id, decidedAt: at, note: why || null });
+  return p;
+}
+
+export function withdrawProposal(actor: User, id: string): void {
+  const p = db().proposals.find((x) => x.id === id);
+  if (!p || p.status !== "pending" || p.proposedBy !== actor.id) throw new RuleError("Only the proposer can withdraw a waiting change.");
+  Object.assign(p, { status: "withdrawn", decidedBy: actor.id, decidedAt: new Date().toISOString() });
+}
+
+/** The office that takes new applications: the demo office, or whichever office took over its work when it was archived. */
+export function intakeOffice(): Office {
+  const s = db();
+  let o = s.offices.find((x) => x.code === DEMO_OFFICE)!;
+  const seen = new Set<string>();
+  while (o.status === "archived" && !seen.has(o.code)) {
+    seen.add(o.code);
+    const next = s.offices.find((x) => x.code === o.archived?.snapshot.transferTo);
+    if (!next) break;
+    o = next;
+  }
+  return o;
 }
