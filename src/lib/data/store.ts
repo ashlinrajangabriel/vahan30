@@ -207,8 +207,18 @@ export function seed(now = new Date()): Store {
   };
 }
 
-const holder = globalThis as unknown as { __vahanStore5?: Store };
-export const db = (): Store => (holder.__vahanStore5 ??= seed());
+// The store lives on globalThis so it survives hot reloads in development. Its
+// shape is fingerprinted, so a reload that adds new data rebuilds it instead of
+// serving an old object that lacks the new fields.
+const SHAPE = Object.keys(seed()).sort().join(",");
+const holder = globalThis as unknown as { __vahanStore?: Store; __vahanShape?: string };
+export const db = (): Store => {
+  if (!holder.__vahanStore || holder.__vahanShape !== SHAPE) {
+    holder.__vahanStore = seed();
+    holder.__vahanShape = SHAPE;
+  }
+  return holder.__vahanStore;
+};
 
 export const findUser = (id: string | null | undefined) => db().users.find((u) => u.id === id && u.active);
 
