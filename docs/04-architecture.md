@@ -31,7 +31,7 @@ CDN / WAF
 ```
 src/app            routes and screens
 src/lib/domain     business rules (no framework code)
-src/lib/data       storage (in-memory now; replace with a PostgreSQL adapter)
+src/lib/data       storage (in memory, optionally saved to Redis for the hosted demo; replace with a PostgreSQL adapter)
 src/lib/security   sessions, rate limiting
 src/lib/i18n       languages and message catalogues
 src/proxy.ts       request guard: limits, security headers, locale
@@ -48,6 +48,6 @@ src/proxy.ts       request guard: limits, security headers, locale
 - Payments and submissions are idempotent so retries are safe.
 - Health endpoint at `/api/v1/health`.
 
-The in-memory limiter and store work for one process only. Running more than one copy requires Redis and PostgreSQL.
+The rate limiter is per process. The demo store can be kept in Redis (`src/lib/data/persist.ts`): each change is written as a new numbered copy with "set if not exists", so concurrent servers cannot overwrite each other and the loser retries on the newer data. That suits a demo; production uses PostgreSQL with row-level transactions and shared rate-limit storage.
 
 Load testing has not been done. Capacity must be proven against the peak figures in the site survey before launch.

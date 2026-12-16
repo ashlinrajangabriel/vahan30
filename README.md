@@ -35,6 +35,21 @@ npm run build
 
 Use the demo user list in the header to switch between roles.
 
+### Keeping demo data (optional)
+
+By default the demo data lives in memory and resets when the server restarts. To keep it, and to share it between several server copies (as on serverless hosting), set a Redis REST endpoint, such as Upstash:
+
+```bash
+KV_REST_API_URL=...      # or UPSTASH_REDIS_REST_URL
+KV_REST_API_TOKEN=...    # or UPSTASH_REDIS_REST_TOKEN
+```
+
+Each change is saved as a new numbered copy of the demo store, so two servers saving at once never overwrite each other; the later one reloads and applies its change again. Uploaded files are stored apart from the store for 30 days. This is for the demo only; production uses PostgreSQL and object storage.
+
+### Hosting the demo
+
+Any Node.js 24 host works, including Vercel's free tier deployed from the command line (`npx vercel`). Set `DEMO_MODE=true`, `TRUST_PROXY=true`, a `SESSION_SECRET` you generate yourself (`openssl rand -hex 32`), and the two Redis variables above. Keep secrets in the host's settings, never in the repository.
+
 ## Status
 
 Prototype. Before any production use it needs: a PostgreSQL adapter for `src/lib/data/store.ts`, real identity (OTP, Aadhaar/DigiLocker, staff SSO with MFA), payment gateway integration, document storage with malware scanning, shared rate-limit storage, an accessibility audit (GIGW 3.0 / WCAG 2.1 AA), STQC certification and an independent security audit.

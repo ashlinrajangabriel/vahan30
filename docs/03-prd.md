@@ -211,7 +211,7 @@ Proof of address, proof of name, photo of a damaged certificate, police report c
 - AC-DOC-2. Only the applicant and officers at the file's office can open a document; anyone else gets "not found". Every opening is recorded with who and when. The file is served with a sandboxing policy so it cannot run anything. *T, B*
 - AC-DOC-3. An officer cannot mark a document correct without having opened that version; the review page shows an image preview, an Open button, who opened it and earlier versions. *T, B*
 - AC-DOC-4. When a document is sent back, the applicant uploads a new file against that item only; the earlier version is kept, and the officer must open the new one. *T, B*
-- **Gaps:** files are kept in memory; production needs object storage with encryption, malware scanning before an officer can open a file, and retention rules; DigiLocker documents could replace many uploads.
+- **Gaps:** files are kept in memory, or in Redis for 30 days when the demo is hosted; production needs object storage with encryption, malware scanning before an officer can open a file, and retention rules; DigiLocker documents could replace many uploads.
 
 ### Reporting lines and discipline ([discipline](../src/lib/domain/discipline.ts))
 
@@ -235,7 +235,7 @@ Two platform administrators keep the platform's configuration: time limits per s
 - AC-PLAT-4. Nothing is deleted. A region with active regions or offices under it cannot be archived; office codes are never reused, an archived office is restored instead. *T*
 - AC-PLAT-5. Archiving an office with open files or staff needs a successor office; open files, staff and dealers move to it, and new applications go there. The archive record keeps the office as it was, the files, staff and dealers moved, the count of decided files kept under the old code, the reason, the proposer and the approver. Restoring keeps the record. *T, B*
 - AC-PLAT-6. "Who is responsible" entries (Union, State, District, Local body) start with name, designation and email not set; administrators fill them only with an https link to an official page, and the date it was checked is shown. Entries are archived with their region. The home page shows the entries for the chosen area and every level above it. *T, B*
-- **Gaps:** time-limit changes apply to stages already running; production needs versioned configuration with an effective date. Configuration lives in memory; production keeps it in the database with the same approval records. Names and contacts of office holders are left empty on purpose until filled from official sources.
+- **Gaps:** time-limit changes apply to stages already running; production needs versioned configuration with an effective date. Configuration lives in the demo store (memory, or Redis when hosted); production keeps it in the database with the same approval records. Names and contacts of office holders are left empty on purpose until filled from official sources.
 
 ### Reports ([reports](../src/lib/domain/reports.ts))
 
@@ -256,7 +256,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 26, police report, insurance, PUC, address proof, tax receipt, financier NOC on paper; some states also ask for a stamp-paper affidavit; office visit common.
 - **Proposed:** pick vehicle and reason. Lost or stolen: police report number only. Damaged or faded: photo, old card posted back. Lender confirms online if a loan exists. Everything else from the register.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L193), [submit](../src/lib/data/store.ts#L357).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L193), [submit](../src/lib/data/store.ts#L388).
 - AC-DUP-1. Lost asks for a lost-document report number; stolen asks for an FIR number; damaged or faded asks for neither. *T, B*
 - AC-DUP-2. No affidavit is asked for (pending D2). *B*
 - **Gaps:** police report number is not checked with the police system; the old certificate is not marked as replaced.
@@ -265,7 +265,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 33, address proof, RC, insurance, PUC, financier NOC; listed among the Aadhaar-authenticated faceless services.
 - **Proposed:** if Aadhaar shows the new address, it is fetched with consent; otherwise type it and give a proof number. Lender confirms online if a loan exists.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L203), [register update](../src/lib/data/store.ts#L480).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L203), [register update](../src/lib/data/store.ts#L511).
 - AC-ADR-1. With Aadhaar, nothing is typed or uploaded; the address to be printed is shown before submitting. *T, B*
 - AC-ADR-2. If the certificate already shows the Aadhaar address, the request is stopped as unnecessary. *T*
 - AC-ADR-3. On approval the register address changes. *T*
@@ -275,7 +275,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** state procedure, usually an application with an affidavit and identity documents, decided at the office.
 - **Proposed:** choose which name. If Aadhaar is already correct, the name (or the care-of name, with "S/O" removed) is matched by e-KYC and no document is needed. If Aadhaar has no care-of entry, or the applicant prefers, type it and give a proof number.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L214), [register update](../src/lib/data/store.ts#L481).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L214), [register update](../src/lib/data/store.ts#L512).
 - AC-NAM-1. With Aadhaar, the old and new names are both shown before submitting. *T, B*
 - AC-NAM-2. If the certificate already matches Aadhaar, the request is stopped. *T, B*
 - AC-NAM-3. On approval the register name changes. *T, B*
@@ -285,7 +285,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** seller and buyer sign Forms 29 and 30 (Aadhaar OTP signing exists in some states), plus insurance, PUC, address proof, PAN or Form 60, financier NOC.
 - **Proposed:** seller enters the buyer's registered mobile number; the buyer and, if any, the lender confirm online; the register changes owner on approval.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L233), [buyer lookup](../src/lib/data/store.ts#L357), [owner update](../src/lib/data/store.ts#L477).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L233), [buyer lookup](../src/lib/data/store.ts#L388), [owner update](../src/lib/data/store.ts#L508).
 - AC-TRF-1. An unknown mobile number, or the seller's own, is refused. *T*
 - AC-TRF-2. The buyer sees the seller, vehicle and verified facts before confirming. *B*
 - AC-TRF-3. On approval the buyer owns the vehicle. *T*
@@ -295,7 +295,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** forms signed by owner and financier, plus NOC for removal, submitted at the office.
 - **Proposed:** the lender confirms online; adding is stopped if a loan is already recorded, removing if none is.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L183), [register update](../src/lib/data/store.ts#L478).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L183), [register update](../src/lib/data/store.ts#L509).
 - AC-HYP-1. Add without a lender confirmation never reaches staff. *T*
 - AC-HYP-2. On approval the register loan entry is added or cleared. *T*
 - **Gaps:** the lender is fixed in the demo; a real flow needs the lender chosen from a registered list.
@@ -304,7 +304,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** Form 25, insurance, PUC, tax receipt and a vehicle inspection.
 - **Proposed:** documents from the register; one inspection visit, stated up front.
-- **Code:** [rules](../src/lib/domain/requirements.ts#L238), [register update](../src/lib/data/store.ts#L486).
+- **Code:** [rules](../src/lib/domain/requirements.ts#L238), [register update](../src/lib/data/store.ts#L517).
 - AC-REN-1. The page says one visit is needed. *T, B*
 - AC-REN-2. Transport vehicles are directed to fitness renewal instead. *T*
 - AC-REN-3. On approval registration is extended by five years. *T*
@@ -321,7 +321,7 @@ Each workflow lists today's process (from the live portal and state guidance), t
 
 - **Today:** dealer uploads invoice, insurance, Form 21 and 22, buyer's ID and address proof; inspection in some states.
 - **Proposed:** vehicle details from the maker's type-approval data; invoice and insurance arrive electronically; buyer confirms online with their verified address; no inspection for fully built vehicles; a body built after sale is inspected once.
-- **Code:** [rules](../src/lib/domain/registration.ts#L42), [subjects](../src/lib/data/store.ts#L317), [number assignment](../src/lib/data/store.ts#L424).
+- **Code:** [rules](../src/lib/domain/registration.ts#L42), [subjects](../src/lib/data/store.ts#L348), [number assignment](../src/lib/data/store.ts#L455).
 - AC-NEW-1. No invoice or no valid insurance stops the request. *T*
 - AC-NEW-2. Approval creates the vehicle on the register in the buyer's name, with a new number, and removes it from the dealer's stock. *T, B*
 - AC-NEW-3. Temporary registration is valid one month (six months for body building) and cannot be issued twice. *T*
@@ -398,7 +398,7 @@ The same principle applies: use records the government already holds. For people
 | Foreign resident on a visa | IDP for a year, then an Indian licence | Passport, visa, FRRO registration; Aadhaar optional after 182 days, lapses with the visa | Own and register vehicles |
 | OCI cardholder | IDP for a year, then an Indian licence | OCI card; no FRRO registration; Aadhaar optional, valid 10 years | Own and register vehicles like a citizen |
 
-Code: [identity rules](../src/lib/domain/requirements.ts#L124), [applicant facts](../src/lib/data/store.ts#L305), [licence check](../src/lib/domain/visitor.ts#L19), [rental check](../src/lib/domain/visitor.ts#L35), [state settings](../data/reference/foreigner-policy.json).
+Code: [identity rules](../src/lib/domain/requirements.ts#L124), [applicant facts](../src/lib/data/store.ts#L336), [licence check](../src/lib/domain/visitor.ts#L19), [rental check](../src/lib/domain/visitor.ts#L35), [state settings](../data/reference/foreigner-policy.json).
 
 - AC-INT-1. People without Aadhaar are never shown an Aadhaar question; the document route is used. *T, B*
 - AC-INT-2. OCI and foreign-resident identity is shown as verified from the Ministry of Home Affairs record. *T, B*
