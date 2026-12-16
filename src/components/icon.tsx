@@ -20,6 +20,10 @@ const PATHS: Record<string, string> = {
   bank: "M3 20h18M6 20v-8M12 20v-8M18 20v-8M3 9l9-5 9 5z",
   check: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6",
   refresh: "M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5",
+  upload: "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4",
+  send: "M4 12 20 4l-6 16-3-7z",
+  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
+  plus: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8",
   shield: "M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6zM9 12l2 2 4-4",
 };
 

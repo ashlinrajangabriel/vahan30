@@ -40,7 +40,7 @@ const yesNo = [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }];
 
 export const QUESTIONS: Record<string, Question[]> = {
   "duplicate-rc": [{ name: "reason", label: "What happened to the certificate?", options: [
-    { value: "lost", label: "Lost" }, { value: "stolen", label: "Stolen" }, { value: "damaged", label: "Damaged, I still have it" },
+    { value: "lost", label: "Lost" }, { value: "stolen", label: "Stolen" }, { value: "damaged", label: "Damaged or torn" }, { value: "faded", label: "Faded or unreadable" },
   ] }],
   "change-of-address": [{ name: "aadhaar", label: "Is the new address already on your Aadhaar?", options: yesNo }],
   "name-correction": [{ name: "kind", label: "What needs to change?", options: [
@@ -96,9 +96,9 @@ export function requirements(service: string, v: VehicleRecord, answers: Record<
   }
 
   if (service === "duplicate-rc") {
-    if (answers.reason === "damaged") {
-      add("damaged", "Photo of the damaged certificate", "upload", "Post the old card back when the new one arrives.");
-      add("police", "Police report", "not_needed", "Only for a lost or stolen certificate.");
+    if (answers.reason === "damaged" || answers.reason === "faded") {
+      add("damaged", "Photo of the old certificate", "upload", "Post the old card back when the new one arrives.");
+      add("police", "Police report", "not_needed", "Only when the certificate is lost or stolen.");
     } else {
       add("police", answers.reason === "stolen" ? "Police FIR number" : "Police lost-document report number", "upload",
         "File it with the police, online where your state allows.");

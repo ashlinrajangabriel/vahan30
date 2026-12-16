@@ -1,5 +1,5 @@
 import { addWorkingDays, slaState } from "./sla.ts";
-import { RuleError, type Application, type Service, type User } from "./types.ts";
+import { RuleError, type Application, type Role, type Service, type User } from "./types.ts";
 
 export type Action = "forward" | "return" | "reject" | "resubmit";
 
@@ -97,4 +97,43 @@ export function markOutage(app: Application, actor: User, reason: string, expect
   const why = reason.trim().slice(0, 500);
   if (!why) throw new RuleError("A reason is required.");
   return { ...app, outage: why, version: app.version + 1 };
+}
+
+export interface TimelineStep {
+  key: string;
+  state: "done" | "now" | "todo";
+  /** Role or event, used to pick the label. */
+  kind: "submitted" | "consents" | "decision" | Role;
+  at: Date | null;
+  /** True when `at` is an estimate or a due date rather than a recorded time. */
+  planned: boolean;
+  slaDays?: number;
+  waitingFor?: ("financier" | "buyer")[];
+}
+
+/** One line per stage of the service, with recorded, due or estimated dates. */
+export function timeline(app: Application, service: Service): TimelineStep[] {
+  const steps: TimelineStep[] = [{ key: "submitted", kind: "submitted", state: "done", at: new Date(app.submittedAt), planned: false }];
+  const pending = app.consents.filter((c) => !c.givenAt);
+  if (app.consents.length) {
+    const last = app.consents.map((c) => c.givenAt).filter(Boolean).sort().at(-1);
+    steps.push({ key: "consents", kind: "consents", state: pending.length ? (app.status === "in_progress" ? "now" : "todo") : "done",
+      at: pending.length ? null : new Date(last!), planned: false, waitingFor: pending.map((c) => c.party) });
+  }
+  const open = app.status === "in_progress" || app.status === "with_applicant";
+  let next: Date | null = open && !pending.length ? dueAt(app, service) : null;
+  service.stages.forEach((stage, i) => {
+    const cleared = app.history.findLast((h) => h.role === stage.role && h.action === "forward");
+    const base = { key: `stage-${i}`, kind: stage.role, slaDays: stage.slaDays };
+    if (i < app.stageIndex || app.status === "approved") steps.push({ ...base, state: "done", at: cleared ? new Date(cleared.endedAt) : null, planned: false });
+    else if (i === app.stageIndex && open && !pending.length) steps.push({ ...base, state: "now", at: next, planned: true });
+    else {
+      if (next) next = addWorkingDays(next, stage.slaDays);
+      steps.push({ ...base, state: "todo", at: next, planned: true });
+    }
+  });
+  const decided = app.history.at(-1);
+  steps.push({ key: "decision", kind: "decision", state: open ? "todo" : "done",
+    at: !open && decided ? new Date(decided.endedAt) : next, planned: open });
+  return steps;
 }

@@ -5,7 +5,7 @@ import { requirements } from "../src/lib/domain/requirements.ts";
 import { advanceCase, assess, type PerformanceCase } from "../src/lib/domain/performance.ts";
 import { normaliseVehicle, officesByState, SERVICES, STATES } from "../src/lib/domain/reference.ts";
 import { addWorkingDays, slaState } from "../src/lib/domain/sla.ts";
-import { canAct, markOutage, respondConsent, transition } from "../src/lib/domain/workflow.ts";
+import { canAct, markOutage, respondConsent, timeline, transition } from "../src/lib/domain/workflow.ts";
 
 const at = (s: string) => new Date(s);
 const store = seed();
@@ -130,4 +130,14 @@ test("staff wait for the lender and buyer, then the register is updated", () => 
   app = transition(app, service, user("approver1"), { action: "forward", expectedVersion: app.version });
   saveApplication(app);
   assert.equal(db().vehicles.find((v) => v.regNo === "TN01AB1234")!.ownerId, "citizen2");
+});
+
+test("the timeline shows done, current and estimated stages", () => {
+  const app = store.applications.find((a) => a.service === "renewal-of-registration")!;
+  const service = SERVICES.find((s) => s.slug === app.service)!;
+  const steps = timeline(app, service);
+  assert.deepEqual(steps.map((s) => s.state), ["done", "now", "todo", "todo", "todo"]);
+  assert.ok(steps[2]!.at! > steps[1]!.at!);
+  const done = timeline({ ...app, status: "approved", history: [] }, service);
+  assert.ok(done.every((s) => s.state === "done"));
 });

@@ -70,7 +70,7 @@ export function seed(now = new Date()): Store {
       app(from + i, "duplicate-rc", {
         // Filler history belongs to nobody, except the one file behind the sample complaint.
         applicantId: from === 200 && i === 0 ? "citizen1" : "archive",
-        status: "approved",
+        status: "approved", submittedAt: ago(21), stageStartedAt: ago(20),
         history: [{ role: "clerk", action: "forward", actorId, startedAt: ago(20), endedAt: ago(15), breached: i < breaches, excused: false }],
       }),
     );

@@ -10,9 +10,12 @@ import { db, DEMO_OFFICE } from "../../lib/data/store.ts";
 import { isLocale, isTranslated, language, translator } from "../../lib/i18n/index.ts";
 import { currentUser } from "../../lib/session-user.ts";
 import { demoMode } from "../../lib/security/session.ts";
-// Noto Sans, as specified by the government's UX4G design system. Each script downloads only when used.
+// Noto Sans for text in every script (as in the government's UX4G system); Titillium Web for Latin headings,
+// Source Code Pro for numbers. Each file downloads only when the page uses it.
 import "@fontsource-variable/noto-sans/wght.css";
 import "@fontsource-variable/noto-sans-tamil/wght.css";
+import "@fontsource/titillium-web/latin-700.css";
+import "@fontsource/source-code-pro/latin-500.css";
 import "../globals.css";
 
 export const metadata: Metadata = {

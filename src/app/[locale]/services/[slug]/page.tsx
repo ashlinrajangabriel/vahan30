@@ -1,11 +1,15 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckList } from "../../../../components/check-list.tsx";
-import { db } from "../../../../lib/data/store.ts";
-import { cleanAnswers, QUESTIONS, requirements } from "../../../../lib/domain/requirements.ts";
 import { apply } from "../../../actions.ts";
+import { CheckList } from "../../../../components/check-list.tsx";
+import { Icon } from "../../../../components/icon.tsx";
+import { db } from "../../../../lib/data/store.ts";
 import { serviceBySlug, serviceName } from "../../../../lib/domain/reference.ts";
+import { cleanAnswers, QUESTIONS, requirements } from "../../../../lib/domain/requirements.ts";
 import { translator } from "../../../../lib/i18n/index.ts";
 import { currentUser } from "../../../../lib/session-user.ts";
+
+const FORM_ID = "apply-form";
 
 export default async function ServicePage({ params, searchParams }: {
   params: Promise<{ locale: string; slug: string }>;
@@ -13,7 +17,6 @@ export default async function ServicePage({ params, searchParams }: {
 }) {
   const { locale, slug } = await params;
   const query = await searchParams;
-  const { error } = query;
   const service = serviceBySlug(slug);
   if (!service) notFound();
   const t = translator(locale);
@@ -21,63 +24,155 @@ export default async function ServicePage({ params, searchParams }: {
   const canApply = user?.role === "citizen" || user?.role === "dealer";
 
   const mine = canApply ? db().vehicles.filter((v) => v.ownerId === user.id) : [];
-  const record = mine.find((v) => v.regNo === query.vehicle);
+  // The first vehicle is chosen until the applicant picks another.
+  const record = mine.find((v) => v.regNo === query.vehicle) ?? mine[0];
   const questions = QUESTIONS[slug] ?? [];
   const answers = cleanAnswers(slug, query);
   const checks = record ? requirements(slug, record, answers) : [];
   const blocked = checks.some((c) => c.status === "blocked");
-  const visits = checks.filter((c) => c.status === "visit").length;
+  const visits = checks.some((c) => c.status === "visit");
+  const toProvide = checks.filter((c) => c.status === "upload" || c.status === "consent" || c.status === "visit");
+  const settled = checks.filter((c) => c.status === "on_record" || c.status === "not_needed");
+
+  /** Choices are plain links-as-forms, so the page works without JavaScript. */
+  const choose = (name: string, value: string) => {
+    const next = { vehicle: record?.regNo ?? "", ...answers, [name]: value };
+    return Object.entries(next).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />);
+  };
 
   return (
-    <>
-      <h1>{serviceName(service, locale)}</h1>
-      {error && <p className="error" role="alert">{error}</p>}
-      <dl className="panel">
-        <dt>{t("forms")}</dt><dd>{service.forms.join(", ")}</dd>
-        <dt>{t("fee")}</dt><dd>{service.fee}</dd>
-        <dt>{t("rule")}</dt><dd>{service.rule}</dd>
-        {service.applyWithin && (<><dt>{t("applyWithin")}</dt><dd>{service.applyWithin}</dd></>)}
-        <dt>{t("timeLimit")}</dt>
-        <dd>{service.stages.map((s) => `${s.role}: ${s.slaDays}`).join(" → ")} ({t("workingDays")})</dd>
-      </dl>
-      {!canApply ? (
-        <>
-          <h2>{t("documents")}</h2>
-          <p className="hint">{t("dependsOnVehicle")}</p>
-          <ul>{service.documents.map((d) => <li key={d}>{d}</li>)}</ul>
-          <p className="hint">{t("signInDemo")}</p>
-        </>
-      ) : (
-        <>
-          <h2>{t("checkTitle")}</h2>
-          <form className="row panel">
-            <label>{t("myVehicle")}
-              <select name="vehicle" defaultValue={record?.regNo ?? mine[0]?.regNo}>
-                {mine.map((v) => <option key={v.regNo} value={v.regNo}>{v.regNo} · {v.description}</option>)}
-              </select>
-            </label>
-            {questions.map((q) => (
-              <label key={q.name}>{q.label}
-                <select name={q.name} defaultValue={answers[q.name]}>
-                  {q.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-              </label>
-            ))}
-            <button>{t("check")}</button>
-          </form>
+    <div className="page">
+      <Link className="back" href={`/${locale}/services`}><Icon name="arrow" /> {t("backToServices")}</Link>
+      <div className="page-head">
+        <div>
+          <h1>{serviceName(service, locale)}</h1>
+          <p>{canApply ? t("guidedIntro") : service.summary[locale] ?? service.summary.en}</p>
+        </div>
+        <div className="chips">
+          <span className="meta"><Icon name="file" /> {service.forms[0]} · {service.rule}</span>
           {record && (
-            <form className="card" action={apply}>
-              <p><strong>{blocked ? t("fixFirst") : visits ? t("oneVisit") : t("noVisit")}</strong></p>
-              <CheckList checks={checks} t={t} askReferences={!blocked} />
-              <input type="hidden" name="locale" value={locale} />
-              <input type="hidden" name="service" value={service.slug} />
-              <input type="hidden" name="vehicle" value={record.regNo} />
-              {questions.map((q) => <input key={q.name} type="hidden" name={q.name} value={answers[q.name]} />)}
-              {!blocked && <button>{t("apply")}</button>}
-            </form>
+            <span className="readiness">
+              {t("checkTitle")}
+              <strong>{settled.length} / {checks.length} {t("readyCount")}</strong>
+            </span>
           )}
-        </>
-      )}
-    </>
+        </div>
+      </div>
+      {query.error && <p className="error" role="alert">{query.error}</p>}
+
+      <div className="layout">
+        <div>
+          {!canApply && (
+            <section className="card">
+              <h2 className="step">{t("documents")}</h2>
+              <p className="muted">{t("dependsOnVehicle")}</p>
+              <ul>{service.documents.map((d) => <li key={d}>{d}</li>)}</ul>
+              <p className="hint">{t("signInDemo")}</p>
+            </section>
+          )}
+
+          {canApply && (
+            <section className="card">
+              <h2 className="step"><b>1</b> {t("stepVehicle")}</h2>
+              {mine.length === 0 && <p>{t("noVehicles")}</p>}
+              <span className="field-label">{t("myVehicle")}</span>
+              <ul className="choices">
+                {mine.map((v) => (
+                  <li key={v.regNo}>
+                    <form>
+                      {choose("vehicle", v.regNo)}
+                      <button className="choice vehicle" aria-pressed={v.regNo === record?.regNo}>
+                        <Icon name="car" />
+                        <span>{v.description}<small className="mono">{v.regNo}</small></span>
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+              {questions.map((q) => (
+                <div key={q.name}>
+                  <span className="field-label">{q.label}</span>
+                  <ul className="choices">
+                    {q.options.map((o) => (
+                      <li key={o.value}>
+                        <form>
+                          {choose(q.name, o.value)}
+                          <button className="choice" aria-pressed={answers[q.name] === o.value}>{o.label}</button>
+                        </form>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {record && (
+            <section className="card">
+              <h2 className="step"><b>2</b> {t("stepProvide")}</h2>
+              <p><strong>{blocked ? t("fixFirst") : visits ? t("oneVisit") : t("noVisit")}</strong></p>
+              {checks.filter((c) => c.status === "blocked").map((c) => (
+                <p key={c.key} className="error">{c.label}: {c.detail}</p>
+              ))}
+              {toProvide.length === 0 && !blocked && <p className="muted">{t("nothingToUpload")}</p>}
+              <div className="provide">
+                {toProvide.map((c) => (
+                  <div key={c.key}>
+                    <span className={`pill-tag ${c.status}`}>{t(`ck_${c.status}`)}</span>
+                    <strong>{c.label}</strong>
+                    <small>{c.detail}{c.status === "consent" && <> {t("consentNote")}</>}</small>
+                    {c.status === "upload" && !blocked && (
+                      <input form={FORM_ID} name={`ref_${c.key}`} required maxLength={60} placeholder={t("refHint")} aria-label={c.label} />
+                    )}
+                  </div>
+                ))}
+              </div>
+              <details>
+                <summary className="field-label">{t("fromRegister")} ({settled.length})</summary>
+                <CheckList checks={settled} t={t} />
+              </details>
+            </section>
+          )}
+        </div>
+
+        <div>
+          <aside className="card summary">
+            <h2 className="step"><Icon name="file" /> {t("serviceSummary")}</h2>
+            <dl>
+              <dt>{t("forms")}</dt><dd className="mono">{service.forms.join(", ")}</dd>
+              <dt>{t("rule")}</dt><dd className="mono">{service.rule}</dd>
+              <dt className="wide">{t("fee")}</dt><dd className="wide">{service.fee}</dd>
+              {service.applyWithin && (<><dt className="wide">{t("applyWithin")}</dt><dd className="wide">{service.applyWithin}</dd></>)}
+              <dt className="wide">{t("timeLimit")}</dt>
+              <dd className="wide">
+                {service.stages.map((s) => `${t(`tl_${s.role}` as Parameters<typeof t>[0])}: ${s.slaDays}`).join(" → ")}{" "}
+                ({service.stages.reduce((n, s) => n + s.slaDays, 0)} {t("workingDays")})
+              </dd>
+            </dl>
+          </aside>
+
+          {record && (
+            <aside className="card">
+              <h2 className="step">{t("readyToApply")}</h2>
+              <ul className="ready">
+                {checks.map((c) => (
+                  <li key={c.key}><span>{c.label}</span><span className={`pill-tag ${c.status}`}>{t(`ck_${c.status}`)}</span></li>
+                ))}
+              </ul>
+              <form id={FORM_ID} action={apply}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="service" value={service.slug} />
+                <input type="hidden" name="vehicle" value={record.regNo} />
+                {questions.map((q) => <input key={q.name} type="hidden" name={q.name} value={answers[q.name]} />)}
+                <label className="declare"><input type="checkbox" required disabled={blocked} /> {t("declaration")}</label>
+                <button className="wide-button" disabled={blocked}><Icon name="send" /> {t("submitApplication")}</button>
+              </form>
+            </aside>
+          )}
+
+          {checks.some((c) => c.key === "police" && c.status === "upload") && <p className="tip"><Icon name="info" /> {t("tipText")}</p>}
+        </div>
+      </div>
+    </div>
   );
 }
