@@ -1,6 +1,9 @@
+import { canView } from "../src/lib/domain/documents.ts";
+import { chainOf, disciplineEvents, onDuty, teamOf } from "../src/lib/domain/discipline.ts";
+import { toCsv } from "../src/lib/domain/reports.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applicantFacts, contestChallan, db, issuePass, passesLeft, payDue, recordCheckpost, saveApplication, seed, setPassCap, submitApplication, todayIST } from "../src/lib/data/store.ts";
+import { disciplineStep, enforceSeparation, memo, reviewSuspended, suspendOfficer, returnedDocument, storeDocument, viewedItems, applicantFacts, contestChallan, db, issuePass, passesLeft, payDue, recordCheckpost, saveApplication, seed, setPassCap, submitApplication, todayIST } from "../src/lib/data/store.ts";
 import { availability, passCheck, passState, routeById, slotOf } from "../src/lib/domain/passes.ts";
 import { taxStatus } from "../src/lib/domain/dues.ts";
 import { cleanAnswers, questionsFor, requirements } from "../src/lib/domain/requirements.ts";
@@ -13,6 +16,8 @@ import { addWorkingDays, slaState } from "../src/lib/domain/sla.ts";
 import { canAct, claim, markOutage, respondConsent, timeline, transition, withdraw } from "../src/lib/domain/workflow.ts";
 
 const at = (s: string) => new Date(s);
+const PDF = new TextEncoder().encode("%PDF-1.4\n%sample\n");
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const kycOf = (a: { name: string; careOf: string | null; address: string }) => ({ kind: "aadhaar" as const, aadhaar: a, visaUntil: null });
 const store = seed();
 const user = (id: string) => store.users.find((u) => u.id === id)!;
@@ -123,7 +128,7 @@ test("only what the register cannot supply is asked for", () => {
 
 test("staff wait for the lender and buyer, then the register is updated", () => {
   assert.throws(() => submitApplication(user("citizen2"), "duplicate-rc", "TN01AB1234"), /not registered in your name/);
-  assert.throws(() => submitApplication(user("citizen1"), "duplicate-rc", "TN01AB1234", { reason: "lost" }), /required/);
+  assert.throws(() => submitApplication(user("citizen1"), "duplicate-rc", "TN01AB1234", { reason: "lost" }), /upload the document/);
 
   assert.throws(() => submitApplication(user("citizen1"), "transfer-of-ownership", "TN01AB1234", {}, { buyer_mobile: "9999999999" }), /No registered person/);
   let app = submitApplication(user("citizen1"), "transfer-of-ownership", "TN01AB1234", {}, { buyer_mobile: "+91 90000 00002" });
@@ -164,20 +169,52 @@ test("Aadhaar supplies corrected names and addresses without documents", () => {
   assert.deepEqual(named({ field: "father", aadhaar: "yes" }, { ...kyc, careOf: null }).map((c) => c.status), ["on_record", "upload", "upload"]);
   assert.equal(requirements("name-correction", car, { field: "name", aadhaar: "yes" }, kycOf(kyc))[1]!.status, "blocked");
 
-  const app = submitApplication(user("citizen1"), "change-of-address", "TN01EV2025", { aadhaar: "no" },
-    { new_address: "99 Lake View, Chennai 600020", address: "RENT-123" });
+  // AC-DOC-1: a document item needs an uploaded file, checked by its content, before the request can be made.
+  const where = { service: "change-of-address", subject: "TN01EV2025", key: "address" };
+  assert.throws(() => submitApplication(user("citizen1"), "change-of-address", "TN01EV2025", { aadhaar: "no" }, { new_address: "99 Lake View, Chennai 600020" }), /upload the document/);
+  assert.throws(() => storeDocument(user("citizen1"), where, "bill.pdf", new TextEncoder().encode("<script>alert(1)</script>")), /Only PDF/);
+  assert.throws(() => storeDocument(user("citizen1"), where, "big.pdf", new Uint8Array(2_000_001).fill(0x25)), /over 2 MB/);
+  assert.throws(() => storeDocument(user("clerk1"), where, "bill.pdf", PDF), /Only applicants/);
+  const first = storeDocument(user("citizen1"), where, "../../bill <1>.pdf", PDF);
+  assert.equal(first.name, "bill _1_.pdf");
+  assert.equal(first.type, "application/pdf");
+  const app = submitApplication(user("citizen1"), "change-of-address", "TN01EV2025", { aadhaar: "no" }, { new_address: "99 Lake View, Chennai 600020" });
+  assert.equal(app.checks.find((c) => c.key === "address")!.doc, first.id);
+  assert.equal(first.appNo, app.no);
+  // AC-DOC-2: only the applicant and officers at the file's office can open it.
+  assert.equal(canView(user("citizen1"), first, app), true);
+  assert.equal(canView(user("clerk1"), first, app), true);
+  assert.equal(canView(user("citizen2"), first, app), false);
+  assert.equal(canView(user("financier1"), first, app), false);
+  assert.equal(canView(user("clerk1"), first, { ...app, office: "TN02" }), false);
   const service = SERVICES.find((s) => s.slug === app.service)!;
   // AC-REV-1: the clerk must verify what the applicant supplied.
   assert.throws(() => transition(app, service, user("clerk1"), { action: "forward", expectedVersion: app.version }), /Verify every item/);
+  // AC-DOC-3: a document cannot be marked correct by an officer who has not opened it.
+  assert.throws(() => transition(app, service, user("clerk1"), { action: "forward", verified: ["new_address", "address"], expectedVersion: app.version }), /Open each document/);
+  first.views.push({ by: "clerk1", at: new Date().toISOString() });
+  assert.deepEqual(viewedItems(app, user("clerk1")), ["address"]);
+  assert.deepEqual(viewedItems(app, user("clerk2")), []);
   // AC-REV-2: a return names the items to correct; the applicant fixes only those.
   assert.throws(() => transition(app, service, user("clerk1"), { action: "return", note: "x", expectedVersion: app.version }), /Pick what/);
-  let back = transition(app, service, user("clerk1"), { action: "return", note: "Proof number unreadable", items: ["address"], verified: ["new_address"], expectedVersion: app.version });
+  let back = transition(app, service, user("clerk1"), { action: "return", note: "Bill unreadable", items: ["address"], verified: ["new_address"], expectedVersion: app.version });
+  saveApplication(back);
   assert.deepEqual(back.returnItems, ["address"]);
-  assert.throws(() => transition(back, service, user("citizen1"), { action: "resubmit", note: "fixed", expectedVersion: back.version }), /corrected value/);
-  back = transition(back, service, user("citizen1"), { action: "resubmit", note: "fixed", values: { address: "RENT-456" }, expectedVersion: back.version });
-  assert.equal(back.request.address, "RENT-456");
+  // AC-DOC-4: a returned document item needs a new upload, linked to the same file; other items cannot be uploaded to.
+  assert.throws(() => transition(back, service, user("citizen1"), { action: "resubmit", note: "fixed", expectedVersion: back.version }), /Upload a new document/);
+  assert.throws(() => storeDocument(user("citizen1"), { ...where, key: "proof", appNo: app.no }, "x.pdf", PDF), /not sent back/);
+  assert.throws(() => storeDocument(user("citizen2"), { ...where, appNo: app.no }, "x.pdf", PDF), /not sent back/);
+  assert.equal(returnedDocument(back, "address"), undefined);
+  const second = storeDocument(user("citizen1"), { ...where, appNo: app.no }, "bill-clear.png", PNG);
+  assert.equal(returnedDocument(back, "address")!.id, second.id);
+  back = transition(back, service, user("citizen1"), { action: "resubmit", note: "fixed", docs: { address: { id: second.id, label: "bill-clear.png" } }, expectedVersion: back.version });
+  assert.equal(back.checks.find((c) => c.key === "address")!.doc, second.id);
   assert.deepEqual(Object.keys(back.verified), ["new_address"]);
-  let done = transition(back, service, user("clerk1"), { action: "forward", expectedVersion: back.version, verified: ["address"] });
+  // The clerk's earlier look was at the old file; the new one must be opened too.
+  saveApplication(back);
+  assert.deepEqual(viewedItems(back, user("clerk1")), []);
+  second.views.push({ by: "clerk1", at: new Date().toISOString() });
+  let done = transition(back, service, user("clerk1"), { action: "forward", expectedVersion: back.version, verified: ["address"], viewed: viewedItems(back, user("clerk1")) });
   done = transition(done, service, user("approver1"), { action: "forward", expectedVersion: done.version });
   saveApplication(done);
   assert.equal(car.address, "99 Lake View, Chennai 600020");
@@ -471,4 +508,50 @@ test("late tax carries a penalty; contested challans go to court and still block
   assert.equal(db().challans.find((c) => c.no === "TN-CH-0099")!.status, "court");
   assert.throws(() => payDue(owner, "challan", "TN01EV2025", "TN-CH-0099"), /court/);
   assert.throws(() => submitApplication(owner, "transfer-of-ownership", "TN01EV2025", {}, { buyer_mobile: "9000000002" }), /court/);
+});
+
+test("reporting lines decide who may issue memos, decide, suspend and dismiss", () => {
+  const users = db().users;
+  // AC-ORG-1: each officer's chain runs up to the state.
+  assert.deepEqual(chainOf(users, "clerk1").map((u) => u.id), ["approver1", "rto1", "admin1"]);
+  assert.ok(teamOf(users, "approver1").some((u) => u.id === "inspector1"));
+  // AC-DIS-1: only someone above in the chain issues a memo; a peer or junior cannot; a major charge needs the office head or above.
+  assert.throws(() => memo(user("clerk2"), "clerk1", "minor", "Late files"), /reporting chain/);
+  assert.throws(() => memo(user("approver1"), "clerk1", "major", "Bribe demanded"), /office head/);
+  const minor = memo(user("approver1"), "clerk1", "minor", "Files kept idle for ten days");
+  assert.deepEqual(disciplineEvents(users, user("clerk1"), minor), ["reply"]);
+  disciplineStep(user("clerk1"), minor.id, "reply", "System was down that week");
+  // AC-DIS-2: the office head decides a minor charge, with only minor penalties.
+  assert.throws(() => disciplineStep(user("rto1"), minor.id, "decide", "Proved", "dismissal"), /allowed for this charge/);
+  assert.equal(disciplineStep(user("rto1"), minor.id, "decide", "Reply accepted in part", "warning").penalty, "warning");
+
+  // AC-DIS-3: suspension only pending a major charge; it releases held files and stops work on files.
+  const clerk = users.find((u) => u.id === "clerk1")!;
+  assert.throws(() => suspendOfficer(user("rto1"), "clerk1", "Pending inquiry", minor.id), /major charge/);
+  const major = memo(user("rto1"), "clerk1", "major", "Demanded money to clear a file (sample)");
+  const held = db().applications.find((a) => a.status === "in_progress")!;
+  held.assigneeId = "clerk1";
+  assert.throws(() => suspendOfficer(user("approver1"), "clerk1", "Pending inquiry", major.id), /office head/);
+  suspendOfficer(user("rto1"), "clerk1", "Pending inquiry into the charge", major.id);
+  assert.equal(onDuty(clerk), false);
+  assert.equal(db().applications.find((a) => a.no === held.no)!.assigneeId, null);
+  // AC-DIS-4: HR inquires, never the issuer; the state decides a major charge, never the issuer.
+  disciplineStep(user("clerk1"), major.id, "reply", "I deny the charge");
+  assert.deepEqual(disciplineEvents(users, user("rto1"), db().discipline.find((c) => c.id === major.id)!), []);
+  disciplineStep(user("hr1"), major.id, "inquiry", "Charge proved on the evidence");
+  assert.throws(() => disciplineStep(user("rto1"), major.id, "decide", "Proved", "dismissal"), /Not allowed/);
+  const order = disciplineStep(user("admin1"), major.id, "decide", "Charge proved after inquiry", "dismissal");
+  // AC-DIS-5: dismissal waits for the appeal period, then ends access and opens a vacancy.
+  assert.throws(() => enforceSeparation(user("hr1"), major.id), /appeal period/);
+  order.decidedAt = new Date(Date.now() - 31 * 86_400_000).toISOString();
+  const vacancies = db().vacancies.length;
+  enforceSeparation(user("hr1"), major.id);
+  assert.equal(clerk.active, false);
+  assert.equal(db().vacancies.length, vacancies + 1);
+  assert.equal(db().vacancies.at(-1)!.reportsTo, "approver1");
+  assert.throws(() => reviewSuspended(user("rto1"), "clerk1", false, "Revoke"), /Unknown|Not suspended/);
+});
+
+test("report exports cannot smuggle spreadsheet formulas", () => {
+  assert.equal(toCsv([{ a: "=HYPERLINK(1)", b: 'say "hi"', c: null }]), '"a","b","c"\r\n"\'=HYPERLINK(1)","say ""hi""",""\r\n');
 });

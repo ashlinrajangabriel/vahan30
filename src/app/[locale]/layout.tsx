@@ -46,9 +46,10 @@ function navFor(user: Awaited<ReturnType<typeof currentUser>>, t: ReturnType<typ
   }
   if (role === "financier") return [["/consents", t("confirmations"), "check"]];
   if (role === "checkpost") return [["/checkpost", t("checkpostNav"), "pin"]];
-  if (role === "rto") return [["/workbench", t("queue"), "work"], ["/admin", t("admin"), "admin"]];
-  if (["clerk", "inspector", "approver"].includes(role)) return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"]];
-  return [["/admin", t("admin"), "admin"]];
+  if (role === "rto") return [["/workbench", t("queue"), "work"], ["/admin", t("admin"), "admin"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
+  if (role === "approver") return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
+  if (["clerk", "inspector"].includes(role)) return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"], ["/staff", t("staffNav"), "users"]];
+  return [["/admin", t("admin"), "admin"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
 }
 
 export default async function Layout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {

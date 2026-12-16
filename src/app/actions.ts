@@ -1,9 +1,11 @@
 "use server";
 
+import type { DisciplineEvent } from "../lib/domain/discipline.ts";
+import { sizeText } from "../lib/domain/documents.ts";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { contestChallan, db, fillVacancy, findUser, issuePass, offboard, payDue, recordCheckpost, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
+import { contestChallan, db, disciplineStep, enforceSeparation, memo, reviewSuspended, suspendOfficer, returnedDocument, viewedItems, fillVacancy, findUser, issuePass, offboard, payDue, recordCheckpost, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
 import { escalate, respond } from "../lib/domain/escalation.ts";
@@ -89,11 +91,15 @@ export async function act(form: FormData) {
     // Each supplied item is marked correct or "needs correction" on the review page.
     const marks = app.checks.filter((c) => c.status === "upload").map((c) => [c.key, field(form, `item_${c.key}`)] as const);
     const values = Object.fromEntries(app.returnItems.map((k) => [k, field(form, `val_${k}`)]));
+    const docs = Object.fromEntries(app.returnItems.flatMap((k) => {
+      const d = returnedDocument(app, k);
+      return d ? [[k, { id: d.id, label: `${d.name} (${sizeText(d.size)})` }]] : [];
+    }));
     saveApplication(transition(app, service, actor, {
       action: action as Action, note: field(form, "note"), expectedVersion,
       verified: marks.filter(([, m]) => m === "ok").map(([k]) => k),
       items: marks.filter(([, m]) => m === "fix").map(([k]) => k),
-      values,
+      values, docs, viewed: viewedItems(app, actor),
     }));
     // After acting, officers go back to their queue.
     if (from === "review" && action !== "claim") return "/workbench";
@@ -246,4 +252,29 @@ export async function checkpostEvent(form: FormData) {
 
 export async function contest(form: FormData) {
   await run(form, "/dues", (actor) => contestChallan(actor, field(form, "vehicle"), field(form, "ref"), field(form, "reason")));
+}
+
+export async function issueMemoAction(form: FormData) {
+  await run(form, "/staff", (actor) => {
+    const severity = field(form, "severity");
+    if (severity !== "minor" && severity !== "major") throw new RuleError("Pick minor or major.");
+    memo(actor, field(form, "officer"), severity, field(form, "charge"));
+  });
+}
+
+export async function disciplineAction(form: FormData) {
+  await run(form, "/staff", (actor) => {
+    const event = field(form, "event");
+    if (event === "enforce") return void enforceSeparation(actor, field(form, "id"));
+    disciplineStep(actor, field(form, "id"), event as DisciplineEvent, field(form, "note"), field(form, "penalty") || undefined);
+  });
+}
+
+export async function suspensionAction(form: FormData) {
+  await run(form, "/staff", (actor) => {
+    const what = field(form, "what");
+    if (what === "suspend") return void suspendOfficer(actor, field(form, "officer"), field(form, "note"), field(form, "case"));
+    if (what !== "extend" && what !== "revoke") throw new RuleError("Unknown action.");
+    reviewSuspended(actor, field(form, "officer"), what === "extend", field(form, "note"));
+  });
 }

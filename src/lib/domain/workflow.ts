@@ -1,3 +1,5 @@
+import { onDuty } from "./discipline.ts";
+import { isFileItem } from "./documents.ts";
 import { resolveEscalations } from "./escalation.ts";
 import { addWorkingDays, slaState } from "./sla.ts";
 import { RuleError, type Application, type Role, type Service, type User } from "./types.ts";
@@ -33,7 +35,7 @@ export const suppliedItems = (app: Application) => app.checks.filter((c) => c.st
 
 /** Could this officer work the current stage, ignoring who has taken it? */
 export function eligible(app: Application, service: Service, actor: User): boolean {
-  if (!actor.active || app.status !== "in_progress" || awaitingConsent(app)) return false;
+  if (!onDuty(actor) || app.status !== "in_progress" || awaitingConsent(app)) return false;
   return (
     actor.role === currentStage(app, service).role &&
     actor.office === app.office &&
@@ -65,7 +67,7 @@ export function withdraw(app: Application, actor: User, expectedVersion: number)
 }
 
 export function canAct(app: Application, service: Service, actor: User): boolean {
-  if (!actor.active) return false;
+  if (!onDuty(actor)) return false;
   if (app.status === "with_applicant") return actor.id === app.applicantId;
   if (app.status !== "in_progress" || awaitingConsent(app)) return false;
   return (
@@ -89,6 +91,10 @@ export function transition(
     items?: string[];
     /** Corrected values from the applicant, by item. */
     values?: Record<string, string>;
+    /** New documents from the applicant for returned items: id and a description. */
+    docs?: Record<string, { id: string; label: string }>;
+    /** Items whose current document this officer has opened. */
+    viewed?: string[];
   },
   now = new Date(),
 ): Application {
@@ -102,10 +108,13 @@ export function transition(
     if (input.action !== "resubmit") throw new RuleError("Only resubmission is possible.");
     if (!note) throw new RuleError("Say what you corrected.");
     const values = input.values ?? {};
-    const missing = app.returnItems.filter((k) => !values[k]?.trim());
-    if (missing.length) throw new RuleError("Give a corrected value for every item asked for.");
-    const fixed = Object.fromEntries(app.returnItems.map((k) => [k, values[k]!.trim().replace(/\s+/g, " ").slice(0, k === "new_address" ? 200 : 60)]));
-    const checks = app.checks.map((c) => (c.key in fixed ? { ...c, detail: `Given: ${fixed[c.key]} (corrected)` } : c));
+    const docs = input.docs ?? {};
+    const missing = app.returnItems.filter((k) => (isFileItem(k) ? !docs[k] : !values[k]?.trim()));
+    if (missing.length) throw new RuleError(missing.some(isFileItem) ? "Upload a new document for every item asked for." : "Give a corrected value for every item asked for.");
+    const fixed = Object.fromEntries(app.returnItems.map((k) => [k, isFileItem(k) ? docs[k]!.label : values[k]!.trim().replace(/\s+/g, " ").slice(0, k === "new_address" ? 200 : 60)]));
+    const checks = app.checks.map((c) => (c.key in fixed
+      ? { ...c, detail: `${isFileItem(c.key) ? "File" : "Given"}: ${fixed[c.key]} (corrected)`, ...(docs[c.key] ? { doc: docs[c.key]!.id } : {}) }
+      : c));
     const verified = Object.fromEntries(Object.entries(app.verified).filter(([k]) => !(k in fixed)));
     base.checks = checks;
     base.request = { ...app.request, ...fixed };
@@ -128,6 +137,9 @@ export function transition(
     if (unchecked.length) throw new RuleError("Verify every item the applicant supplied before forwarding.");
   }
   if (input.action === "forward" && stage.role === "inspector" && !note) throw new RuleError("Record the inspection result.");
+  // A document cannot be marked correct by someone who has not opened it.
+  const unseen = (input.verified ?? []).filter((k) => supplied.includes(k) && isFileItem(k) && app.checks.some((c) => c.key === k && c.doc) && !input.viewed?.includes(k));
+  if (unseen.length) throw new RuleError("Open each document before marking it correct.");
   const items = (input.items ?? []).filter((k) => supplied.includes(k));
   if (input.action === "return" && supplied.length && !items.length) throw new RuleError("Pick what the applicant must correct.");
   for (const k of input.verified ?? []) if (supplied.includes(k)) base.verified = { ...base.verified, [k]: actor.id };

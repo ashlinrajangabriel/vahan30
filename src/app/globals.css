@@ -276,3 +276,18 @@ select { max-width: 100%; text-overflow: ellipsis; }
 .contest { flex-basis: 100%; font-size: .875rem; }
 .contest form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: .5rem; }
 .row > label { min-width: 0; max-width: 100%; }
+
+.upload { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; }
+.upload input[type=file] { max-width: 100%; font-size: .875rem; }
+.doc-line { margin: .25rem 0 0; font-size: .875rem; overflow-wrap: anywhere; }
+.doc-view { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; margin-top: .5rem; }
+.doc-view img { max-width: 160px; max-height: 120px; border: 1px solid var(--line); border-radius: 6px; object-fit: contain; background: #fff; }
+.doc-view a + a { margin-left: .4rem; }
+.org, .org ul { list-style: none; margin: 0; padding: 0; }
+.org ul { margin-left: .9rem; padding-left: .9rem; border-left: 2px solid var(--line); }
+.org li { margin: .5rem 0; }
+.org-card { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.org-card.me { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.org-card small { overflow-wrap: anywhere; }
+.org-meta { display: flex; flex-wrap: wrap; gap: .35rem .75rem; align-items: center; margin-top: .25rem; font-size: .8125rem; }
+.flag { color: var(--error); font-weight: 600; }

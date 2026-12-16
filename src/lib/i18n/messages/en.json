@@ -254,5 +254,11 @@
  "contestWhy": "Why do you contest it?",
  "sendToCourt": "Send to virtual court",
  "yourGrounds": "Your grounds",
- "checkpostNav": "Checkpost"
+ "checkpostNav": "Checkpost",
+ "uploadFile": "Upload",
+ "replaceFile": "Replace file",
+ "fileRules": "PDF, JPEG or PNG, up to 2 MB each. Upload the documents first: typed entries are not kept when the page reloads.",
+ "newDocument": "New document",
+ "staffNav": "Staff",
+ "reportsNav": "Reports"
 }

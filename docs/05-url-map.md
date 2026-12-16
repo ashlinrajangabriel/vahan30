@@ -12,6 +12,9 @@
 | Tax, challans and tolls | Separate tax, e-challan and toll sites | `/{lang}/dues` |
 | Forest and hill route passes | District and forest department sites | `/{lang}/passes?route=&vehicle=&date=&entry=` |
 | Forest checkpost | Paper registers at checkposts | `/{lang}/checkpost?route=&q=` |
+| Staff, reporting lines and discipline | Paper files and orders | `/{lang}/staff` |
+| Office reports | MIS reports in the back office | `/{lang}/reports?days=`, `/api/v1/reports/{services,officers,ageing,collections}.csv` |
+| Document upload and viewing | Upload screens in each service | `POST /api/v1/documents`, `/api/v1/documents/{id}` |
 | Administration | Separate logins | `/{lang}/admin` |
 | Officer's own record | n/a | `/{lang}/record` |
 | Lender and buyer confirmations | Signed paper forms | `/{lang}/consents` |

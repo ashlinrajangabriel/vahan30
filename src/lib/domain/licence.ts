@@ -81,12 +81,12 @@ export function licenceChecks(service: string, held: LicenceRecord[], answers: R
   if (service === "duplicate-dl") {
     add(answers.reason === "damaged"
       ? { key: "police", label: "Police report", status: "not_needed", detail: "Only when the card is lost or stolen." }
-      : { key: "police", label: answers.reason === "stolen" ? "Police FIR number" : "Police lost-document report number", status: "upload", detail: "File it with the police, online where your state allows." });
+      : { key: "police", label: answers.reason === "stolen" ? "Copy of the police FIR" : "Copy of the police lost-document report", status: "upload", detail: "File it with the police, online where your state allows." });
   }
   if (service === "dl-address-change") checks.push(...addressChecks(applicant, answers.aadhaar === "yes", driving.address));
   if (service === "international-permit") {
     if (applicant.kind !== "aadhaar") add({ key: "eligible", label: "Who can apply", status: "on_record", detail: "Any Indian licence holder, including OCI and foreign residents." });
-    add({ key: "passport", label: "Passport number", status: "upload", detail: "The permit carries your passport details." });
+    add({ key: "passport", label: "Passport photo page", status: "upload", detail: "The permit carries your passport details." });
     add({ key: "travel", label: "Country of travel", status: "upload", detail: "Some countries need a visa first; check before you go." });
     if (driving.idpUntil && new Date(driving.idpUntil) > now) add({ key: "idp", label: "Current permit", status: "blocked", detail: `You hold one until ${day(driving.idpUntil)}.` });
   }

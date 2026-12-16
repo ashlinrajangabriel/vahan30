@@ -38,6 +38,8 @@ export interface Check {
   value?: string;
   /** Who must confirm online, for consent checks. */
   party?: "financier" | "buyer";
+  /** The uploaded document, for items that need one. */
+  doc?: string;
 }
 
 /** What Aadhaar e-KYC returns with the holder's consent. Care-of is often "S/O <father's name>" but may be empty. */
@@ -193,7 +195,7 @@ export function requirements(
       add("damaged", "Photo of the old certificate", "upload", "Post the old card back when the new one arrives.");
       add("police", "Police report", "not_needed", "Only when the certificate is lost or stolen.");
     } else {
-      add("police", answers.reason === "stolen" ? "Police FIR number" : "Police lost-document report number", "upload",
+      add("police", answers.reason === "stolen" ? "Copy of the police FIR" : "Copy of the police lost-document report", "upload",
         "File it with the police, online where your state allows.");
     }
     add("affidavit", "Stamp-paper affidavit", "not_needed", "Not asked here. Some states may require one; to be confirmed.");

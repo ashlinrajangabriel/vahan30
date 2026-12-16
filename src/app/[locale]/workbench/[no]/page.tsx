@@ -1,8 +1,9 @@
+import { DOC_TYPES, sizeText } from "../../../../lib/domain/documents.ts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { act, respondEscalation } from "../../../actions.ts";
 import { Icon } from "../../../../components/icon.tsx";
-import { applicantFacts, db } from "../../../../lib/data/store.ts";
+import { applicantFacts, db, viewedItems } from "../../../../lib/data/store.ts";
 import { canRespond, LADDER, levelOf, openEscalation } from "../../../../lib/domain/escalation.ts";
 import { serviceBySlug, serviceName } from "../../../../lib/domain/reference.ts";
 import { slaState } from "../../../../lib/domain/sla.ts";
@@ -42,6 +43,8 @@ export default async function Review({ params, searchParams }: {
   const takeable = !app.assigneeId && eligible(app, service, user);
   const supplied = suppliedItems(app);
   const esc = openEscalation(app);
+  const seen = viewedItems(app, user);
+  const docsFor = (key: string) => store.documents.filter((d) => d.appNo === app.no && d.key === key);
   const changes = Object.entries(app.request).filter(([k]) => k.startsWith("new_") || k === "buyer_mobile");
   const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
   const hidden = (<><input type="hidden" name="locale" value={locale} /><input type="hidden" name="no" value={app.no} />
@@ -98,7 +101,24 @@ export default async function Review({ params, searchParams }: {
               <ul className="ready">
                 {app.checks.map((c) => (
                   <li key={c.key} className="check-row">
-                    <span>{c.label}<small className="muted"> · {c.detail}</small></span>
+                    <span>{c.label}<small className="muted"> · {c.detail}</small>
+                      {c.doc && (() => {
+                        const doc = store.documents.find((d) => d.id === c.doc)!;
+                        const earlier = docsFor(c.key).filter((d) => d.id !== doc.id && app.checks.every((x) => x.doc !== d.id));
+                        return (
+                          <span className="doc-view">
+                            {doc.type !== "application/pdf" && <a href={`/api/v1/documents/${doc.id}`} target="_blank" rel="noopener"><img src={`/api/v1/documents/${doc.id}`} alt={c.label} loading="lazy" /></a>}
+                            <span>
+                              <a className="button secondary" href={`/api/v1/documents/${doc.id}`} target="_blank" rel="noopener">Open {DOC_TYPES[doc.type]}</a>
+                              <small className="muted"> {sizeText(doc.size)} · uploaded {day(doc.uploadedAt)} · SHA-256 {doc.sha256.slice(0, 12)}…</small>
+                              <small className={seen.includes(c.key) ? "muted" : "flag"}> {seen.includes(c.key) ? "· opened by you" : "· open it before marking it correct"}</small>
+                              {earlier.length > 0 && <small className="muted"> · earlier: {earlier.map((d, i) => <a key={d.id} href={`/api/v1/documents/${d.id}`} target="_blank" rel="noopener">version {i + 1}</a>)}</small>}
+                              {doc.views.length > 0 && <small className="muted"> · opened {doc.views.length} time(s), last by {name(doc.views.at(-1)!.by)}</small>}
+                            </span>
+                          </span>
+                        );
+                      })()}
+                    </span>
                     {c.status === "upload" && mine ? (
                       <span className="marks">
                         {app.verified[c.key] && <small className="muted">verified by {name(app.verified[c.key]!)}</small>}

@@ -1,3 +1,4 @@
+import type { Suspension } from "./discipline.ts";
 import type { Escalation } from "./escalation.ts";
 import type { Check, IdentityKind } from "./requirements.ts";
 
@@ -12,6 +13,11 @@ export interface User {
   office: string | null;
   active: boolean;
   profile?: Profile;
+  /** Staff: the post held and the officer they report to. */
+  post?: string;
+  reportsTo?: string | null;
+  /** Staff under suspension cannot act on files. */
+  suspension?: Suspension | null;
 }
 
 /** Contact details an applicant keeps up to date. Identity fields come from the register. */

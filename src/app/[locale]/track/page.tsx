@@ -1,8 +1,9 @@
+import { DOC_TYPES, isFileItem, sizeText } from "../../../lib/domain/documents.ts";
 import Link from "next/link";
 import { act, complain, escalateFile } from "../../actions.ts";
 import { escalationBlock, LADDER, levelOf, openEscalation } from "../../../lib/domain/escalation.ts";
 import { Icon } from "../../../components/icon.tsx";
-import { db } from "../../../lib/data/store.ts";
+import { returnedDocument, db } from "../../../lib/data/store.ts";
 import { normaliseVehicle, serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
 import { slaState } from "../../../lib/domain/sla.ts";
 import type { Application } from "../../../lib/domain/types.ts";
@@ -151,7 +152,7 @@ export default async function Track({ params, searchParams }: {
                   <h3>{t("checksMade")}</h3>
                   <ul className="ready">
                     {app.checks.map((c) => (
-                      <li key={c.key}><span>{c.label}<small className="muted"> · {c.detail}</small></span><span className={`pill-tag ${c.status}`}>{t(`ck_${c.status}`)}</span></li>
+                      <li key={c.key}><span>{c.label}<small className="muted"> · {own && c.doc ? <a href={`/api/v1/documents/${c.doc}`} target="_blank" rel="noopener">{c.detail}</a> : c.detail}</small></span><span className={`pill-tag ${c.status}`}>{t(`ck_${c.status}`)}</span></li>
                     ))}
                   </ul>
                 </>
@@ -165,13 +166,25 @@ export default async function Track({ params, searchParams }: {
                   </ol>
                 </details>
               )}
+              {own && app.status === "with_applicant" && app.returnItems.filter(isFileItem).map((k) => {
+                const doc = returnedDocument(app, k);
+                return (
+                  <form key={k} className="upload" action="/api/v1/documents" method="post" encType="multipart/form-data">
+                    <span className="field-label">{t("newDocument")}: {app.checks.find((c) => c.key === k)?.label ?? k}</span>
+                    {doc && <p className="doc-line"><a href={`/api/v1/documents/${doc.id}`} target="_blank" rel="noopener">{doc.name}</a> · {DOC_TYPES[doc.type]} · {sizeText(doc.size)}</p>}
+                    <input type="hidden" name="locale" value={locale} /><input type="hidden" name="app" value={app.no} /><input type="hidden" name="key" value={k} />
+                    <input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required aria-label={k} />
+                    <button className="button secondary">{doc ? t("replaceFile") : t("uploadFile")}</button>
+                  </form>
+                );
+              })}
               {own && app.status === "with_applicant" && (
                 <form className="row" action={act}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="from" value="track" />
                   <input type="hidden" name="no" value={app.no} />
                   <input type="hidden" name="version" value={app.version} />
-                  {app.returnItems.map((k) => (
+                  {app.returnItems.filter((k) => !isFileItem(k)).map((k) => (
                     <label key={k}>{t("correct")}: {app.checks.find((c) => c.key === k)?.label ?? k}
                       <input name={`val_${k}`} required maxLength={k === "new_address" ? 200 : 60} defaultValue={app.request[k]} />
                     </label>

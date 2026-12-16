@@ -8,12 +8,18 @@ A pro bono proposal and working prototype for a simpler, faster citizen vehicle-
 
 | Path | Contents |
 | --- | --- |
-| `docs/` | Site survey, gap analysis, PRD, architecture, URL map, SLA and performance policy, security |
+| `docs/` | Design documents, listed below |
 | `data/reference/` | Public reference data: states, offices, languages, services |
 | `src/` | Next.js app (citizen portal, officer workbench, administration) |
 | `db/schema.sql` | PostgreSQL schema for the production data layer |
 | `deploy/` | Reverse-proxy configuration |
 | `tests/` | Domain and security tests |
+
+## Documents
+
+- [Product requirements (PRD)](docs/03-prd.md): personas, decisions, acceptance criteria and open gaps
+- [Site survey](docs/01-site-survey.md) and [gap analysis](docs/02-gap-analysis.md) of the current portals
+- [Architecture](docs/04-architecture.md), [URL map](docs/05-url-map.md), [SLA and performance policy](docs/06-sla-and-performance.md), [security](docs/07-security.md)
 
 ## Run it
 

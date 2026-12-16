@@ -254,5 +254,11 @@
  "contestWhy": "आप विवाद क्यों कर रहे हैं?",
  "sendToCourt": "वर्चुअल कोर्ट भेजें",
  "yourGrounds": "आपका आधार",
- "checkpostNav": "चेकपोस्ट"
+ "checkpostNav": "चेकपोस्ट",
+ "uploadFile": "अपलोड करें",
+ "replaceFile": "फ़ाइल बदलें",
+ "fileRules": "PDF, JPEG या PNG, हर एक 2 MB तक। पहले दस्तावेज़ अपलोड करें: पेज दोबारा लोड होने पर टाइप की गई जानकारी नहीं रहती।",
+ "newDocument": "नया दस्तावेज़",
+ "staffNav": "कर्मचारी",
+ "reportsNav": "रिपोर्ट"
 }

@@ -3,18 +3,24 @@
  * resets on restart. Replace with a PostgreSQL adapter (see db/schema.sql).
  */
 import { duesChecks, nextQuarter, taxStatus, type Challan, type Receipt, type TollDue } from "../domain/dues.ts";
+import { createHash, randomUUID } from "node:crypto";
+import { checkFile, isFileItem, safeName, sizeText, type StoredDocument } from "../domain/documents.ts";
 import { licenceChecks, type LicenceRecord } from "../domain/licence.ts";
 import { availability, canEnterNow, capFor, isResident, passCheck, ROUTES, routeById, type CapChange, type DailyCap, type TravelPass } from "../domain/passes.ts";
 import { newVehicleChecks, reRegistrationChecks, type NewVehicle, type OtherStateVehicle } from "../domain/registration.ts";
 import { serviceBySlug } from "../domain/reference.ts";
 import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type Check, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
+import { advanceDiscipline, issueMemo, onDuty, PENALTY_LABEL, reviewSuspension, SEPARATING, separationDue, suspend,
+  type DisciplineCase, type DisciplineEvent, type Severity } from "../domain/discipline.ts";
 import { RuleError, type Application, type Complaint, type Profile, type Role, type Service, type User } from "../domain/types.ts";
 
 export const DEMO_OFFICE = "TN01";
 
 export interface Vacancy {
-  id: string; role: Role; office: string; openedAt: string; caseId: string;
+  id: string; role: Role; office: string | null; openedAt: string; caseId: string;
+  /** The post and reporting line the new hire takes over. */
+  post?: string; reportsTo?: string | null;
   filledBy: string | null;
 }
 
@@ -32,6 +38,8 @@ export interface Store {
   tolls: TollDue[];
   receipts: Receipt[];
   passes: TravelPass[];
+  /** Uploaded documents. Production keeps them in object storage after a malware scan; here they are in memory. */
+  documents: StoredDocument[];
   /** Daily pass limits per route, set by the state administrator. */
   passCaps: Record<string, DailyCap>;
   capLog: CapChange[];
@@ -44,6 +52,8 @@ export interface Store {
   applications: Application[];
   complaints: Complaint[];
   cases: PerformanceCase[];
+  /** Memos, charges, decisions and appeals. */
+  discipline: DisciplineCase[];
   vacancies: Vacancy[];
 }
 
@@ -78,6 +88,20 @@ export function seed(now = new Date()): Store {
     // Forest checkpost staff work for the forest department, not the RTO.
     user("checkpost1", "Demo Forest Checkpost", "checkpost", null),
   ];
+  // Posts and reporting lines. Post names are samples; each state's cadre rules differ.
+  const LINES: Record<string, [string, string | null]> = {
+    clerk1: ["Assistant, licensing and registration", "approver1"],
+    clerk2: ["Assistant, licensing and registration", "approver1"],
+    clerk3: ["Assistant, licensing and registration", "approver1"],
+    inspector1: ["Motor Vehicle Inspector", "approver1"],
+    approver1: ["Assistant Regional Transport Officer", "rto1"],
+    rto1: ["Regional Transport Officer, office head", "admin1"],
+    hr1: ["Establishment (HR) section", "admin1"],
+    vigilance1: ["Vigilance officer", "admin1"],
+    admin1: ["Transport Commissioner (state)", null],
+    checkpost1: ["Forest guard (forest department)", null],
+  };
+  for (const u of users as User[]) if (LINES[u.id]) { u.post = LINES[u.id]![0]; u.reportsTo = LINES[u.id]![1]; u.suspension = null; }
 
   const app = (n: number, service: string, over: Partial<Application> = {}): Application => ({
     no: `DEMO-${String(n).padStart(6, "0")}`,
@@ -154,6 +178,7 @@ export function seed(now = new Date()): Store {
     tolls: [{ id: "TOLL-0001", regNo: "TN01TR5678", plaza: "Sample toll plaza, NH 44", amount: 345, since: ago(30), paid: false }],
     receipts: [],
     passes: [],
+    documents: [],
     passCaps: Object.fromEntries(ROUTES.map((r) => [r.id, { ...r.dailyCap }])),
     capLog: [],
     licences: [
@@ -211,6 +236,12 @@ export function seed(now = new Date()): Store {
       ] as const).map(([days, by, event, reason]) => ({ at: ago(days), by, event, reason })),
     }],
     vacancies: [],
+    discipline: [{
+      id: "M1", officerId: "clerk2", severity: "minor", issuedBy: "approver1", issuedAt: ago(3), replyDue: ago(-12),
+      charge: "Asked an applicant to visit the office although the service is online (sample).",
+      step: "memo_issued", penalty: null, decidedBy: null, decidedAt: null,
+      log: [{ at: ago(3), by: "approver1", what: "Memo (minor) issued", note: "Asked an applicant to visit the office although the service is online (sample)." }],
+    }],
   };
 }
 
@@ -306,10 +337,17 @@ export function submitApplication(
   const chosen = cleanAnswers(service, answers, applicant);
   const request: Record<string, string> = { ...chosen };
   const found = checksFor(svc, actor, vehicle, chosen);
+  const attach: StoredDocument[] = [];
   const checks = found.checks.map((c) => {
     if (c.status === "blocked") throw new RuleError(`${c.label}: ${c.detail}`);
     if (c.value) request[c.key] = c.value;
     if (c.status !== "upload") return c;
+    if (isFileItem(c.key)) {
+      const doc = pendingDocument(actor, service, vehicle, c.key);
+      if (!doc) throw new RuleError(`${c.label}: upload the document first.`);
+      attach.push(doc);
+      return { ...c, doc: doc.id, detail: `File: ${doc.name} (${sizeText(doc.size)})` };
+    }
     const given = references[c.key]?.trim().replace(/\s+/g, " ").slice(0, c.key === "new_address" ? 200 : 60);
     if (!given) throw new RuleError(`${c.label} is required.`);
     request[c.key] = given;
@@ -338,6 +376,7 @@ export function submitApplication(
     history: [], checks, request, escalations: [], returnItems: [], verified: {}, consents, version: 1,
   };
   store.applications.push(created);
+  for (const d of attach) d.appNo = created.no;
   return created;
 }
 
@@ -416,16 +455,80 @@ export function offboard(caseId: string): void {
   const c = store.cases.find((x) => x.id === caseId);
   const officer = c && store.users.find((u) => u.id === c.officerId);
   if (!c || c.step !== "offboarded" || !officer?.office) throw new RuleError("Case is not ready for offboarding.");
+  separate(officer, caseId);
+}
+
+/** The officer leaves: access ends, their files go back to the queue, and a vacancy opens. */
+function separate(officer: User, caseId: string): void {
+  const store = db();
   officer.active = false;
+  officer.suspension = null;
+  for (const u of store.users) if (u.reportsTo === officer.id) u.reportsTo = officer.reportsTo ?? null;
   store.applications = store.applications.map((a) => (a.assigneeId === officer.id ? { ...a, assigneeId: null } : a));
   store.vacancies.push({
     id: `V${store.vacancies.length + 1}`,
     role: officer.role,
     office: officer.office,
     openedAt: new Date().toISOString(),
-    caseId,
+    caseId, post: officer.post, reportsTo: officer.reportsTo ?? null,
     filledBy: null,
   });
+}
+
+const staffById = (id: string) => {
+  const u = db().users.find((x) => x.id === id);
+  if (!u || !u.reportsTo && u.role !== "state_admin") throw new RuleError("Unknown officer.");
+  return u;
+};
+
+export function memo(actor: User, officerId: string, severity: Severity, charge: string): DisciplineCase {
+  const store = db();
+  if (store.discipline.length >= 500) throw new RuleError("Demo capacity reached. Restart to reset.");
+  const c = issueMemo(store.users, actor, staffById(officerId), severity, charge, `M${store.discipline.length + 1}`);
+  store.discipline.push(c);
+  return c;
+}
+
+export function disciplineStep(actor: User, id: string, event: DisciplineEvent, note: string, penalty?: string): DisciplineCase {
+  const store = db();
+  const i = store.discipline.findIndex((c) => c.id === id);
+  if (i < 0) throw new RuleError("Case not found.");
+  const next = advanceDiscipline(store.users, actor, store.discipline[i]!, event, note, penalty);
+  store.discipline[i] = next;
+  // A decision or a successful appeal ends any suspension pending this charge.
+  const officer = store.users.find((u) => u.id === next.officerId)!;
+  if ((next.step === "decided" || next.step === "closed") && officer.suspension?.caseId === next.id && !(next.penalty && SEPARATING.includes(next.penalty))) officer.suspension = null;
+  return next;
+}
+
+/** After the appeal period, removal or dismissal takes effect. */
+export function enforceSeparation(actor: User, id: string): void {
+  const store = db();
+  const c = store.discipline.find((x) => x.id === id);
+  if (!c || !separationDue(c)) throw new RuleError("The order cannot take effect yet: the appeal period has not ended.");
+  if (!onDuty(actor) || (actor.role !== "hr" && actor.role !== "state_admin")) throw new RuleError("Only HR or the state can carry out the order.");
+  const officer = store.users.find((u) => u.id === c.officerId)!;
+  c.step = "separated";
+  c.log.push({ at: new Date().toISOString(), by: actor.id, what: "Order carried out; access ended", note: PENALTY_LABEL[c.penalty!] });
+  if (officer.office) separate(officer, c.id);
+  else { officer.active = false; officer.suspension = null; }
+}
+
+export function suspendOfficer(actor: User, officerId: string, note: string, caseId: string): void {
+  const store = db();
+  const officer = staffById(officerId);
+  officer.suspension = suspend(store.users, actor, officer, note, store.discipline.find((c) => c.id === caseId));
+  // Files they hold go back to the queue so applicants are not left waiting.
+  store.applications = store.applications.map((a) => (a.assigneeId === officer.id ? { ...a, assigneeId: null, version: a.version + 1 } : a));
+  store.discipline.find((c) => c.id === caseId)!.log.push({ at: officer.suspension.at, by: actor.id, what: "Suspended pending the charge", note: officer.suspension.reason });
+}
+
+export function reviewSuspended(actor: User, officerId: string, extend: boolean, note: string): void {
+  const store = db();
+  const officer = staffById(officerId);
+  const caseId = officer.suspension?.caseId;
+  officer.suspension = reviewSuspension(store.users, actor, officer, extend, note);
+  store.discipline.find((c) => c.id === caseId)?.log.push({ at: new Date().toISOString(), by: actor.id, what: extend ? "Suspension extended" : "Suspension revoked", note: note.trim().slice(0, 500) });
 }
 
 export function fillVacancy(vacancyId: string): User {
@@ -433,7 +536,7 @@ export function fillVacancy(vacancyId: string): User {
   const vacancy = store.vacancies.find((v) => v.id === vacancyId && !v.filledBy);
   if (!vacancy) throw new RuleError("Vacancy is not open.");
   const n = store.users.filter((u) => u.id.startsWith("hire")).length + 1;
-  const hired = user(`hire${n}`, `Demo New Hire ${n}`, vacancy.role, vacancy.office);
+  const hired: User = { ...user(`hire${n}`, `Demo New Hire ${n}`, vacancy.role, vacancy.office), post: vacancy.post, reportsTo: vacancy.reportsTo ?? null, suspension: null };
   store.users.push(hired);
   vacancy.filledBy = hired.id;
   return hired;
@@ -582,4 +685,52 @@ export function contestChallan(person: User, regNo: string, no: string, reason: 
   if (!reason.trim()) throw new RuleError("Say why you contest it.");
   c.status = "court";
   c.contested = reason.trim().slice(0, 300);
+}
+
+/** The latest document uploaded for an item of a request not yet made. */
+export function pendingDocument(person: User, service: string, subject: string, key: string): StoredDocument | undefined {
+  return db().documents.findLast((d) => d.ownerId === person.id && d.service === service && d.subject === subject && d.key === key && d.appNo === null);
+}
+
+/** The latest document uploaded for a returned item, after the return. */
+export function returnedDocument(app: Application, key: string): StoredDocument | undefined {
+  const returnedAt = app.history.findLast((h) => h.action === "return")?.endedAt ?? app.submittedAt;
+  return db().documents.findLast((d) => d.appNo === app.no && d.key === key && d.uploadedAt >= returnedAt && !app.checks.some((c) => c.doc === d.id));
+}
+
+/** An applicant uploads a document for a request they are making, or for an item an officer sent back. */
+export function storeDocument(
+  person: User,
+  where: { service: string; subject: string; key: string; appNo?: string },
+  name: string,
+  bytes: Uint8Array,
+): StoredDocument {
+  if (!person.active || (person.role !== "citizen" && person.role !== "dealer")) throw new RuleError("Only applicants upload documents.");
+  if (!isFileItem(where.key)) throw new RuleError("That item does not take a document.");
+  const store = db();
+  let appNo: string | null = null;
+  if (where.appNo) {
+    const app = store.applications.find((a) => a.no === where.appNo && a.applicantId === person.id);
+    if (!app || app.status !== "with_applicant" || !app.returnItems.includes(where.key)) throw new RuleError("That item was not sent back to you.");
+    appNo = app.no;
+    where = { ...where, service: app.service, subject: app.vehicle };
+  } else if (!serviceBySlug(where.service) || !/^[A-Z0-9-]{4,24}$/.test(where.subject)) {
+    throw new RuleError("Choose the service and vehicle first.");
+  }
+  const type = checkFile(bytes);
+  // A cap per person keeps memory bounded in the demo; production quotas live in object storage.
+  if (store.documents.filter((d) => d.ownerId === person.id).length >= 30) throw new RuleError("Too many uploads. Restart the demo to reset.");
+  const hash = createHash("sha256").update(bytes).digest("hex");
+  const doc: StoredDocument = {
+    id: randomUUID(), ownerId: person.id, service: where.service, subject: where.subject, key: where.key,
+    name: safeName(name), type, size: bytes.length, sha256: hash, bytes, uploadedAt: new Date().toISOString(), appNo, views: [],
+  };
+  store.documents.push(doc);
+  return doc;
+}
+
+/** Items whose current document this person has opened. */
+export function viewedItems(app: Application, person: User): string[] {
+  const docs = db().documents;
+  return app.checks.filter((c) => c.doc && docs.find((d) => d.id === c.doc)?.views.some((v) => v.by === person.id)).map((c) => c.key);
 }

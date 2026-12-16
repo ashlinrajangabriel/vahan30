@@ -1,9 +1,10 @@
+import { DOC_TYPES, isFileItem, sizeText } from "../../../../lib/domain/documents.ts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { apply } from "../../../actions.ts";
 import { CheckList } from "../../../../components/check-list.tsx";
 import { Icon } from "../../../../components/icon.tsx";
-import { applicantFacts, checksFor, subjectsFor } from "../../../../lib/data/store.ts";
+import { pendingDocument, applicantFacts, checksFor, subjectsFor } from "../../../../lib/data/store.ts";
 import { serviceBySlug, serviceName } from "../../../../lib/domain/reference.ts";
 import { cleanAnswers, CITIZEN, questionsFor } from "../../../../lib/domain/requirements.ts";
 import { translator } from "../../../../lib/i18n/index.ts";
@@ -121,13 +122,29 @@ export default async function ServicePage({ params, searchParams }: {
                 <div key={c.key} className="tip"><strong>{t("willChange")}: {c.label}</strong><br />{c.detail}</div>
               ))}
               {toProvide.length === 0 && !blocked && <p className="muted">{t("nothingToUpload")}</p>}
+              {toProvide.some((c) => c.status === "upload" && isFileItem(c.key)) && !blocked && <p className="hint">{t("fileRules")}</p>}
               <div className="provide">
                 {toProvide.map((c) => (
                   <div key={c.key}>
                     <span className={`pill-tag ${c.status}`}>{t(`ck_${c.status}`)}</span>
                     <strong>{c.label}</strong>
                     <small>{c.detail}{c.status === "consent" && <> {t("consentNote")}</>}</small>
-                    {c.status === "upload" && !blocked && (
+                    {c.status === "upload" && !blocked && isFileItem(c.key) && (() => {
+                      const doc = pendingDocument(user!, slug, record.id, c.key);
+                      return (
+                        <>
+                          {doc && <p className="doc-line"><Icon name="file" /> <a href={`/api/v1/documents/${doc.id}`} target="_blank" rel="noopener">{doc.name}</a> · {DOC_TYPES[doc.type]} · {sizeText(doc.size)}</p>}
+                          <form className="upload" action="/api/v1/documents" method="post" encType="multipart/form-data">
+                            <input type="hidden" name="locale" value={locale} /><input type="hidden" name="service" value={slug} />
+                            <input type="hidden" name="subject" value={record.id} /><input type="hidden" name="key" value={c.key} />
+                            {Object.entries(answers).map(([k, v]) => <input key={k} type="hidden" name={`q_${k}`} value={v} />)}
+                            <input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required aria-label={c.label} />
+                            <button className="button secondary">{doc ? t("replaceFile") : t("uploadFile")}</button>
+                          </form>
+                        </>
+                      );
+                    })()}
+                    {c.status === "upload" && !blocked && !isFileItem(c.key) && (
                       c.key === "new_address"
                         ? <textarea form={FORM_ID} name={`ref_${c.key}`} required maxLength={200} rows={2} aria-label={c.label} />
                         : <input form={FORM_ID} name={`ref_${c.key}`} required maxLength={60} placeholder={c.key.startsWith("new_") || c.key === "buyer_mobile" ? "" : t("refHint")}
