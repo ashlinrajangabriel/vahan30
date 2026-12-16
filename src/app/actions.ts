@@ -7,7 +7,7 @@ import { sizeText } from "../lib/domain/documents.ts";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { contestChallan, db, decide, propose, withdrawProposal, disciplineStep, enforceSeparation, memo, reviewSuspended, suspendOfficer, returnedDocument, viewedItems, fillVacancy, findUser, issuePass, offboard, payDue, recordCheckpost, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
+import { attentionStep, raiseAttention, contestChallan, db, decide, propose, withdrawProposal, disciplineStep, enforceSeparation, memo, reviewSuspended, suspendOfficer, returnedDocument, viewedItems, fillVacancy, findUser, issuePass, offboard, payDue, recordCheckpost, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
 import { escalate, respond } from "../lib/domain/escalation.ts";
@@ -41,7 +41,7 @@ async function run(form: FormData, back: string, work: (actor: User) => string |
 }
 
 const landing = (role: Role) =>
-  role === "platform_admin" ? "/platform" : role === "checkpost" ? "/checkpost" : role === "citizen" ? "/track" : role === "dealer" ? "/services?category=new" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
+  role === "leader" ? "/insights" : role === "platform_admin" ? "/platform" : role === "checkpost" ? "/checkpost" : role === "citizen" ? "/track" : role === "dealer" ? "/services?category=new" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
 
 export async function switchUser(form: FormData) {
   const locale = localeOf(form);
@@ -331,5 +331,26 @@ export async function decideAction(form: FormData) {
     if (what === "withdraw") return void withdrawProposal(actor, field(form, "id"));
     if (what !== "approve" && what !== "reject") throw new RuleError("Unknown decision.");
     decide(actor, field(form, "id"), what === "approve", field(form, "note"));
+  });
+}
+
+/* Leaders' attention notes */
+
+export async function attentionAction(form: FormData) {
+  const back = new URLSearchParams(field(form, "back"));
+  let id = "";
+  await run(form, `/insights?${back.toString()}`, (actor) => {
+    id = raiseAttention(actor, { office: field(form, "office") || null, region: field(form, "region") || null, category: field(form, "category") || null },
+      field(form, "text")).id;
+    back.set("sent", id);
+    return `/insights?${back.toString()}#notes`;
+  });
+}
+
+export async function attentionStepAction(form: FormData) {
+  await run(form, "/insights#notes", (actor) => {
+    const event = field(form, "event");
+    if (!["acknowledge", "reply", "close", "escalate"].includes(event)) throw new RuleError("Pick a step.");
+    attentionStep(actor, field(form, "id"), event as "acknowledge" | "reply" | "close" | "escalate", field(form, "note"));
   });
 }

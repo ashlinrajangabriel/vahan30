@@ -4,7 +4,7 @@ import type { Check, IdentityKind } from "./requirements.ts";
 
 export type Role =
   | "citizen" | "dealer" | "clerk" | "inspector" | "approver"
-  | "rto" | "vigilance" | "hr" | "state_admin" | "financier" | "checkpost" | "platform_admin";
+  | "rto" | "vigilance" | "hr" | "state_admin" | "financier" | "checkpost" | "platform_admin" | "leader";
 
 export interface User {
   id: string;
@@ -18,6 +18,10 @@ export interface User {
   reportsTo?: string | null;
   /** Staff under suspension cannot act on files. */
   suspension?: Suspension | null;
+  /** Background sample staff of other offices: in the figures, not in the demo user list. */
+  sample?: boolean;
+  /** Leaders: the region whose figures they oversee. */
+  scope?: string | null;
 }
 
 /** Contact details an applicant keeps up to date. Identity fields come from the register. */

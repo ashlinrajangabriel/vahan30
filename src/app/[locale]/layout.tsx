@@ -49,10 +49,12 @@ function navFor(user: Awaited<ReturnType<typeof currentUser>>, t: ReturnType<typ
   if (role === "financier") return [["/consents", t("confirmations"), "check"]];
   if (role === "checkpost") return [["/checkpost", t("checkpostNav"), "pin"]];
   if (role === "platform_admin") return [["/platform", t("platformNav"), "admin"], ["", t("home"), "home"]];
-  if (role === "rto") return [["/workbench", t("queue"), "work"], ["/admin", t("admin"), "admin"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
+  if (role === "leader") return [["/insights", t("insightsNav"), "grid"], ["", t("home"), "home"]];
+  if (role === "rto") return [["/workbench", t("queue"), "work"], ["/insights", t("insightsNav"), "grid"], ["/admin", t("admin"), "admin"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
   if (role === "approver") return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
   if (["clerk", "inspector"].includes(role)) return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"], ["/staff", t("staffNav"), "users"]];
-  return [["/admin", t("admin"), "admin"], ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
+  return [["/admin", t("admin"), "admin"], ...(role === "state_admin" || role === "vigilance" ? [["/insights", t("insightsNav"), "grid"]] : []),
+    ["/staff", t("staffNav"), "users"], ["/reports", t("reportsNav"), "grid"]];
 }
 
 export default async function Layout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
@@ -78,7 +80,7 @@ export default async function Layout({ children, params }: { children: ReactNode
               <Link className="pill" href={`/${locale}/language`}><Icon name="globe" /> {language(locale).nativeName}</Link>
               {demoMode() && (
                 <RoleSwitcher locale={locale} current={user?.id ?? ""} label={t("demo")} signOut={t("signOut")}
-                  users={db().users.map((u) => ({ id: u.id, label: u.name, active: u.active }))} />
+                  users={db().users.filter((u) => !u.sample).map((u) => ({ id: u.id, label: u.name, active: u.active }))} />
               )}
             </div>
           </div>

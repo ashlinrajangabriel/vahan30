@@ -31,7 +31,7 @@ export default async function Track({ params, searchParams }: {
   const vehicle = query ? normaliseVehicle(query) : null;
   // A file is visible only to its applicant, the handling office and oversight roles.
   const visible = (a: Application) => !!user && (a.applicantId === user.id ||
-    (user.role !== "citizen" && user.role !== "dealer" && (user.office === null || user.office === a.office)));
+    (!["citizen", "dealer", "leader", "platform_admin", "checkpost", "financier"].includes(user.role) && (user.office === null || user.office === a.office)));
   const app = query
     ? [...all].reverse().find((a) => (a.no === query || a.vehicle === vehicle) && visible(a))
     : mine[0];

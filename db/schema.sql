@@ -7,7 +7,7 @@ create table offices (
 
 create table users (
   id uuid primary key default gen_random_uuid(),
-  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin','financier','checkpost','platform_admin')),
+  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin','financier','checkpost','platform_admin','leader')),
   office_code text references offices(code),
   display_name text not null,
   active boolean not null default true
@@ -248,3 +248,28 @@ create rule no_delete_regions as on delete to regions do instead nothing;
 create rule no_delete_offices as on delete to platform_offices do instead nothing;
 create rule no_delete_holders as on delete to office_holders do instead nothing;
 create rule no_delete_proposals as on delete to config_proposals do instead nothing;
+
+-- Leaders' attention notes: acknowledged within 15 days, answered within 15 days of acknowledgement.
+create table attention_notes (
+  id text primary key,
+  raised_by uuid not null references users(id),
+  raised_at timestamptz not null default now(),
+  addressed_to uuid not null references users(id),
+  office text,
+  region text,
+  category text,
+  files text[] not null default '{}',
+  body text not null,
+  ack_due timestamptz not null,
+  reply_due timestamptz,
+  status text not null check (status in ('open','acknowledged','answered','closed'))
+);
+create table attention_log (
+  note_id text not null references attention_notes(id),
+  at timestamptz not null default now(),
+  by_user uuid not null references users(id),
+  what text not null,
+  note text
+);
+create rule no_delete_attention as on delete to attention_notes do instead nothing;
+create rule no_delete_attention_log as on delete to attention_log do instead nothing;

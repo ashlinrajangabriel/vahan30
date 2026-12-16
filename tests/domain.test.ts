@@ -567,12 +567,10 @@ test("platform changes need a second administrator and nothing is deleted", () =
   decide(b, post.id, true, "");
   assert.ok(db().designations.includes("Office Superintendent"));
 
-  // AC-PLAT-2: reporting changes cannot make a loop; designations come from the list.
-  assert.throws(() => propose(a, { kind: "reports_to", officer: "approver1", to: "inspector1" }, "Reorganise the branch"), /loop/);
+  // AC-PLAT-2: reporting lines are frozen; designations come from the list.
+  assert.throws(() => propose(a, { kind: "reports_to", officer: "inspector1", to: "rto1" }, "Inspections report to the RTO directly"), /frozen/);
+  assert.equal(db().users.find((u) => u.id === "inspector1")!.reportsTo, "approver1");
   assert.throws(() => propose(a, { kind: "post", officer: "clerk2", post: "Chief" }, "Promotion order"), /from the list/);
-  const line = propose(a, { kind: "reports_to", officer: "inspector1", to: "rto1" }, "Inspections report to the RTO directly");
-  decide(b, line.id, true, "Order seen");
-  assert.equal(db().users.find((u) => u.id === "inspector1")!.reportsTo, "rto1");
 
   // AC-PLAT-3: a proposal is refused if the record changed after it was made.
   const one = propose(a, { kind: "office_update", code: "TN41", name: "Pollachi Regional Transport Office", regionId: "pollachi" }, "Full name on the board");
@@ -624,4 +622,75 @@ test("platform changes need a second administrator and nothing is deleted", () =
   assert.equal(entry.status, "archived");
   assert.deepEqual(db().regions.find((r) => r.id === "aliyar")!.archived!.snapshot.leadersArchived, [entry.id]);
   assert.ok(db().regions.find((r) => r.id === "aliyar"), "kept, not deleted");
+});
+
+test("leaders see the 360° view, ask office heads for attention, and cannot touch files", async () => {
+  const { insightData, raiseAttention, attentionStep } = await import("../src/lib/data/store.ts");
+  const { childrenOf, select, measure, officerRows, forecast, backlog, pathTo } = await import("../src/lib/domain/insights.ts");
+  const { canSeeInsights } = await import("../src/lib/domain/attention.ts");
+  const user = (id: string) => db().users.find((u) => u.id === id)!;
+  const leader = user("leader1");
+
+  // AC-LEAD-1: who sees what. The office head sees only their office; clerks and citizens nothing.
+  assert.ok(canSeeInsights(leader) && canSeeInsights(user("admin1")) && canSeeInsights(user("rto1")));
+  assert.ok(!canSeeInsights(user("clerk2")) && !canSeeInsights(user("citizen1")));
+  assert.throws(() => insightData(user("clerk2")), /Not available/);
+  const office = insightData(user("rto1"));
+  assert.deepEqual([...new Set(office.facts.map((f) => f.office))], [user("rto1").office]);
+
+  // AC-LEAD-2: the dataset carries file numbers, never applicants or vehicles.
+  const d = insightData(leader);
+  const sample = JSON.stringify(d.facts.slice(0, 50));
+  assert.ok(!/applicantId|vehicle|citizen1|TN01AB1234/.test(sample));
+
+  // AC-LEAD-3: drill down state → district → office → officer; totals add up at each level.
+  const s = { node: d.root, category: null, stage: null, days: 90 };
+  const districts = childrenOf(d, s);
+  assert.deepEqual(districts.map((c) => c.label), ["Chennai", "Coimbatore", "Madurai"]);
+  assert.equal(districts.reduce((n, c) => n + c.m.open, 0), measure(select(d, s), 90, d.now).open);
+  const madurai = childrenOf(d, { ...s, node: districts[2]!.node! });
+  assert.equal(madurai[0]!.label, "TN64 Madurai (Central)");
+  const desks = childrenOf(d, { ...s, node: madurai[0]!.node! });
+  assert.ok(desks.some((c) => c.label === "Not taken yet"));
+  assert.deepEqual(pathTo(d, { type: "office", id: "TN64" }).map((p) => p.id), ["tn", "madurai", "madurai-city", "TN64"]);
+
+  // AC-LEAD-4: the bottlenecks in the sample are found: Madurai approvals, the slow Coimbatore clerk.
+  const rows = officerRows(d, s);
+  assert.equal(rows[0]!.id, "s-tn64-p");
+  assert.ok(rows.find((r) => r.id === "s-tn66-b")!.bottleneck);
+  assert.ok(!rows.find((r) => r.id === "s-tn2-a")!.bottleneck);
+
+  // AC-LEAD-5: the forecast starts from today's backlog and its band contains the central line.
+  const f = forecast(d.facts.filter((x) => x.office === "TN64"), d.now);
+  assert.equal(f.start, backlog(d.facts.filter((x) => x.office === "TN64"), 1, d.now)[0]!.open);
+  assert.ok(f.points.every((p) => p.low <= p.open && p.open <= p.high));
+  assert.ok(f.points.at(-1)!.open > f.start, "the Madurai backlog is growing");
+
+  // AC-LEAD-6: a note goes to the office head, lists the late files, and follows the 15 + 15 day process.
+  assert.throws(() => raiseAttention(user("admin1"), { office: "TN66", region: null, category: null }, "Please clear the backlog."), /Only a leader/);
+  attentionStep(leader, "AN1", "close", "Thank you for the report."); // the earlier Coimbatore note
+  const note = raiseAttention(leader, { office: "TN66", region: null, category: null }, "Please clear the late files in order of age.");
+  assert.equal(note.to, "s-tn66-h");
+  assert.ok(note.files.length > 0 && note.files.every((no) => no.startsWith("DEMO-")));
+  assert.equal(Math.round((Date.parse(note.ackDue) - Date.parse(note.raisedAt)) / 86_400_000), 15);
+  assert.throws(() => raiseAttention(leader, { office: "TN66", region: null, category: null }, "Again, please clear these."), /already awaits/);
+  assert.throws(() => attentionStep(user("clerk2"), note.id, "acknowledge", ""), /not yours/);
+  attentionStep(user("s-tn66-h"), note.id, "acknowledge", "Received.");
+  assert.throws(() => attentionStep(user("s-tn66-h"), note.id, "reply", "Done."), /what was done/);
+  attentionStep(user("s-tn66-h"), note.id, "reply", "Two desks cleared the oldest files; the rest within ten days.");
+  // Not satisfied: escalate along the reporting line to the Transport Commissioner, with fresh time limits.
+  attentionStep(leader, note.id, "escalate", "The reply does not give dates for every file.");
+  const up = db().attention.find((n) => n.id === note.id)!;
+  assert.equal(up.to, "admin1");
+  assert.equal(up.status, "open");
+  attentionStep(user("admin1"), note.id, "reply", "Reviewed with the office head; all files listed will be decided by the 31st.");
+  assert.throws(() => attentionStep(leader, note.id, "escalate", "Still not good enough."), /head of the department/);
+  attentionStep(leader, note.id, "close", "Thank you.");
+
+  // A unit office with no head: the note goes to the Transport Commissioner.
+  assert.equal(raiseAttention(leader, { office: "TN633", region: null, category: null }, "Please look at the unit office queue.").to, "admin1");
+
+  // AC-LEAD-7: files on an open note are marked for special attention.
+  const marked = insightData(leader).facts.filter((x) => x.attention);
+  assert.ok(marked.length > 0 && marked.every((x) => x.status === "open"));
 });

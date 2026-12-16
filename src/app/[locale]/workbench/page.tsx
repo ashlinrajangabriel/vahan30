@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "../../../lib/data/store.ts";
 import { LADDER, levelOf, openEscalation } from "../../../lib/domain/escalation.ts";
+import { underAttention } from "../../../lib/domain/attention.ts";
 import { serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
 import { slaState } from "../../../lib/domain/sla.ts";
 import { currentStage, dueAt, eligible } from "../../../lib/domain/workflow.ts";
@@ -26,10 +27,13 @@ export default async function Workbench({ params, searchParams }: {
   const mineOnly = view === "mine";
   const queue = all
     .filter(({ app }) => !mineOnly || app.assigneeId === user.id)
-    .sort((a, b) => dueAt(a.app, a.service).getTime() - dueAt(b.app, b.service).getTime())
+    // Files on a leader's open attention note come first, then soonest due.
+    .sort((a, b) => Number(!!underAttention(store.attention, b.app)) - Number(!!underAttention(store.attention, a.app))
+      || dueAt(a.app, a.service).getTime() - dueAt(b.app, b.service).getTime())
     .slice(0, 50);
   const waiting = store.applications.filter((a) => a.office === user.office && a.status === "with_applicant");
   const escalated = all.filter(({ app }) => openEscalation(app)).length;
+  const myNotes = store.attention.filter((n) => n.to === user.id && (n.status === "open" || n.status === "acknowledged"));
   const late = all.filter(({ app, service }) => slaState(new Date(app.stageStartedAt), currentStage(app, service).slaDays, new Date()) === "breached").length;
 
   return (
@@ -46,6 +50,12 @@ export default async function Workbench({ params, searchParams }: {
         <div className="card"><span className="muted">Escalated by applicants</span><p className="stat">{escalated}</p></div>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
+      {myNotes.length > 0 && (
+        <p className="panel warn" role="status">
+          {myNotes.length} attention note{myNotes.length === 1 ? "" : "s"} from a leader need{myNotes.length === 1 ? "s" : ""} your {myNotes.some((n) => n.status === "open") ? "acknowledgement" : "action taken report"}.{" "}
+          <Link href={`/${locale}/insights#notes`}>Open the notes</Link>
+        </p>
+      )}
       {user.role !== "rto" && (
         <p className="chips">
           <Link className="chip" aria-current={!mineOnly} href="?">All for my desk</Link>
@@ -68,6 +78,7 @@ export default async function Workbench({ params, searchParams }: {
                   {app.consents.some((c) => !c.givenAt) && " · waiting for confirmation"}
                   {esc && ` · escalated to ${LADDER[levelOf(esc).level]!.title}`}
                   {app.outage && " · outage recorded"}
+                  {underAttention(store.attention, app) && ` · on attention note ${underAttention(store.attention, app)!.id}`}
                 </small>
               </Link>
             </li>

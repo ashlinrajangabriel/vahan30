@@ -11,6 +11,8 @@
 - No secrets in the repository; see `.env.example`
 - Uploads: one file per request on a separate path with its own 3 MB proxy limit; same-origin check; type read from the file's content (PDF, JPEG, PNG), 2 MB cap, cleaned names, SHA-256 hash; files served only to the applicant and officers at the file's office, with a sandboxing content policy, `nosniff` and no caching; every opening recorded
 - CSV exports quote every cell and neutralise spreadsheet formulas
+- Leaders' 360° view is built from an anonymised dataset (file numbers, office, service, desk, dates); leaders cannot open files, documents or applicants' details, and every attention note is recorded and visible to vigilance
+- Charts are drawn as SVG without inline styles or third-party scripts, so the strict content security policy holds
 
 ## Required before production
 

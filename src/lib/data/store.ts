@@ -1,6 +1,6 @@
 /**
- * Demo data store. Everything here is synthetic and held in memory, so it
- * resets on restart. Replace with a PostgreSQL adapter (see db/schema.sql).
+ * Demo data store. Everything here is synthetic. It is held in memory, and saved to Redis
+ * when configured (see persist.ts). Replace with a PostgreSQL adapter (see db/schema.sql).
  */
 import { duesChecks, nextQuarter, taxStatus, type Challan, type Receipt, type TollDue } from "../domain/dues.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -11,9 +11,13 @@ import { newVehicleChecks, reRegistrationChecks, type NewVehicle, type OtherStat
 import { serviceBySlug, serviceName, SERVICES } from "../domain/reference.ts";
 import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type Check, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
-import { canParent, cleanText, isPlatformAdmin, normalise, STAFF_ROLES, targetOf, type ArchiveRecord, type Change, type Leader, type Office, type Proposal, type Region } from "../domain/platform.ts";
+import { canParent, cleanText, isPlatformAdmin, normalise, REPORTING_LINES_FROZEN, STAFF_ROLES, targetOf, type ArchiveRecord, type Change, type Leader, type Office, type Proposal, type Region } from "../domain/platform.ts";
 import { advanceDiscipline, issueMemo, teamOf, onDuty, PENALTY_LABEL, reviewSuspension, SEPARATING, separationDue, suspend,
   type DisciplineCase, type DisciplineEvent, type Severity } from "../domain/discipline.ts";
+import { addresseeFor, canSeeInsights, isLeader, noteStep, raiseNote, underAttention, type AttentionNote, type NoteEvent } from "../domain/attention.ts";
+import { levelOf, openEscalation } from "../domain/escalation.ts";
+import { DAY, type Dataset, type Fact, type Node } from "../domain/insights.ts";
+import { slaState } from "../domain/sla.ts";
 import { RuleError, type Application, type Complaint, type Profile, type Role, type Service, type User } from "../domain/types.ts";
 
 export const DEMO_OFFICE = "TN01";
@@ -64,6 +68,8 @@ export interface Store {
   /** Approved time-limit changes, by service: working days per stage. */
   sla: Record<string, number[]>;
   vacancies: Vacancy[];
+  /** Leaders' attention notes and the replies to them. */
+  attention: AttentionNote[];
 }
 
 const user = (id: string, name: string, role: Role, office: string | null = DEMO_OFFICE): User =>
@@ -129,6 +135,8 @@ export function seed(now = new Date()): Store {
     // Two platform administrators: every configuration change needs both.
     user("platform1", "Demo Platform Admin A", "platform_admin", null),
     user("platform2", "Demo Platform Admin B", "platform_admin", null),
+    // Oversees the whole state's figures and can ask office heads for attention; cannot act on files.
+    { ...user("leader1", "Demo Leader (state)", "leader", null), scope: "tn" },
   ];
   // Posts and reporting lines. Post names are samples; each state's cadre rules differ.
   const LINES: Record<string, [string, string | null]> = {
@@ -144,6 +152,7 @@ export function seed(now = new Date()): Store {
     checkpost1: ["Forest guard (forest department)", null],
   };
   for (const u of users as User[]) if (LINES[u.id]) { u.post = LINES[u.id]![0]; u.reportsTo = LINES[u.id]![1]; u.suspension = null; }
+  const sample = sampleOffices(now);
 
   const app = (n: number, service: string, over: Partial<Application> = {}): Application => ({
     no: `DEMO-${String(n).padStart(6, "0")}`,
@@ -174,8 +183,10 @@ export function seed(now = new Date()): Store {
       app(from + i, "duplicate-rc", {
         // Filler history belongs to nobody, except the one file behind the sample complaint.
         applicantId: from === 200 && i === 0 ? "citizen1" : "archive",
-        status: "approved", submittedAt: ago(21), stageStartedAt: ago(20),
-        history: [{ role: "clerk", action: "forward", actorId, startedAt: ago(20), endedAt: ago(15), breached: i < breaches, excused: false }],
+        // Spread over the last four weeks so the timeline is not one spike.
+        status: "approved", submittedAt: ago(8 + ((i * 7 + from) % 21)), stageStartedAt: ago(8 + ((i * 7 + from) % 21)),
+        history: [{ role: "clerk", action: "forward", actorId, startedAt: ago(8 + ((i * 7 + from) % 21)),
+          endedAt: ago(8 + ((i * 7 + from) % 21) - (i < breaches ? 4 : 1 + (i % 2))), breached: i < breaches, excused: false }],
       }),
     );
 
@@ -187,7 +198,7 @@ export function seed(now = new Date()): Store {
   });
 
   return {
-    users,
+    users: [...users, ...sample.users],
     aadhaar: {
       citizen1: { name: "Demo Citizen", careOf: "S/O Demo Parent Senior", address: "12 Sample Street, Chennai 600001" },
       citizen2: { name: "Demo Buyer", careOf: null, address: "34 Example Road, Chennai 600002" },
@@ -260,10 +271,12 @@ export function seed(now = new Date()): Store {
       ...closed(100, 24, "clerk1", 1),
       ...closed(200, 24, "clerk2", 11),
       ...closed(300, 24, "clerk3", 15),
+      ...sample.applications,
     ],
     complaints: [
       { id: "C1", officerId: "clerk2", applicationNo: "DEMO-000200", raisedBy: "citizen1",
         text: "Asked to visit the office although the service is online.", status: "open", decidedBy: null, finding: null },
+      ...sample.complaints,
     ],
     // A case that has completed every step before offboarding, so vacancies can be shown.
     cases: [{
@@ -285,7 +298,134 @@ export function seed(now = new Date()): Store {
       step: "memo_issued", penalty: null, decidedBy: null, decidedAt: null,
       log: [{ at: ago(3), by: "approver1", what: "Memo (minor) issued", note: "Asked an applicant to visit the office although the service is online (sample)." }],
     }],
+    attention: sample.attention,
   };
+}
+
+/** Deterministic pseudo-random numbers, so the sample figures are the same on every server. */
+function random(seedValue: number) {
+  let a = seedValue >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Sixteen weeks of sample work in the other five offices, so the 360° view has regions,
+ * desks and officers to compare. Each office has a pattern worth finding: a slow clerk in
+ * Coimbatore, an inspection queue in Pollachi, an approval backlog growing in Madurai, a unit
+ * office in Valparai with no office head and a recorded outage. All of it is synthetic.
+ */
+function sampleOffices(now: Date) {
+  const rnd = random(20261217);
+  const ms = now.getTime();
+  const iso = (t: number) => new Date(t).toISOString();
+  type Plan = { code: string; tag: string; perWeek: number; staff: [string, Role, number][]; growth?: number; noHead?: boolean };
+  // [id suffix, role, speed factor: 1 normal, higher is slower]
+  const plans: Plan[] = [
+    { code: "TN2", tag: "Chennai NW", perWeek: 9, staff: [["a", "clerk", 0.8], ["b", "clerk", 0.9], ["i", "inspector", 1], ["p", "approver", 0.8]] },
+    { code: "TN66", tag: "Coimbatore", perWeek: 12, staff: [["a", "clerk", 0.9], ["b", "clerk", 4.5], ["c", "clerk", 1], ["i", "inspector", 1.1], ["p", "approver", 1]] },
+    { code: "TN41", tag: "Pollachi", perWeek: 5, staff: [["a", "clerk", 1], ["i", "inspector", 5], ["p", "approver", 1]] },
+    { code: "TN633", tag: "Valparai", perWeek: 2, staff: [["a", "clerk", 1.4], ["p", "approver", 1.2]], noHead: true },
+    { code: "TN64", tag: "Madurai", perWeek: 12, staff: [["a", "clerk", 1], ["b", "clerk", 1.1], ["i", "inspector", 1.2], ["p", "approver", 2.2]], growth: 2.2 },
+  ];
+  const POST: Partial<Record<Role, string>> = {
+    clerk: "Assistant, licensing and registration", inspector: "Motor Vehicle Inspector",
+    approver: "Assistant Regional Transport Officer", rto: "Regional Transport Officer, office head",
+  };
+  const DESK: Partial<Record<Role, string>> = { clerk: "Clerk", inspector: "Inspector", approver: "ARTO", rto: "RTO" };
+  const users: User[] = [];
+  const applications: Application[] = [];
+  const complaints: Complaint[] = [];
+  let n = 5000;
+  for (const plan of plans) {
+    const id = (s: string) => `s-${plan.code.toLowerCase()}-${s}`;
+    const head = plan.noHead ? null : id("h");
+    const approver = id("p");
+    if (head) users.push({ id: head, name: `Sample RTO, ${plan.tag}`, role: "rto", office: plan.code, active: true, sample: true,
+      post: POST.rto, reportsTo: "admin1", suspension: null });
+    const speed: Record<string, number> = {};
+    for (const [s, role, factor] of plan.staff) {
+      const letter = plan.staff.filter(([, r]) => r === role).length > 1 ? ` ${s.toUpperCase()}` : "";
+      users.push({ id: id(s), name: `Sample ${DESK[role]}${letter}, ${plan.tag}`, role, office: plan.code, active: true, sample: true,
+        post: POST[role], reportsTo: role === "approver" ? (head ?? "admin1") : approver, suspension: null });
+      speed[id(s)] = factor;
+    }
+    const roles = new Set(plan.staff.map(([, r]) => r));
+    const services = SERVICES.filter((s) => s.stages.every((st) => roles.has(st.role)));
+    const staffFor = (role: Role) => plan.staff.filter(([, r]) => r === role).map(([s]) => id(s));
+    for (let day = 112; day >= 0; day--) {
+      const expected = plan.perWeek / 7;
+      const count = Math.floor(expected + rnd());
+      for (let k = 0; k < count; k++) {
+        const service = services[Math.floor(rnd() * services.length)]!;
+        const submitted = ms - day * DAY - Math.floor(rnd() * 8) * 3_600_000;
+        const history: Application["history"] = [];
+        let t = submitted;
+        let open: { index: number; assignee: string | null; startedAt: number } | null = null;
+        for (const [index, stage] of service.stages.entries()) {
+          const pool = staffFor(stage.role);
+          const actor = pool[Math.floor(rnd() * pool.length)]!;
+          // Where a backlog is building, the desk slows a little more each week of the last six.
+          const recent = plan.growth && stage.role === "approver" ? 1 + plan.growth * Math.max(0, (submitted - (ms - 42 * DAY)) / (42 * DAY)) * 2 : 1;
+          const duration = stage.slaDays * DAY * speed[actor]! * recent * (0.3 + rnd() * 0.95);
+          if (t + duration > ms) { open = { index, assignee: rnd() < 0.82 ? actor : null, startedAt: t }; break; }
+          history.push({ role: stage.role, action: "forward", actorId: actor, startedAt: iso(t), endedAt: iso(t + duration),
+            breached: slaState(new Date(t), stage.slaDays, new Date(t + duration)) === "breached", excused: false });
+          t += duration;
+        }
+        const rejected = !open && rnd() < 0.05;
+        if (rejected) history[history.length - 1]!.action = "reject";
+        const app: Application = {
+          no: `DEMO-${String(++n).padStart(6, "0")}`, service: service.slug, applicantId: "archive",
+          vehicle: `TN${plan.code.slice(2, 4).padStart(2, "0")}SZ${String(n).slice(-4)}`, office: plan.code,
+          status: open ? "in_progress" : rejected ? "rejected" : "approved",
+          stageIndex: open ? open.index : service.stages.length - 1, assigneeId: open?.assignee ?? null,
+          stageStartedAt: iso(open ? open.startedAt : t), submittedAt: iso(submitted), note: null,
+          outage: open && plan.code === "TN633" && rnd() < 0.5 ? "Network outage at the unit office (sample)" : null,
+          history, checks: [], request: {}, escalations: [], returnItems: [], verified: {}, consents: [], version: 1,
+        };
+        // Some applicants escalate a late file two working days after the time limit.
+        if (open) {
+          const sla = service.stages[open.index]!.slaDays;
+          const raisedAt = open.startedAt + (sla + 3) * DAY;
+          if (raisedAt < ms && rnd() < 0.4) app.escalations.push({ raisedAt: iso(raisedAt), raisedBy: "archive", stageIndex: open.index, responses: [], resolvedAt: null });
+        }
+        // Complaints follow late handling.
+        const lateStage = history.find((h) => h.breached);
+        if (lateStage && rnd() < 0.12) {
+          const r = rnd();
+          complaints.push({ id: `C${complaints.length + 100}`, officerId: lateStage.actorId, applicationNo: app.no, raisedBy: "archive",
+            text: "Sample complaint about a delay.", status: r < 0.5 ? "open" : r < 0.8 ? "confirmed" : "dismissed",
+            decidedBy: r < 0.5 ? null : head ?? "admin1", finding: r < 0.5 ? null : "Sample finding." });
+        }
+        applications.push(app);
+      }
+    }
+  }
+  // One note already answered, one waiting, so the process can be followed.
+  const lateIn = (code: string) => applications.filter((a) => a.office === code && a.status === "in_progress"
+    && slaState(new Date(a.stageStartedAt), serviceBySlug(a.service)!.stages[a.stageIndex]!.slaDays, now) === "breached").map((a) => a.no).slice(0, 50);
+  const at = (days: number) => iso(ms - days * DAY);
+  const attention: AttentionNote[] = [
+    { id: "AN1", raisedBy: "leader1", raisedAt: at(20), to: "s-tn66-h", office: "TN66", region: null, category: null, files: lateIn("TN66"),
+      text: "Many files at the Coimbatore clerk desk are past their time limit. Please clear them in order of age and report.",
+      ackDue: at(5), replyDue: at(-7), status: "answered", log: [
+        { at: at(20), by: "leader1", what: "Note sent", note: "Many files at the Coimbatore clerk desk are past their time limit. Please clear them in order of age and report." },
+        { at: at(16), by: "s-tn66-h", what: "Acknowledged", note: "Received; reviewing the desk queue." },
+        { at: at(6), by: "s-tn66-h", what: "Action taken report", note: "Work redistributed from one desk to two others for four weeks; the officer concerned is on an improvement plan. Remaining files to be cleared within 20 days." },
+      ] },
+    { id: "AN2", raisedBy: "leader1", raisedAt: at(4), to: "s-tn64-h", office: "TN64", region: null, category: null, files: lateIn("TN64"),
+      text: "The approval backlog in Madurai has been growing for five weeks. Please set out how it will be cleared.",
+      ackDue: at(-11), replyDue: null, status: "open", log: [
+        { at: at(4), by: "leader1", what: "Note sent", note: "The approval backlog in Madurai has been growing for five weeks. Please set out how it will be cleared." },
+      ] },
+  ];
+  return { users, applications, complaints, attention };
 }
 
 // The store lives on globalThis so it survives hot reloads in development. Its
@@ -865,6 +1005,7 @@ function check(c: Change): void {
       return;
     }
     case "reports_to": {
+      if (REPORTING_LINES_FROZEN) throw new RuleError("Reporting lines are frozen. They change only through a release.");
       const officer = activeStaff(c.officer);
       const boss = activeStaff(c.to);
       if (officer.id === boss.id) throw new RuleError("An officer cannot report to themselves.");
@@ -1057,4 +1198,96 @@ export function intakeOffice(): Office {
     o = next;
   }
   return o;
+}
+
+/* ---------- Leaders: attention notes and the 360° view ---------- */
+
+/** Sends a leader's attention note to the office head, or the Transport Commissioner for a region. */
+export function raiseAttention(actor: User, scope: { office: string | null; region: string | null; category: string | null }, text: string): AttentionNote {
+  const s = db();
+  if (!isLeader(actor)) throw new RuleError("Only a leader can send an attention note.");
+  if (scope.office && !s.offices.some((o) => o.code === scope.office && o.status === "active")) throw new RuleError("Unknown office.");
+  if (scope.region && !s.regions.some((r) => r.id === scope.region)) throw new RuleError("Unknown region.");
+  const data = insightData(actor);
+  const facts = data.facts.filter((f) => (!scope.office || f.office === scope.office)
+    && (!scope.category || f.category === scope.category) && f.status === "open" && f.late);
+  const region = scope.region;
+  const inRegion = region ? new Set(officesUnder(region)) : null;
+  const files = facts.filter((f) => !inRegion || inRegion.has(f.office)).sort((a, b) => b.lateDays - a.lateDays).map((f) => f.no);
+  const note = raiseNote(s.attention, actor, addresseeFor(s.users, scope.office), { ...scope, files }, text);
+  s.attention.push(note);
+  return note;
+}
+
+export function attentionStep(actor: User, id: string, event: NoteEvent, note: string): void {
+  const s = db();
+  const i = s.attention.findIndex((n) => n.id === id);
+  if (i < 0) throw new RuleError("Unknown note.");
+  s.attention[i] = noteStep(s.attention[i]!, actor, event, note, s.users);
+}
+
+function officesUnder(regionId: string): string[] {
+  const s = db();
+  const ids = new Set([regionId]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const r of s.regions) if (r.parentId && ids.has(r.parentId) && !ids.has(r.id)) { ids.add(r.id); grew = true; }
+  }
+  return s.offices.filter((o) => ids.has(o.regionId)).map((o) => o.code);
+}
+
+/**
+ * The anonymised dataset behind the 360° view, limited to what the viewer oversees:
+ * a leader their region, the office head their office, state roles everything.
+ */
+export function insightData(viewer: User, now = new Date()): Dataset {
+  const s = db();
+  if (!canSeeInsights(viewer)) throw new RuleError("Not available for this role.");
+  const t = now.getTime();
+  const root: Node = viewer.role === "rto" && viewer.office ? { type: "office", id: viewer.office }
+    : { type: "region", id: viewer.scope && s.regions.some((r) => r.id === viewer.scope) ? viewer.scope : s.regions.find((r) => r.kind === "state")?.id ?? "tn" };
+  const offices = s.offices.filter((o) => o.status === "active");
+  const allowed = new Set(root.type === "office" ? [root.id] : officesUnder(root.id));
+  const categoryOf = (slug: string) => serviceBySlug(slug)?.category ?? "rc";
+  const facts: Fact[] = [];
+  const events: Dataset["events"] = [];
+  for (const a of s.applications) {
+    if (!allowed.has(a.office)) continue;
+    const svc = serviceBySlug(a.service);
+    if (!svc) continue;
+    const open = a.status === "in_progress";
+    const stage = open ? svc.stages[a.stageIndex] : undefined;
+    const late = !!stage && slaState(new Date(a.stageStartedAt), stage.slaDays, now) === "breached";
+    const lastAct = a.history.findLast((h) => h.action === "forward" || h.action === "reject");
+    const decided = (a.status === "approved" || a.status === "rejected") && lastAct ? Date.parse(lastAct.endedAt) : a.status === "withdrawn" ? Date.parse(a.stageStartedAt) : null;
+    const charter = svc.stages.reduce((n, st) => n + st.slaDays, 0);
+    const days = decided && a.status !== "withdrawn" ? (decided - Date.parse(a.submittedAt)) / DAY : null;
+    const esc = open ? openEscalation(a) : undefined;
+    facts.push({
+      no: a.no, office: a.office, service: a.service, category: categoryOf(a.service),
+      status: open ? "open" : a.status === "with_applicant" ? "waiting" : a.status as "approved" | "rejected" | "withdrawn",
+      stage: stage?.role ?? null, assignee: open ? a.assigneeId : null, submitted: Date.parse(a.submittedAt), decided,
+      late, lateDays: late ? Math.floor((t - Date.parse(a.stageStartedAt)) / DAY) - stage!.slaDays : 0,
+      onTime: days === null ? null : days <= charter * 1.4 + 2, days: days === null ? null : Math.round(days * 10) / 10,
+      esc: esc ? levelOf(esc, now).level : null, outage: !!a.outage, attention: open && !!underAttention(s.attention, a),
+    });
+    for (const h of a.history) if (h.action !== "resubmit" && !h.excused && Date.parse(h.endedAt) > t - 365 * DAY)
+      events.push({ actor: h.actorId, at: Date.parse(h.endedAt), breached: h.breached, office: a.office, category: categoryOf(a.service) });
+  }
+  const appOffice = new Map(s.applications.map((a) => [a.no, a]));
+  const CATEGORY: Record<string, string> = { rc: "Vehicle & RC", loan: "Loan & NOC", new: "New registration", licence: "Driving licence" };
+  return {
+    now: t, root,
+    regions: s.regions.filter((r) => r.status === "active").map(({ id, name, kind, parentId }) => ({ id, name, kind, parentId })),
+    offices: offices.filter((o) => allowed.has(o.code)).map(({ code, name, regionId }) => ({ code, name, regionId })),
+    officers: s.users.filter((u) => u.active && (STAFF_ROLES as string[]).includes(u.role) && (u.office === null || allowed.has(u.office)))
+      .map((u) => ({ id: u.id, name: u.name, office: u.office, post: u.post ?? u.role, role: u.role, suspended: !!u.suspension, reportsTo: u.reportsTo ?? null })),
+    categories: Object.entries(CATEGORY).map(([id, label]) => ({ id, label })),
+    services: SERVICES.map((x) => ({ slug: x.slug, name: serviceName(x, "en"), category: x.category })),
+    facts, events,
+    complaints: s.complaints.flatMap((c) => {
+      const a = appOffice.get(c.applicationNo);
+      return a && allowed.has(a.office) ? [{ office: a.office, category: categoryOf(a.service), officer: c.officerId, status: c.status }] : [];
+    }),
+  };
 }

@@ -134,4 +134,10 @@ export function canParent(kind: RegionKind, parent: Region | undefined): boolean
 }
 
 /** Staff roles shown in the organisation and open to post and reporting changes. */
+/**
+ * Reporting lines are frozen: attention notes and applicant escalations climb them, and
+ * discipline follows them, so they change only through a release, not the console.
+ */
+export const REPORTING_LINES_FROZEN = true;
+
 export const STAFF_ROLES: Role[] = ["clerk", "inspector", "approver", "rto", "hr", "vigilance", "state_admin"];

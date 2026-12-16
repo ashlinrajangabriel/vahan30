@@ -4,7 +4,7 @@ import { decideAction, proposeAction } from "../../actions.ts";
 import { AssignBoard } from "../../../components/assign-board.tsx";
 import { Icon } from "../../../components/icon.tsx";
 import { db } from "../../../lib/data/store.ts";
-import { isPlatformAdmin, LEVEL_LABEL, REGION_KINDS, STAFF_ROLES, type ArchiveRecord, type Region } from "../../../lib/domain/platform.ts";
+import { isPlatformAdmin, LEVEL_LABEL, REGION_KINDS, REPORTING_LINES_FROZEN, STAFF_ROLES, type ArchiveRecord, type Region } from "../../../lib/domain/platform.ts";
 import { SERVICES, serviceName } from "../../../lib/domain/reference.ts";
 import { currentUser } from "../../../lib/session-user.ts";
 
@@ -71,11 +71,20 @@ export default async function Platform({ params, searchParams }: {
         <>
           <section className="card">
             <h2 className="step"><Icon name="users" /> Reporting lines</h2>
-            <p className="muted">Drag a person onto the officer they should report to, or tap one then the other.</p>
-            <AssignBoard locale={locale} action={proposeAction} kind="reports_to" field="to" targetLabel="Reports to"
-              people={staff.map((u) => ({ id: u.id, label: u.name, sub: `${u.post ?? u.role} · reports to ${name(u.reportsTo ?? null)}` }))}
-              targets={staff.map((u) => ({ id: u.id, label: u.name, sub: u.post }))}
-              current={Object.fromEntries(staff.map((u) => [u.id, u.reportsTo ?? null]))} />
+            {REPORTING_LINES_FROZEN ? (
+              <>
+                <p className="panel warn">Frozen. Applicant escalations, leaders&apos; attention notes and discipline all follow these lines, so they change only through a release, not here.</p>
+                <ul className="list">{staff.map((u) => <li key={u.id}>{u.name} · {u.post ?? u.role} · reports to <strong>{name(u.reportsTo ?? null)}</strong></li>)}</ul>
+              </>
+            ) : (
+              <>
+                <p className="muted">Drag a person onto the officer they should report to, or tap one then the other.</p>
+                <AssignBoard locale={locale} action={proposeAction} kind="reports_to" field="to" targetLabel="Reports to"
+                  people={staff.map((u) => ({ id: u.id, label: u.name, sub: `${u.post ?? u.role} · reports to ${name(u.reportsTo ?? null)}` }))}
+                  targets={staff.map((u) => ({ id: u.id, label: u.name, sub: u.post }))}
+                  current={Object.fromEntries(staff.map((u) => [u.id, u.reportsTo ?? null]))} />
+              </>
+            )}
           </section>
           <section className="card">
             <h2 className="step"><Icon name="file" /> Designations</h2>

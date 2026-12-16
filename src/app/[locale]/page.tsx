@@ -25,7 +25,7 @@ export default async function Home({ params, searchParams }: {
   // Applications are private: suggest only ones this visitor may open.
   const user = await currentUser();
   const mayOpen = (a: (typeof open)[number]) => !!user && (a.applicantId === user.id ||
-    (user.role !== "citizen" && user.role !== "dealer" && (user.office === null || user.office === a.office)));
+    (!["citizen", "dealer", "leader", "platform_admin", "checkpost", "financier"].includes(user.role) && (user.office === null || user.office === a.office)));
   const samples = demoMode() ? db().applications.filter((a) => a.status === "in_progress" && mayOpen(a)).slice(-2).reverse() : [];
   // "Who is responsible": entries for the region picked and every region above it.
   const { regions, leaders } = db();

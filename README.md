@@ -10,7 +10,7 @@ A pro bono proposal and working prototype for a simpler, faster citizen vehicle-
 | --- | --- |
 | `docs/` | Design documents, listed below |
 | `data/reference/` | Public reference data: states, offices, languages, services |
-| `src/` | Next.js app (citizen portal, officer workbench, administration) |
+| `src/` | Next.js app (citizen portal, officer workbench, administration, leaders' 360° view) |
 | `db/schema.sql` | PostgreSQL schema for the production data layer |
 | `deploy/` | Reverse-proxy configuration |
 | `tests/` | Domain and security tests |
