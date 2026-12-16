@@ -6,7 +6,9 @@
 | Services | `/en/content/{slug}` and separate apps | `/{lang}/services`, `/{lang}/services/{slug}` |
 | Offices | Dashboard filter | `/{lang}/offices?state=TN` |
 | Tracking | Several status checkers | `/{lang}/track?no={applicationNo}` |
-| Officer work | Separate logins | `/{lang}/workbench` |
+| Officer work | Separate logins | `/{lang}/workbench`, `/{lang}/workbench/{applicationNo}` |
+| Licence services | Separate licence portal | `/{lang}/services?category=licence` |
+| Dealer desk | Separate dealer login | `/{lang}/services?category=new` |
 | Administration | Separate logins | `/{lang}/admin` |
 | Officer's own record | n/a | `/{lang}/record` |
 | Lender and buyer confirmations | Signed paper forms | `/{lang}/consents` |

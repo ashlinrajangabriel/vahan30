@@ -33,7 +33,12 @@
    "en": "Record your new address on the registration certificate.",
    "hi": "पंजीकरण प्रमाणपत्र पर अपना नया पता दर्ज करें।",
    "ta": "பதிவுச் சான்றிதழில் புதிய முகவரியைப் பதியுங்கள்."
-  }
+  },
+  "subject": "vehicle",
+  "audience": [
+   "citizen",
+   "dealer"
+  ]
  },
  {
   "slug": "transfer-of-ownership",
@@ -73,7 +78,12 @@
    "en": "Sale, succession or auction transfer to a new owner.",
    "hi": "बिक्री, उत्तराधिकार या नीलामी पर नए मालिक को हस्तांतरण।",
    "ta": "விற்பனை, வாரிசு அல்லது ஏலம் மூலம் புதிய உரிமையாளருக்கு மாற்றம்."
-  }
+  },
+  "subject": "vehicle",
+  "audience": [
+   "citizen",
+   "dealer"
+  ]
  },
  {
   "slug": "duplicate-rc",
@@ -108,7 +118,12 @@
    "en": "Replace a lost, stolen or damaged certificate.",
    "hi": "खोए, चोरी या क्षतिग्रस्त प्रमाणपत्र की प्रति पाएँ।",
    "ta": "தொலைந்த, திருடப்பட்ட அல்லது சேதமடைந்த சான்றிதழுக்கு மாற்று."
-  }
+  },
+  "subject": "vehicle",
+  "audience": [
+   "citizen",
+   "dealer"
+  ]
  },
  {
   "slug": "name-correction",
@@ -142,7 +157,12 @@
    "en": "Fix a spelling mistake or record a changed name.",
    "hi": "वर्तनी की गलती सुधारें या बदला हुआ नाम दर्ज करें।",
    "ta": "எழுத்துப் பிழையைத் திருத்தவும் அல்லது மாறிய பெயரைப் பதியவும்."
-  }
+  },
+  "subject": "vehicle",
+  "audience": [
+   "citizen",
+   "dealer"
+  ]
  },
  {
   "slug": "add-hypothecation",
@@ -175,7 +195,12 @@
    "en": "Record a vehicle loan on your certificate.",
    "hi": "प्रमाणपत्र पर वाहन ऋण दर्ज करें।",
    "ta": "வாகனக் கடனை சான்றிதழில் பதியுங்கள்."
-  }
+  },
+  "subject": "vehicle",
+  "audience": [
+   "citizen",
+   "dealer"
+  ]
  },
  {
   "slug": "remove-hypothecation",
@@ -209,7 +234,12 @@
    "en": "Remove the lender once the loan is repaid.",
    "hi": "ऋण चुकने के बाद ऋणदाता का नाम हटाएँ।",
    "ta": "கடன் முடிந்ததும் நிதி நிறுவனத்தின் பதிவை நீக்குங்கள்."
-  }
+  },
+  "subject": "vehicle",
+  "audience": [
+   "citizen",
+   "dealer"
+  ]
  },
  {
   "slug": "renewal-of-registration",
@@ -248,7 +278,12 @@
    "en": "Renew before your registration expires.",
    "hi": "पंजीकरण समाप्त होने से पहले नवीनीकरण करें।",
    "ta": "பதிவு காலாவதியாகும் முன் புதுப்பியுங்கள்."
-  }
+  },
+  "subject": "vehicle",
+  "audience": [
+   "citizen",
+   "dealer"
+  ]
  },
  {
   "slug": "no-objection-certificate",
@@ -282,6 +317,345 @@
    "en": "Move or sell your vehicle outside this office's area.",
    "hi": "वाहन को इस कार्यालय के क्षेत्र से बाहर ले जाएँ या बेचें।",
    "ta": "இந்த அலுவலகப் பகுதிக்கு வெளியே வாகனத்தை மாற்ற அல்லது விற்க."
-  }
+  },
+  "subject": "vehicle",
+  "audience": [
+   "citizen",
+   "dealer"
+  ]
+ },
+ {
+  "slug": "new-registration",
+  "name": {
+   "en": "New vehicle registration",
+   "hi": "नए वाहन का पंजीकरण",
+   "ta": "புதிய வாகனப் பதிவு"
+  },
+  "forms": [
+   "Form 20",
+   "Form 21",
+   "Form 22"
+  ],
+  "rule": "MV Act s.39-41; CMVR rule 47",
+  "fee": "By invoice value and vehicle class; road tax as per state",
+  "documents": [
+   "Vehicle details: from the maker's type-approval data",
+   "Invoice and insurance: sent electronically",
+   "Buyer confirms online"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 1
+   },
+   {
+    "role": "approver",
+    "slaDays": 1
+   }
+  ],
+  "category": "new",
+  "icon": "plus",
+  "summary": {
+   "en": "Dealer registers a new vehicle for the buyer.",
+   "hi": "डीलर खरीदार के लिए नया वाहन पंजीकृत करता है।",
+   "ta": "வாங்குபவருக்காக டீலர் புதிய வாகனத்தைப் பதிவு செய்கிறார்."
+  },
+  "subject": "new_vehicle",
+  "audience": [
+   "dealer"
+  ]
+ },
+ {
+  "slug": "temporary-registration",
+  "name": {
+   "en": "Temporary registration",
+   "hi": "अस्थायी पंजीकरण",
+   "ta": "தற்காலிகப் பதிவு"
+  },
+  "forms": [
+   "Form 20"
+  ],
+  "rule": "MV Act s.43",
+  "fee": "Fixed fee (CMVR rule 81)",
+  "documents": [
+   "Vehicle, invoice and insurance: from records",
+   "Buyer confirms online"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 1
+   }
+  ],
+  "category": "new",
+  "icon": "clock",
+  "summary": {
+   "en": "Short-term number for a vehicle going to another state or for body building.",
+   "hi": "दूसरे राज्य जाने या बॉडी बनाने के लिए अल्पकालिक नंबर।",
+   "ta": "வேறு மாநிலம் செல்லும் அல்லது பாடி கட்டும் வாகனத்துக்கான தற்காலிக எண்."
+  },
+  "subject": "new_vehicle",
+  "audience": [
+   "dealer"
+  ]
+ },
+ {
+  "slug": "re-registration",
+  "name": {
+   "en": "Register a vehicle from another state",
+   "hi": "दूसरे राज्य के वाहन का पंजीकरण",
+   "ta": "வேறு மாநில வாகனத்தைப் பதிவு செய்தல்"
+  },
+  "forms": [
+   "Form 27"
+  ],
+  "rule": "MV Act s.47",
+  "fee": "Fee plus road tax for the remaining life",
+  "documents": [
+   "No-objection certificate: read from the national register",
+   "One chassis and engine check"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "inspector",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 1
+   }
+  ],
+  "category": "rc",
+  "icon": "swap",
+  "summary": {
+   "en": "Moved here with your vehicle? Get a local number once the other state issues its NOC.",
+   "hi": "दूसरे राज्य की NOC के बाद स्थानीय नंबर लें।",
+   "ta": "மற்ற மாநிலம் NOC வழங்கியதும் உள்ளூர் எண் பெறுங்கள்."
+  },
+  "subject": "other_state",
+  "audience": [
+   "citizen"
+  ],
+  "applyWithin": "within 12 months of moving"
+ },
+ {
+  "slug": "learner-licence",
+  "name": {
+   "en": "Learner's licence",
+   "hi": "लर्नर लाइसेंस",
+   "ta": "பழகுநர் உரிமம்"
+  },
+  "forms": [
+   "Form 1",
+   "Form 2"
+  ],
+  "rule": "CMVR rules 10-14",
+  "fee": "Fee per class plus test fee",
+  "documents": [
+   "Identity and address: Aadhaar or documents",
+   "Rules test online with Aadhaar"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 1
+   }
+  ],
+  "category": "licence",
+  "icon": "file",
+  "summary": {
+   "en": "Start learning to drive. Rules test online.",
+   "hi": "ड्राइविंग सीखना शुरू करें। नियम परीक्षा ऑनलाइन।",
+   "ta": "ஓட்டப் பழகத் தொடங்குங்கள். விதித் தேர்வு ஆன்லைனில்."
+  },
+  "subject": "licence",
+  "audience": [
+   "citizen"
+  ]
+ },
+ {
+  "slug": "driving-test",
+  "name": {
+   "en": "Driving licence (test)",
+   "hi": "ड्राइविंग लाइसेंस (परीक्षा)",
+   "ta": "ஓட்டுநர் உரிமம் (தேர்வு)"
+  },
+  "forms": [
+   "Form 4"
+  ],
+  "rule": "CMVR rules 15-16",
+  "fee": "Test fee plus licence fee",
+  "documents": [
+   "Learner's licence held 30 days",
+   "One driving test, or a training centre certificate"
+  ],
+  "stages": [
+   {
+    "role": "inspector",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 1
+   }
+  ],
+  "category": "licence",
+  "icon": "car",
+  "summary": {
+   "en": "Take the test 30 days after your learner's licence.",
+   "hi": "लर्नर लाइसेंस के 30 दिन बाद परीक्षा दें।",
+   "ta": "பழகுநர் உரிமத்துக்கு 30 நாள் பிறகு தேர்வு."
+  },
+  "subject": "licence",
+  "audience": [
+   "citizen"
+  ]
+ },
+ {
+  "slug": "dl-renewal",
+  "name": {
+   "en": "Renew driving licence",
+   "hi": "ड्राइविंग लाइसेंस नवीनीकरण",
+   "ta": "ஓட்டுநர் உரிமம் புதுப்பித்தல்"
+  },
+  "forms": [
+   "Form 9",
+   "Form 1A (from age 40)"
+  ],
+  "rule": "MV Act s.15",
+  "fee": "Fee; late fee after expiry",
+  "documents": [
+   "Medical certificate only from age 40"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 1
+   },
+   {
+    "role": "approver",
+    "slaDays": 1
+   }
+  ],
+  "category": "licence",
+  "icon": "refresh",
+  "summary": {
+   "en": "Renew up to a year before expiry.",
+   "hi": "समाप्ति से एक साल पहले तक नवीनीकरण।",
+   "ta": "காலாவதிக்கு ஓராண்டு முன்பிருந்தே புதுப்பிக்கலாம்."
+  },
+  "subject": "licence",
+  "audience": [
+   "citizen"
+  ],
+  "applyWithin": "from a year before expiry"
+ },
+ {
+  "slug": "duplicate-dl",
+  "name": {
+   "en": "Duplicate driving licence",
+   "hi": "डुप्लीकेट ड्राइविंग लाइसेंस",
+   "ta": "நகல் ஓட்டுநர் உரிமம்"
+  },
+  "forms": [
+   "Form LLD"
+  ],
+  "rule": "CMVR rule 20",
+  "fee": "Fixed fee",
+  "documents": [
+   "Police report only if lost or stolen"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 1
+   }
+  ],
+  "category": "licence",
+  "icon": "copy",
+  "summary": {
+   "en": "Replace a lost or damaged licence card.",
+   "hi": "खोया या खराब कार्ड बदलें।",
+   "ta": "தொலைந்த அல்லது சேதமடைந்த அட்டையை மாற்றுங்கள்."
+  },
+  "subject": "licence",
+  "audience": [
+   "citizen"
+  ]
+ },
+ {
+  "slug": "dl-address-change",
+  "name": {
+   "en": "Change address on licence",
+   "hi": "लाइसेंस पर पता बदलें",
+   "ta": "உரிமத்தில் முகவரி மாற்றம்"
+  },
+  "forms": [
+   "Form 9"
+  ],
+  "rule": "MV Act s.17",
+  "fee": "Fixed fee",
+  "documents": [
+   "Address from Aadhaar, or a document number"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 1
+   },
+   {
+    "role": "approver",
+    "slaDays": 1
+   }
+  ],
+  "category": "licence",
+  "icon": "home",
+  "summary": {
+   "en": "Update your licence after you move.",
+   "hi": "घर बदलने के बाद लाइसेंस अपडेट करें।",
+   "ta": "வீடு மாறிய பின் உரிமத்தைப் புதுப்பியுங்கள்."
+  },
+  "subject": "licence",
+  "audience": [
+   "citizen"
+  ]
+ },
+ {
+  "slug": "international-permit",
+  "name": {
+   "en": "International Driving Permit",
+   "hi": "अंतरराष्ट्रीय ड्राइविंग परमिट",
+   "ta": "சர்வதேச ஓட்டுநர் அனுமதி"
+  },
+  "forms": [
+   "Form 4A"
+  ],
+  "rule": "CMVR rules 34-35",
+  "fee": "Fixed fee",
+  "documents": [
+   "Indian driving licence",
+   "Passport number"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 1
+   }
+  ],
+  "category": "licence",
+  "icon": "globe",
+  "summary": {
+   "en": "Drive abroad for up to a year on your Indian licence.",
+   "hi": "भारतीय लाइसेंस पर एक साल तक विदेश में ड्राइव करें।",
+   "ta": "இந்திய உரிமத்துடன் ஓராண்டு வரை வெளிநாட்டில் ஓட்டுங்கள்."
+  },
+  "subject": "licence",
+  "audience": [
+   "citizen"
+  ]
  }
 ]

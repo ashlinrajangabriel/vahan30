@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { apply } from "../../../actions.ts";
 import { CheckList } from "../../../../components/check-list.tsx";
 import { Icon } from "../../../../components/icon.tsx";
-import { applicantFacts, db } from "../../../../lib/data/store.ts";
+import { applicantFacts, checksFor, subjectsFor } from "../../../../lib/data/store.ts";
 import { serviceBySlug, serviceName } from "../../../../lib/domain/reference.ts";
-import { cleanAnswers, CITIZEN, questionsFor, requirements } from "../../../../lib/domain/requirements.ts";
+import { cleanAnswers, CITIZEN, questionsFor } from "../../../../lib/domain/requirements.ts";
 import { translator } from "../../../../lib/i18n/index.ts";
 import { currentUser } from "../../../../lib/session-user.ts";
 
@@ -21,15 +21,17 @@ export default async function ServicePage({ params, searchParams }: {
   if (!service) notFound();
   const t = translator(locale);
   const user = await currentUser();
-  const canApply = user?.role === "citizen" || user?.role === "dealer";
+  const canApply = !!user && service.audience.includes(user.role);
+  const audienceNote = !canApply && user && ["citizen", "dealer"].includes(user.role) ? t(service.audience.includes("dealer") && !service.audience.includes("citizen") ? "dealerOnly" : "citizenOnly") : null;
 
-  const mine = canApply ? db().vehicles.filter((v) => v.ownerId === user.id) : [];
-  // The first vehicle is chosen until the applicant picks another.
-  const record = mine.find((v) => v.regNo === query.vehicle) ?? mine[0];
+  const mine = canApply ? subjectsFor(service, user) : [];
+  // The first subject is chosen until the applicant picks another.
+  const record = mine.find((v) => v.id === query.vehicle) ?? mine[0];
   const applicant = canApply ? applicantFacts(user) : CITIZEN;
   const questions = questionsFor(slug, applicant);
   const answers = cleanAnswers(slug, query, applicant);
-  const checks = record ? requirements(slug, record, answers, applicant) : [];
+  const checks = record ? checksFor(service, user!, record.id, answers).checks : [];
+  const stepLabel = service.subject === "licence" ? t("stepLicence") : service.subject === "new_vehicle" ? t("stepStock") : t("stepVehicle");
   const blocked = checks.some((c) => c.status === "blocked");
   const visits = checks.some((c) => c.status === "visit");
   const toProvide = checks.filter((c) => c.status === "upload" || c.status === "consent" || c.status === "visit");
@@ -38,7 +40,7 @@ export default async function ServicePage({ params, searchParams }: {
 
   /** Choices are plain links-as-forms, so the page works without JavaScript. */
   const choose = (name: string, value: string) => {
-    const next = { vehicle: record?.regNo ?? "", ...answers, [name]: value };
+    const next = { vehicle: record?.id ?? "", ...answers, [name]: value };
     return Object.entries(next).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />);
   };
 
@@ -69,23 +71,22 @@ export default async function ServicePage({ params, searchParams }: {
               <h2 className="step">{t("documents")}</h2>
               <p className="muted">{t("dependsOnVehicle")}</p>
               <ul>{service.documents.map((d) => <li key={d}>{d}</li>)}</ul>
-              <p className="hint">{t("signInDemo")}</p>
+              <p className="hint">{audienceNote ?? t("signInDemo")}</p>
             </section>
           )}
 
           {canApply && (
             <section className="card">
-              <h2 className="step"><b>1</b> {t("stepVehicle")}</h2>
-              {mine.length === 0 && <p>{t("noVehicles")}</p>}
-              <span className="field-label">{t("myVehicle")}</span>
+              <h2 className="step"><b>1</b> {stepLabel}</h2>
+              {mine.length === 0 && <p>{service.subject === "vehicle" ? t("noVehicles") : t("nothingEligible")}</p>}
               <ul className="choices">
                 {mine.map((v) => (
-                  <li key={v.regNo}>
+                  <li key={v.id}>
                     <form>
-                      {choose("vehicle", v.regNo)}
-                      <button className="choice vehicle" aria-pressed={v.regNo === record?.regNo}>
-                        <Icon name="car" />
-                        <span>{v.description}<small className="mono">{v.regNo}</small></span>
+                      {choose("vehicle", v.id)}
+                      <button className="choice vehicle" aria-pressed={v.id === record?.id}>
+                        <Icon name={v.icon} />
+                        <span>{v.title}<small className="mono">{v.detail}</small></span>
                       </button>
                     </form>
                   </li>
@@ -170,7 +171,7 @@ export default async function ServicePage({ params, searchParams }: {
               <form id={FORM_ID} action={apply}>
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="service" value={service.slug} />
-                <input type="hidden" name="vehicle" value={record.regNo} />
+                <input type="hidden" name="vehicle" value={record.id} />
                 {questions.map((q) => <input key={q.name} type="hidden" name={q.name} value={answers[q.name]} />)}
                 <label className="declare"><input type="checkbox" required disabled={blocked} /> {t("declaration")}</label>
                 <button className="wide-button" disabled={blocked}><Icon name="send" /> {t("submitApplication")}</button>

@@ -1,13 +1,18 @@
 import Link from "next/link";
 import { SERVICES, serviceName } from "../lib/domain/reference.ts";
 import { translator } from "../lib/i18n/index.ts";
+import { currentUser } from "../lib/session-user.ts";
 import { Icon } from "./icon.tsx";
 
-export function ServiceDirectory({ locale, category, basePath }: { locale: string; category?: string; basePath: string }) {
+export async function ServiceDirectory({ locale, category, basePath }: { locale: string; category?: string; basePath: string }) {
   const t = translator(locale);
-  const chips = [[undefined, t("catAll")], ["rc", t("catRc")], ["loan", t("catLoan")]] as const;
-  const shown = SERVICES.filter((s) => !category || s.category === category);
-  const soon = category ? [] : [["receipt", t("soonTax")], ["file", t("soonLicence")], ["shield", t("soonPermit")]];
+  const user = await currentUser();
+  // Signed-in applicants see only what they can apply for; visitors see everything.
+  const mine = SERVICES.filter((s) => !user || !["citizen", "dealer"].includes(user.role) || s.audience.includes(user.role));
+  const cats = [["rc", t("catRc")], ["loan", t("catLoan")], ["new", t("catNew")], ["licence", t("catLicence")]] as const;
+  const chips = [[undefined, t("catAll")], ...cats.filter(([c]) => mine.some((s) => s.category === c))] as const;
+  const shown = mine.filter((s) => !category || s.category === category);
+  const soon = category ? [] : [["receipt", t("soonTax")], ["shield", t("soonPermit")]];
 
   return (
     <section id="services" className="wrap section">

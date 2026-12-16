@@ -192,5 +192,20 @@
  "idForeign": "वीज़ा और FRRO जाँचा गया (नमूना)",
  "visaUntil": "वीज़ा तक",
  "srcOci": "OCI रिकॉर्ड (गृह मंत्रालय)",
- "srcFrro": "वीज़ा और FRRO रिकॉर्ड"
+ "srcFrro": "वीज़ा और FRRO रिकॉर्ड",
+ "correct": "सुधारें",
+ "withdraw": "आवेदन वापस लें",
+ "st_withdrawn": "वापस लिया",
+ "dealerOnly": "केवल डीलर इसके लिए आवेदन कर सकते हैं।",
+ "citizenOnly": "यह सेवा वाहन मालिकों और लाइसेंस धारकों के लिए है।",
+ "stepLicence": "आपका लाइसेंस",
+ "stepStock": "आपके स्टॉक से वाहन",
+ "nothingEligible": "इस अनुरोध के लिए अभी कुछ योग्य नहीं है।",
+ "catNew": "नया पंजीकरण",
+ "catLicence": "ड्राइविंग लाइसेंस",
+ "licenceNav": "लाइसेंस",
+ "queue": "कार्य कतार",
+ "myApplications": "मेरे आवेदन",
+ "dealerDesk": "डीलर डेस्क",
+ "confirmations": "पुष्टियाँ"
 }

@@ -23,6 +23,8 @@ export interface VehicleRecord {
   financierId: string | null;
   /** Licence under the rent-a-cab or rent-a-motorcycle scheme, for rental fleet vehicles. */
   rentalLicence: string | null;
+  /** Set when this state has issued a no-objection certificate for moving the vehicle elsewhere. */
+  noc?: { to: string; issuedAt: string };
 }
 
 export type CheckStatus = "on_record" | "upload" | "consent" | "visit" | "blocked" | "not_needed";
@@ -71,6 +73,23 @@ export const QUESTIONS: Record<string, Question[]> = {
     { value: "lost", label: "Lost" }, { value: "stolen", label: "Stolen" }, { value: "damaged", label: "Damaged or torn" }, { value: "faded", label: "Faded or unreadable" },
   ] }],
   "change-of-address": [{ name: "aadhaar", label: "Is the new address already on your Aadhaar?", options: yesNo }],
+  "no-objection-certificate": [{ name: "to_state", label: "Moving the vehicle to which state?", options: [
+    { value: "KA", label: "Karnataka" }, { value: "KL", label: "Kerala" }, { value: "AP", label: "Andhra Pradesh" }, { value: "MH", label: "Maharashtra" }, { value: "DL", label: "Delhi" },
+  ] }],
+  "temporary-registration": [{ name: "why", label: "Why is temporary registration needed?", options: [
+    { value: "other_state", label: "Buyer will register in another state" }, { value: "body", label: "Body is still to be built" },
+  ] }],
+  "re-registration": [{ name: "aadhaar", label: "Is your address here already on your Aadhaar?", options: yesNo }],
+  "learner-licence": [
+    { name: "class", label: "Which vehicle?", options: [{ value: "LMV", label: "Car (LMV)" }, { value: "MCWG", label: "Motorcycle with gear (MCWG)" }] },
+    { name: "aadhaar", label: "Is your current address on your Aadhaar?", options: yesNo },
+  ],
+  "driving-test": [{ name: "school", label: "Did you finish a course at an accredited driver training centre?", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] }],
+  "dl-renewal": [{ name: "over40", label: "Are you 40 or older?", options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }] }],
+  "duplicate-dl": [{ name: "reason", label: "What happened to the licence card?", options: [
+    { value: "lost", label: "Lost" }, { value: "stolen", label: "Stolen" }, { value: "damaged", label: "Damaged or unreadable" },
+  ] }],
+  "dl-address-change": [{ name: "aadhaar", label: "Is the new address already on your Aadhaar?", options: yesNo }],
   "name-correction": [
     { name: "field", label: "What needs to change?", options: [
       { value: "name", label: "Owner's name" }, { value: "father", label: "Father's or spouse's name" },
@@ -99,6 +118,35 @@ const NEEDS_FITNESS = ["duplicate-rc", "change-of-address", "transfer-of-ownersh
 const NEEDS_TAX = ["transfer-of-ownership", "renewal-of-registration", "no-objection-certificate"];
 const NEEDS_LENDER = ["duplicate-rc", "change-of-address", "transfer-of-ownership", "no-objection-certificate", "remove-hypothecation"];
 
+/** Identity rows for people without Aadhaar, from Ministry of Home Affairs records. */
+export function identityChecks(applicant: Applicant, now = new Date()): Check[] {
+  if (applicant.kind === "oci") {
+    return [{ key: "identity", label: "Identity", status: "on_record", detail: "OCI card checked against the Ministry of Home Affairs record (simulated). No FRRO registration needed." }];
+  }
+  if (applicant.kind === "foreign_resident") {
+    if (!applicant.visaUntil || new Date(applicant.visaUntil) < now) {
+      return [{ key: "identity", label: "Visa and FRRO registration", status: "blocked", detail: "Your visa or residence registration has expired. Renew it on e-FRRO, then apply." }];
+    }
+    return [{ key: "identity", label: "Identity", status: "on_record", detail: `Passport, visa and FRRO registration checked against the immigration record (simulated); valid until ${day(applicant.visaUntil)}.` }];
+  }
+  return [];
+}
+
+/** Address rows shared by services that print an address: Aadhaar if it holds one, else a typed address and proof. */
+export function addressChecks(applicant: Applicant, useAadhaar: boolean, current: string | null): Check[] {
+  const a = applicant.aadhaar;
+  if (useAadhaar && a) {
+    if (current !== null && a.address === current) return [{ key: "new_address", label: "Address", status: "blocked", detail: "Your record already shows your Aadhaar address." }];
+    return [{ key: "new_address", label: "Address", status: "on_record", detail: `From Aadhaar e-KYC with your consent (simulated): ${a.address}`, value: a.address }];
+  }
+  return [
+    { key: "new_address", label: "Address", status: "upload", detail: "Type it as it should be printed." },
+    { key: "address", label: "Proof of address", status: "upload", detail: applicant.kind === "foreign_resident"
+      ? "Your e-FRRO registration number (it carries your Indian address) or a rent agreement number."
+      : "Number of a rent agreement, utility bill or passport." },
+  ];
+}
+
 export function requirements(
   service: string,
   v: VehicleRecord,
@@ -111,15 +159,7 @@ export function requirements(
     detail: `${v.description}. Read from the register; nothing to type or upload.` }];
   const add = (key: string, label: string, status: CheckStatus, detail: string, party?: Check["party"], value?: string) =>
     checks.push({ key, label, status, detail, ...(party && { party }), ...(value && { value }) });
-  if (applicant.kind === "oci") {
-    add("identity", "Identity", "on_record", "OCI card checked against the Ministry of Home Affairs record (simulated). No FRRO registration needed.");
-  } else if (applicant.kind === "foreign_resident") {
-    if (!applicant.visaUntil || new Date(applicant.visaUntil) < now) {
-      add("identity", "Visa and FRRO registration", "blocked", "Your visa or residence registration has expired. Renew it on e-FRRO, then apply.");
-    } else {
-      add("identity", "Identity", "on_record", `Passport, visa and FRRO registration checked against the immigration record (simulated); valid until ${day(applicant.visaUntil)}.`);
-    }
-  }
+  checks.push(...identityChecks(applicant, now));
   const validity = (key: string, label: string, until: string, fix: string) =>
     new Date(until) >= now
       ? add(key, label, "on_record", `Valid until ${day(until)}.`)
@@ -192,6 +232,7 @@ export function requirements(
     add("buyer_mobile", "Buyer's registered mobile number", "upload", "The buyer gets a request to confirm online.");
     add("buyer", "Buyer confirmation", "consent", "The buyer signs in and confirms. Neither side visits the office.", "buyer");
   }
+  if (service === "no-objection-certificate" && v.noc) add("noc", "No-objection certificate", "blocked", `Already issued for ${v.noc.to} on ${day(v.noc.issuedAt)}.`);
   if (service === "renewal-of-registration") {
     if (v.use === "transport") add("use", "Transport vehicle", "blocked", "Transport vehicles renew the fitness certificate instead.");
     add("inspection", "Vehicle inspection", "visit", "An inspector must see the vehicle. Book one slot.");

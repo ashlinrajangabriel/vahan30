@@ -28,7 +28,7 @@ export interface Profile {
   sessionsValidAfter: number;
 }
 
-export type ApplicationStatus = "in_progress" | "with_applicant" | "approved" | "rejected";
+export type ApplicationStatus = "in_progress" | "with_applicant" | "approved" | "rejected" | "withdrawn";
 
 export interface StageRecord {
   role: Role;
@@ -62,6 +62,10 @@ export interface Application {
   /** Answers and new values the applicant asked for, applied to the register on approval. */
   request: Record<string, string>;
   escalations: Escalation[];
+  /** Items the officer asked the applicant to correct on the last return. */
+  returnItems: string[];
+  /** Applicant-supplied items an officer has verified, with who verified them. */
+  verified: Record<string, string>;
   consents: { userId: string; party: "financier" | "buyer"; givenAt: string | null }[];
   version: number;
 }
@@ -70,7 +74,11 @@ export interface Service {
   slug: string;
   name: Record<string, string>;
   summary: Record<string, string>;
-  category: "rc" | "loan";
+  category: "rc" | "loan" | "new" | "licence";
+  /** What the request is about: a registered vehicle, a dealer's new vehicle, one from another state, or a licence. */
+  subject: "vehicle" | "new_vehicle" | "other_state" | "licence";
+  /** Who may apply. */
+  audience: Role[];
   icon: string;
   forms: string[];
   rule: string;

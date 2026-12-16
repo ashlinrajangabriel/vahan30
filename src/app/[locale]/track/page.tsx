@@ -171,8 +171,20 @@ export default async function Track({ params, searchParams }: {
                   <input type="hidden" name="from" value="track" />
                   <input type="hidden" name="no" value={app.no} />
                   <input type="hidden" name="version" value={app.version} />
+                  {app.returnItems.map((k) => (
+                    <label key={k}>{t("correct")}: {app.checks.find((c) => c.key === k)?.label ?? k}
+                      <input name={`val_${k}`} required maxLength={k === "new_address" ? 200 : 60} defaultValue={app.request[k]} />
+                    </label>
+                  ))}
                   <label>{t("reply")}<input name="note" required maxLength={500} /></label>
                   <button name="action" value="resubmit">{t("resubmit")}</button>
+                </form>
+              )}
+              {own && (app.status === "in_progress" || app.status === "with_applicant") && (
+                <form action={act}>
+                  <input type="hidden" name="locale" value={locale} /><input type="hidden" name="from" value="track" />
+                  <input type="hidden" name="no" value={app.no} /><input type="hidden" name="version" value={app.version} />
+                  <button className="button secondary" name="action" value="withdraw">{t("withdraw")}</button>
                 </form>
               )}
               {own && complaints.map((c) => (

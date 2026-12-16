@@ -264,3 +264,8 @@ button.danger:hover:enabled { background:var(--error-bg); border-color:var(--err
 .verdict.warn { background:var(--warn-bg); border-color:var(--warn); }
 .verdict.stop { background:var(--error-bg); border-color:var(--error); }
 .verdict p { margin:.4rem 0 0; }
+
+.summary-grid { grid-template-columns:minmax(8rem, max-content) 1fr; gap:.4rem 1rem; font-size:.9375rem; }
+.check-row { flex-wrap:wrap; }
+.marks { display:flex; flex-wrap:wrap; gap:.25rem 1rem; align-items:center; }
+.marks .declare { flex:none; }

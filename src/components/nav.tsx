@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./icon.tsx";
 
@@ -11,10 +11,15 @@ export function Nav({ items, label, jurisdiction }: {
   jurisdiction: string;
 }) {
   const path = usePathname();
+  const category = useSearchParams().get("category");
   const [openAt, setOpenAt] = useState<string | null>(null);
   // The drawer closes by itself once the page changes.
   const open = openAt === path;
-  const active = (href: string) => (href.split("/").length === 2 ? path === href : path.startsWith(href));
+  const active = (href: string) => {
+    const [base, query] = href.split("?");
+    if (query) return path === base && `category=${category}` === query;
+    return base!.split("/").length === 2 ? path === base : path.startsWith(base!);
+  };
 
   return (
     <nav aria-label={label} className="nav">

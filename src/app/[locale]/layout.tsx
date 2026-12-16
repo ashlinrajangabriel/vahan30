@@ -25,20 +25,37 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#002c6a" };
 
+/** Each persona sees only the items for their own work. */
+function navFor(user: Awaited<ReturnType<typeof currentUser>>, t: ReturnType<typeof translator>): string[][] {
+  const role = user?.role;
+  if (!role) {
+    return [["", t("home"), "home"], ["/services", t("services"), "grid"], ["/track", t("track"), "track"],
+      ["/offices", t("offices"), "office"], ["/foreigners", t("international"), "globe"]];
+  }
+  if (role === "citizen") {
+    return [
+      ["", t("home"), "home"], ["/services?category=rc", t("services"), "grid"], ["/services?category=licence", t("licenceNav"), "file"],
+      ["/track", t("myApplications"), "track"], ["/consents", t("confirmations"), "check"],
+      ...(user.profile?.identity && user.profile.identity !== "aadhaar" ? [["/foreigners", t("international"), "globe"]] : []),
+      ["/profile", t("profile"), "users"],
+    ];
+  }
+  if (role === "dealer") {
+    return [["/services?category=new", t("dealerDesk"), "plus"], ["/services?category=rc", t("services"), "grid"],
+      ["/track", t("myApplications"), "track"], ["/consents", t("confirmations"), "check"], ["/profile", t("profile"), "users"]];
+  }
+  if (role === "financier") return [["/consents", t("confirmations"), "check"]];
+  if (role === "rto") return [["/workbench", t("queue"), "work"], ["/admin", t("admin"), "admin"]];
+  if (["clerk", "inspector", "approver"].includes(role)) return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"]];
+  return [["/admin", t("admin"), "admin"]];
+}
+
 export default async function Layout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = translator(locale);
   const user = await currentUser();
-  const nav = [
-    ["", t("home"), "home"], ["/services", t("services"), "grid"],
-    ["/track", t("track"), "track"], ["/offices", t("offices"), "office"], ["/foreigners", t("international"), "globe"],
-  ];
-  if (user && ["citizen", "dealer", "financier"].includes(user.role)) nav.push(["/consents", t("consents"), "check"]);
-  if (user?.profile) nav.push(["/profile", t("profile"), "users"]);
-  if (user && ["clerk", "inspector", "approver", "rto"].includes(user.role)) nav.push(["/workbench", t("workbench"), "work"]);
-  if (user && ["clerk", "inspector", "approver"].includes(user.role)) nav.push(["/record", t("myRecord"), "file"]);
-  if (user && ["rto", "vigilance", "hr", "state_admin"].includes(user.role)) nav.push(["/admin", t("admin"), "admin"]);
+  const nav = navFor(user, t);
 
   return (
     <html lang={locale} dir={language(locale).dir}>

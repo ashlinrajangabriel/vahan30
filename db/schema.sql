@@ -17,9 +17,10 @@ create table applications (
   no text primary key,
   service text not null,
   applicant_id uuid not null references users(id),
+  -- Registration, chassis or licence number, by the service's subject.
   vehicle text not null,
   office_code text not null references offices(code),
-  status text not null check (status in ('in_progress','with_applicant','approved','rejected')),
+  status text not null check (status in ('in_progress','with_applicant','approved','rejected','withdrawn')),
   stage_index int not null default 0,
   assignee_id uuid references users(id),
   stage_started_at timestamptz not null,
@@ -28,6 +29,9 @@ create table applications (
   outage text,
   checks jsonb not null default '[]',
   request jsonb not null default '{}',
+  -- Items the officer sent back, and supplied items verified with who verified them.
+  return_items text[] not null default '{}',
+  verified jsonb not null default '{}',
   version int not null default 1
 );
 create unique index one_open_request on applications (vehicle, service)
@@ -112,4 +116,28 @@ create table vacancies (
   opened_at timestamptz not null default now(),
   filled_at timestamptz,
   filled_by uuid references users(id)
+);
+
+-- Read through interfaces in production; held here only for the prototype.
+create table licences (
+  no text primary key,
+  holder_id uuid not null references users(id),
+  kind text not null check (kind in ('learner','driving')),
+  classes text[] not null,
+  issued_at timestamptz not null,
+  valid_until timestamptz not null,
+  address text not null,
+  idp_until timestamptz
+);
+
+create table dealer_stock (
+  chassis text primary key,
+  engine text not null,
+  model text not null,
+  dealer_id uuid not null references users(id),
+  invoice_no text,
+  insurance_until timestamptz,
+  body_built boolean not null,
+  temp_reg_no text unique,
+  temp_until timestamptz
 );

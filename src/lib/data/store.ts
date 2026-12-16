@@ -2,10 +2,12 @@
  * Demo data store. Everything here is synthetic and held in memory, so it
  * resets on restart. Replace with a PostgreSQL adapter (see db/schema.sql).
  */
+import { licenceChecks, type LicenceRecord } from "../domain/licence.ts";
+import { newVehicleChecks, reRegistrationChecks, type NewVehicle, type OtherStateVehicle } from "../domain/registration.ts";
 import { serviceBySlug } from "../domain/reference.ts";
-import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type VehicleRecord } from "../domain/requirements.ts";
+import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type Check, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
-import { RuleError, type Application, type Complaint, type Profile, type Role, type User } from "../domain/types.ts";
+import { RuleError, type Application, type Complaint, type Profile, type Role, type Service, type User } from "../domain/types.ts";
 
 export const DEMO_OFFICE = "TN01";
 
@@ -18,6 +20,14 @@ export interface Store {
   users: User[];
   /** Synthetic stand-in for Aadhaar e-KYC, by user id. */
   aadhaar: Record<string, AadhaarRecord>;
+  /** New vehicles in dealers' stock, from makers' type-approval data. */
+  stock: NewVehicle[];
+  /** Vehicles registered in other states, from the national register. */
+  otherState: OtherStateVehicle[];
+  /** Serial for numbers this office assigns. */
+  serial: number;
+  /** Synthetic stand-in for the driving licence register. */
+  licences: LicenceRecord[];
   /** Synthetic stand-in for the national vehicle register. */
   vehicles: VehicleRecord[];
   applications: Application[];
@@ -73,6 +83,8 @@ export function seed(now = new Date()): Store {
     checks: [],
     request: {},
     escalations: [],
+    returnItems: [],
+    verified: {},
     consents: [],
     version: 1,
     ...over,
@@ -104,6 +116,33 @@ export function seed(now = new Date()): Store {
       // OCI holders resident for 182 days may hold Aadhaar (valid 10 years); this one does.
       oci1: { name: "Demo OCI Holder", careOf: null, address: "7 Harbour View, Chennai 600004" },
     },
+    stock: [
+      { chassis: "MA1SAMPLE0000001", engine: "ENG0001", model: "Sample hatchback, petrol", use: "private", fuel: "petrol", dealerId: "dealer1",
+        invoiceNo: "INV-2026-0451", insuranceUntil: ago(-365), bodyBuilt: true, tempRegNo: null, tempUntil: null },
+      { chassis: "MA1SAMPLE0000002", engine: "ENG0002", model: "Sample electric scooter", use: "private", fuel: "electric", dealerId: "dealer1",
+        invoiceNo: "INV-2026-0452", insuranceUntil: ago(-365), bodyBuilt: true, tempRegNo: null, tempUntil: null },
+      // Not yet sold, so registration is refused until the invoice exists.
+      { chassis: "MA1SAMPLE0000003", engine: "ENG0003", model: "Sample goods carrier chassis", use: "transport", fuel: "diesel", dealerId: "dealer1",
+        invoiceNo: null, insuranceUntil: null, bodyBuilt: false, tempRegNo: null, tempUntil: null },
+    ],
+    otherState: [
+      { regNo: "KA01MN5555", ownerId: "citizen1", model: "Sample sedan, diesel", use: "private", fuel: "diesel", insuranceUntil: ago(-200),
+        pucUntil: ago(-90), financierId: null, noc: { to: "TN", issuedAt: ago(12) } },
+      // Moved here, but the home state has not issued an NOC yet.
+      { regNo: "MH12PQ8888", ownerId: "oci1", model: "Sample SUV, petrol", use: "private", fuel: "petrol", insuranceUntil: ago(-120),
+        pucUntil: ago(-60), financierId: null, noc: null },
+    ],
+    serial: 100,
+    licences: [
+      { no: "TN0120150001234", holderId: "citizen1", kind: "driving", classes: ["LMV", "MCWG"], issuedAt: ago(4000), validUntil: ago(-2000),
+        address: "12 Sample Street, Chennai 600001", idpUntil: null },
+      // Held for 40 days, so the driving test can be booked.
+      { no: "TN01L20260000777", holderId: "citizen2", kind: "learner", classes: ["LMV"], issuedAt: ago(40), validUntil: ago(-140),
+        address: "34 Example Road, Chennai 600002", idpUntil: null },
+      // Expires in three weeks, so renewal can be tried.
+      { no: "TN0120060009876", holderId: "oci1", kind: "driving", classes: ["LMV"], issuedAt: ago(7300), validUntil: ago(-21),
+        address: "7 Harbour View, Chennai 600004", idpUntil: null },
+    ],
     vehicles: [
       // The certificate misspells the owner's name and has an old address, so corrections can be tried.
       vehicle("TN01AB1234", "Petrol car with a bank loan", { financierId: "financier1", ownerName: "Demo Citisen", address: "8 Old Street, Chennai 600005" }),
@@ -165,6 +204,49 @@ export function applicantFacts(person: User): Applicant {
   };
 }
 
+/** Something a person can apply about, as the service page shows it. */
+export interface Subject { id: string; title: string; detail: string; icon: string }
+
+/** What this person can make this request about. */
+export function subjectsFor(service: Service, person: User): Subject[] {
+  const store = db();
+  if (!service.audience.includes(person.role)) return [];
+  if (service.subject === "vehicle") {
+    return store.vehicles.filter((v) => v.ownerId === person.id).map((v) => ({ id: v.regNo, title: v.description, detail: v.regNo, icon: "car" }));
+  }
+  if (service.subject === "new_vehicle") {
+    return store.stock.filter((v) => v.dealerId === person.id).map((v) => ({ id: v.chassis, title: v.model, detail: v.tempRegNo ? `${v.chassis} · temp ${v.tempRegNo}` : v.chassis, icon: "plus" }));
+  }
+  if (service.subject === "other_state") {
+    return store.otherState.filter((v) => v.ownerId === person.id).map((v) => ({ id: v.regNo, title: v.model, detail: v.regNo, icon: "swap" }));
+  }
+  const held = store.licences.filter((l) => l.holderId === person.id);
+  if (service.slug === "learner-licence") return [{ id: `NEW-${person.id.toUpperCase()}`, title: "New licence", detail: held.length ? `You hold ${held.flatMap((l) => l.classes).join(", ")}` : "No licence yet", icon: "plus" }];
+  const want = service.slug === "driving-test" ? "learner" : "driving";
+  return held.filter((l) => l.kind === want).map((l) => ({ id: l.no, title: want === "learner" ? "Learner's licence" : "Driving licence", detail: `${l.no} · ${l.classes.join(", ")}`, icon: "file" }));
+}
+
+/** The register-first checks for one request, before anything is typed. */
+export function checksFor(service: Service, person: User, subject: string, answers: Record<string, string>): { checks: Check[]; lenderId: string | null } {
+  const store = db();
+  if (!subjectsFor(service, person).some((s) => s.id === subject)) {
+    throw new RuleError(service.subject === "vehicle" ? "This vehicle is not registered in your name." : "Not available to you.");
+  }
+  const applicant = applicantFacts(person);
+  if (service.subject === "vehicle") {
+    const v = store.vehicles.find((x) => x.regNo === subject)!;
+    return { checks: requirements(service.slug, v, answers, applicant), lenderId: v.financierId };
+  }
+  if (service.subject === "new_vehicle") {
+    return { checks: newVehicleChecks(service.slug, store.stock.find((x) => x.chassis === subject)!, answers), lenderId: null };
+  }
+  if (service.subject === "other_state") {
+    const v = store.otherState.find((x) => x.regNo === subject)!;
+    return { checks: reRegistrationChecks(v, DEMO_OFFICE.slice(0, 2), answers, applicant), lenderId: v.financierId };
+  }
+  return { checks: licenceChecks(service.slug, store.licences.filter((l) => l.holderId === person.id), answers, applicant), lenderId: null };
+}
+
 export function submitApplication(
   actor: User,
   service: string,
@@ -173,7 +255,9 @@ export function submitApplication(
   references: Record<string, string | undefined> = {},
 ): Application {
   if (actor.role !== "citizen" && actor.role !== "dealer") throw new RuleError("Only applicants can apply.");
-  if (!serviceBySlug(service)) throw new RuleError("Unknown service.");
+  const svc = serviceBySlug(service);
+  if (!svc) throw new RuleError("Unknown service.");
+  if (!svc.audience.includes(actor.role)) throw new RuleError("This service is not open to you.");
   const store = db();
   const open = store.applications.find(
     (a) => a.vehicle === vehicle && a.service === service && (a.status === "in_progress" || a.status === "with_applicant"),
@@ -183,12 +267,11 @@ export function submitApplication(
     if (open.applicantId !== actor.id) throw new RuleError("A request for this vehicle is already open.");
     return open;
   }
-  const record = store.vehicles.find((v) => v.regNo === vehicle && v.ownerId === actor.id);
-  if (!record) throw new RuleError("This vehicle is not registered in your name.");
   const applicant = applicantFacts(actor);
   const chosen = cleanAnswers(service, answers, applicant);
   const request: Record<string, string> = { ...chosen };
-  const checks = requirements(service, record, chosen, applicant).map((c) => {
+  const found = checksFor(svc, actor, vehicle, chosen);
+  const checks = found.checks.map((c) => {
     if (c.status === "blocked") throw new RuleError(`${c.label}: ${c.detail}`);
     if (c.value) request[c.key] = c.value;
     if (c.status !== "upload") return c;
@@ -203,18 +286,21 @@ export function submitApplication(
     const buyer = store.users.find((u) => u.active && u.profile?.mobile === mobile);
     if (!buyer) throw new RuleError("No registered person has that mobile number. Ask the buyer to register first.");
     if (buyer.id === actor.id) throw new RuleError("The buyer cannot be the seller.");
+    if (buyer.profile?.identity === "foreign_resident" && (!buyer.profile.visaUntil || new Date(buyer.profile.visaUntil) < new Date())) {
+      throw new RuleError("The buyer's visa or FRRO registration has expired; they must renew it first.");
+    }
     buyerId = buyer.id;
   }
   const consents: Application["consents"] = checks
     .filter((c) => c.status === "consent")
-    .map((c) => ({ party: c.party!, userId: c.party === "buyer" ? buyerId! : record.financierId ?? "financier1", givenAt: null }));
+    .map((c) => ({ party: c.party!, userId: c.party === "buyer" ? buyerId! : found.lenderId ?? "financier1", givenAt: null }));
   if (store.applications.length >= 5000) throw new RuleError("Demo capacity reached. Restart to reset.");
   const at = new Date().toISOString();
   const created: Application = {
     no: `DEMO-${String(store.applications.length + 1000).padStart(6, "0")}`,
     service, applicantId: actor.id, vehicle, office: DEMO_OFFICE, status: "in_progress",
     stageIndex: 0, assigneeId: null, stageStartedAt: at, submittedAt: at, note: null, outage: null,
-    history: [], checks, request, escalations: [], consents, version: 1,
+    history: [], checks, request, escalations: [], returnItems: [], verified: {}, consents, version: 1,
   };
   store.applications.push(created);
   return created;
@@ -225,6 +311,52 @@ export function saveApplication(next: Application): void {
   store.applications[store.applications.findIndex((a) => a.no === next.no)] = next;
   if (next.status !== "approved") return;
   // Approval changes the register, so the next request starts from the new facts.
+  const buyerId = next.consents.find((c) => c.party === "buyer")?.userId;
+  const buyer = store.users.find((u) => u.id === buyerId);
+  const year = (n: number) => { const d = new Date(); d.setFullYear(d.getFullYear() + n); return d.toISOString(); };
+  const number = (series: string) => `${DEMO_OFFICE}${series}${String(++store.serial).padStart(4, "0")}`;
+  const nv = store.stock.find((x) => x.chassis === next.vehicle);
+  if (next.service === "new-registration" && nv && buyer) {
+    store.vehicles.push({
+      regNo: number("NR"), ownerId: buyer.id, ownerName: buyer.name, fatherName: store.aadhaar[buyer.id]?.careOf?.replace(/^(S|D|W|C)\/O\s*/i, "") ?? "",
+      address: store.aadhaar[buyer.id]?.address ?? buyer.profile?.address ?? "", description: nv.model, use: nv.use, fuel: nv.fuel,
+      registrationUntil: year(15), insuranceUntil: nv.insuranceUntil!, pucUntil: nv.fuel === "electric" ? null : year(1),
+      fitnessUntil: nv.use === "transport" ? year(2) : null, taxUntil: year(15), financierId: null, rentalLicence: null,
+    });
+    store.stock.splice(store.stock.indexOf(nv), 1);
+    return;
+  }
+  if (next.service === "temporary-registration" && nv) {
+    nv.tempRegNo = `${DEMO_OFFICE}T${String(++store.serial).padStart(4, "0")}`;
+    nv.tempUntil = new Date(Date.now() + (next.request.why === "body" ? 182 : 30) * 86_400_000).toISOString();
+    return;
+  }
+  const ov = store.otherState.find((x) => x.regNo === next.vehicle);
+  if (next.service === "re-registration" && ov) {
+    const owner = store.users.find((u) => u.id === ov.ownerId)!;
+    store.vehicles.push({
+      regNo: number("RR"), ownerId: ov.ownerId, ownerName: owner.name, fatherName: "", address: next.request.new_address ?? owner.profile?.address ?? "",
+      description: ov.model, use: ov.use, fuel: ov.fuel, registrationUntil: year(5), insuranceUntil: ov.insuranceUntil, pucUntil: ov.pucUntil,
+      fitnessUntil: null, taxUntil: year(10), financierId: ov.financierId, rentalLicence: null,
+    });
+    store.otherState.splice(store.otherState.indexOf(ov), 1);
+    return;
+  }
+  const applicant = store.users.find((u) => u.id === next.applicantId);
+  if (next.service === "learner-licence" && applicant) {
+    store.licences.push({ no: `${DEMO_OFFICE}L${new Date().getFullYear()}${String(++store.serial).padStart(6, "0")}`, holderId: applicant.id, kind: "learner",
+      classes: [next.request.class ?? "LMV"], issuedAt: new Date().toISOString(), validUntil: new Date(Date.now() + 182 * 86_400_000).toISOString(),
+      address: next.request.new_address ?? "", idpUntil: null });
+    return;
+  }
+  const lic = store.licences.find((l) => l.no === next.vehicle);
+  if (lic) {
+    if (next.service === "driving-test") Object.assign(lic, { kind: "driving", no: lic.no.replace("L", "DL"), issuedAt: new Date().toISOString(), validUntil: year(20) });
+    if (next.service === "dl-renewal") lic.validUntil = year(next.request.over40 === "yes" ? 5 : 10);
+    if (next.service === "dl-address-change" && next.request.new_address) lic.address = next.request.new_address;
+    if (next.service === "international-permit") lic.idpUntil = new Date(Math.min(Date.parse(year(1)), Date.parse(lic.validUntil))).toISOString();
+    return;
+  }
   const v = store.vehicles.find((x) => x.regNo === next.vehicle);
   if (!v) return;
   if (next.service === "transfer-of-ownership") v.ownerId = next.consents.find((c) => c.party === "buyer")?.userId ?? v.ownerId;
@@ -235,6 +367,7 @@ export function saveApplication(next: Application): void {
     if (next.request.field === "father") v.fatherName = next.request.new_value;
     else v.ownerName = next.request.new_value;
   }
+  if (next.service === "no-objection-certificate") v.noc = { to: next.request.to_state ?? "other state", issuedAt: new Date().toISOString() };
   if (next.service === "renewal-of-registration") {
     // Private vehicle registration is renewed for five years (CMVR rule 52).
     const until = new Date(v.registrationUntil);

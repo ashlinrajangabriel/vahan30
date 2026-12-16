@@ -28,11 +28,48 @@ export function respondConsent(app: Application, actor: User, accept: boolean, e
   return { ...app, version, consents, stageStartedAt: done ? now.toISOString() : app.stageStartedAt };
 }
 
+/** Items the applicant supplied, which an officer must verify. */
+export const suppliedItems = (app: Application) => app.checks.filter((c) => c.status === "upload");
+
+/** Could this officer work the current stage, ignoring who has taken it? */
+export function eligible(app: Application, service: Service, actor: User): boolean {
+  if (!actor.active || app.status !== "in_progress" || awaitingConsent(app)) return false;
+  return (
+    actor.role === currentStage(app, service).role &&
+    actor.office === app.office &&
+    actor.id !== app.applicantId &&
+    !app.history.some((h) => h.actorId === actor.id && h.role !== actor.role)
+  );
+}
+
+/** An officer takes the file, so the applicant and supervisors see who has it. */
+export function claim(app: Application, service: Service, actor: User): Application {
+  if (!eligible(app, service, actor)) throw new RuleError("Not allowed for this user.");
+  if (app.assigneeId && app.assigneeId !== actor.id) throw new RuleError("Another officer has this file.");
+  return { ...app, assigneeId: actor.id, version: app.version + 1 };
+}
+
+/** The office head can free a file held by someone who is away. */
+export function release(app: Application, actor: User): Application {
+  if (!actor.active || actor.role !== "rto" || actor.office !== app.office) throw new RuleError("Only the office head can reassign.");
+  return { ...app, assigneeId: null, version: app.version + 1 };
+}
+
+/** The applicant may withdraw any file that is not yet decided. */
+export function withdraw(app: Application, actor: User, expectedVersion: number): Application {
+  if (actor.id !== app.applicantId) throw new RuleError("Only the applicant can withdraw.");
+  if (app.status !== "in_progress" && app.status !== "with_applicant") throw new RuleError("This file is already decided.");
+  if (expectedVersion !== app.version) throw new RuleError("The file changed. Reload and try again.");
+  return { ...app, status: "withdrawn", assigneeId: null, note: "Withdrawn by the applicant", version: app.version + 1,
+    escalations: app.escalations.map((e) => (e.resolvedAt ? e : { ...e, resolvedAt: new Date().toISOString() })) };
+}
+
 export function canAct(app: Application, service: Service, actor: User): boolean {
   if (!actor.active) return false;
   if (app.status === "with_applicant") return actor.id === app.applicantId;
   if (app.status !== "in_progress" || awaitingConsent(app)) return false;
   return (
+    (app.assigneeId === null || app.assigneeId === actor.id) &&
     actor.role === currentStage(app, service).role &&
     actor.office === app.office &&
     actor.id !== app.applicantId &&
@@ -44,7 +81,15 @@ export function transition(
   app: Application,
   service: Service,
   actor: User,
-  input: { action: Action; note?: string; expectedVersion: number },
+  input: {
+    action: Action; note?: string; expectedVersion: number;
+    /** Supplied items the officer checked and found correct. */
+    verified?: string[];
+    /** Supplied items to send back for correction. */
+    items?: string[];
+    /** Corrected values from the applicant, by item. */
+    values?: Record<string, string>;
+  },
   now = new Date(),
 ): Application {
   if (input.expectedVersion !== app.version) throw new RuleError("The file changed. Reload and try again.");
@@ -56,6 +101,16 @@ export function transition(
   if (app.status === "with_applicant") {
     if (input.action !== "resubmit") throw new RuleError("Only resubmission is possible.");
     if (!note) throw new RuleError("Say what you corrected.");
+    const values = input.values ?? {};
+    const missing = app.returnItems.filter((k) => !values[k]?.trim());
+    if (missing.length) throw new RuleError("Give a corrected value for every item asked for.");
+    const fixed = Object.fromEntries(app.returnItems.map((k) => [k, values[k]!.trim().replace(/\s+/g, " ").slice(0, k === "new_address" ? 200 : 60)]));
+    const checks = app.checks.map((c) => (c.key in fixed ? { ...c, detail: `Given: ${fixed[c.key]} (corrected)` } : c));
+    const verified = Object.fromEntries(Object.entries(app.verified).filter(([k]) => !(k in fixed)));
+    base.checks = checks;
+    base.request = { ...app.request, ...fixed };
+    base.verified = verified;
+    base.returnItems = [];
     const reply = {
       role: actor.role, action: "resubmit" as const, actorId: actor.id,
       startedAt: app.stageStartedAt, endedAt: now.toISOString(), breached: false, excused: true,
@@ -67,6 +122,15 @@ export function transition(
   if (input.action !== "forward" && !note) throw new RuleError("A reason is required.");
 
   const stage = currentStage(app, service);
+  const supplied = suppliedItems(app).map((c) => c.key);
+  if (input.action === "forward" && stage.role === "clerk") {
+    const unchecked = supplied.filter((k) => !app.verified[k] && !input.verified?.includes(k));
+    if (unchecked.length) throw new RuleError("Verify every item the applicant supplied before forwarding.");
+  }
+  if (input.action === "forward" && stage.role === "inspector" && !note) throw new RuleError("Record the inspection result.");
+  const items = (input.items ?? []).filter((k) => supplied.includes(k));
+  if (input.action === "return" && supplied.length && !items.length) throw new RuleError("Pick what the applicant must correct.");
+  for (const k of input.verified ?? []) if (supplied.includes(k)) base.verified = { ...base.verified, [k]: actor.id };
   const history = [
     ...app.history,
     {
@@ -82,7 +146,7 @@ export function transition(
   base.outage = null;
   base.escalations = resolveEscalations(app, now);
 
-  if (input.action === "return") return { ...base, history, status: "with_applicant", assigneeId: null };
+  if (input.action === "return") return { ...base, history, status: "with_applicant", assigneeId: null, returnItems: items };
   if (input.action === "reject") return { ...base, history, status: "rejected", assigneeId: null };
 
   const next = app.stageIndex + 1;

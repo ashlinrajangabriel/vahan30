@@ -9,7 +9,7 @@ import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/referen
 import { escalate, respond } from "../lib/domain/escalation.ts";
 import { QUESTIONS } from "../lib/domain/requirements.ts";
 import { RuleError, type Role, type User } from "../lib/domain/types.ts";
-import { markOutage, respondConsent, transition, type Action } from "../lib/domain/workflow.ts";
+import { claim, markOutage, withdraw, release, respondConsent, transition, type Action } from "../lib/domain/workflow.ts";
 import { DEFAULT_LOCALE, isLocale } from "../lib/i18n/index.ts";
 import { demoMode, issueSession, SESSION_COOKIE, SESSION_SECONDS } from "../lib/security/session.ts";
 import { currentUser } from "../lib/session-user.ts";
@@ -34,7 +34,7 @@ async function run(form: FormData, back: string, work: (actor: User) => string |
 }
 
 const landing = (role: Role) =>
-  role === "citizen" || role === "dealer" ? "/track" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
+  role === "citizen" ? "/track" : role === "dealer" ? "/services?category=new" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
 
 export async function switchUser(form: FormData) {
   const locale = localeOf(form);
@@ -61,8 +61,10 @@ export async function apply(form: FormData) {
   const slug = field(form, "service");
   if (!serviceBySlug(slug)) redirect(`/${localeOf(form)}/services`);
   await run(form, `/services/${slug}`, (actor) => {
-    const vehicle = normaliseVehicle(field(form, "vehicle"));
-    if (!vehicle) throw new RuleError("Choose one of your vehicles.");
+    // A registration number, chassis number or licence number; ownership is checked against the records.
+    const raw = field(form, "vehicle").toUpperCase();
+    const vehicle = serviceBySlug(slug)!.subject === "vehicle" ? normaliseVehicle(raw) : /^[A-Z0-9-]{4,24}$/.test(raw) ? raw : null;
+    if (!vehicle) throw new RuleError("Choose what this request is about.");
     const answers = Object.fromEntries((QUESTIONS[slug] ?? []).map((q) => [q.name, field(form, q.name)]));
     const references = Object.fromEntries([...form.keys()].filter((k) => k.startsWith("ref_")).map((k) => [k.slice(4), field(form, k)]));
     return `/track?no=${submitApplication(actor, slug, vehicle, answers, references).no}`;
@@ -70,16 +72,31 @@ export async function apply(form: FormData) {
 }
 
 export async function act(form: FormData) {
-  const back = field(form, "from") === "track" ? `/track?no=${encodeURIComponent(field(form, "no"))}` : "/workbench";
+  const no = field(form, "no");
+  const from = field(form, "from");
+  const back = from === "track" ? `/track?no=${encodeURIComponent(no)}` : from === "review" ? `/workbench/${encodeURIComponent(no)}` : "/workbench";
   await run(form, back, (actor) => {
-    const app = db().applications.find((a) => a.no === field(form, "no"));
+    const app = db().applications.find((a) => a.no === no);
     const service = app && serviceBySlug(app.service);
     if (!app || !service) throw new RuleError("Application not found.");
     const action = field(form, "action");
     const expectedVersion = Number(field(form, "version"));
-    saveApplication(action === "outage"
-      ? markOutage(app, actor, field(form, "note"), expectedVersion)
-      : transition(app, service, actor, { action: action as Action, note: field(form, "note"), expectedVersion }));
+    if (expectedVersion !== app.version) throw new RuleError("The file changed. Reload and try again.");
+    if (action === "outage") return void saveApplication(markOutage(app, actor, field(form, "note"), expectedVersion));
+    if (action === "withdraw") return void saveApplication(withdraw(app, actor, expectedVersion));
+    if (action === "claim") return void saveApplication(claim(app, service, actor));
+    if (action === "release") return void saveApplication(release(app, actor));
+    // Each supplied item is marked correct or "needs correction" on the review page.
+    const marks = app.checks.filter((c) => c.status === "upload").map((c) => [c.key, field(form, `item_${c.key}`)] as const);
+    const values = Object.fromEntries(app.returnItems.map((k) => [k, field(form, `val_${k}`)]));
+    saveApplication(transition(app, service, actor, {
+      action: action as Action, note: field(form, "note"), expectedVersion,
+      verified: marks.filter(([, m]) => m === "ok").map(([k]) => k),
+      items: marks.filter(([, m]) => m === "fix").map(([k]) => k),
+      values,
+    }));
+    // After acting, officers go back to their queue.
+    if (from === "review" && action !== "claim") return "/workbench";
   });
 }
 

@@ -76,6 +76,11 @@ state Right to Public Services Acts. See the escalation rules in the [PRD](03-pr
 - Complaints can be raised before any officer has acted; findings are recorded and shown to the applicant.
 - Officers can see their own figures and file a written reply.
 - A vacancy can be filled.
+- Officers review each file on one page, verify each supplied item and return only what needs correcting.
+- Officers take files by name, so the escalation and the applicant see who has it; the office head can free a file.
+- Applicants can withdraw an undecided file.
+- Each persona sees only its own menu and services.
+- New, temporary and other-state registration, and licence services, run through the same rules.
 
 ### Still open
 
@@ -84,8 +89,8 @@ state Right to Public Services Acts. See the escalation rules in the [PRD](03-pr
 - No notifications; alert preferences are saved but nothing is sent.
 - Improvement plan check-ins at 30, 60 and 90 days are not recorded.
 - The appeal is decided by the same role that issued the order; a separate appellate authority is needed.
-- No work reassignment to a named officer; files sit in a role queue, so escalation names the desk, not a person.
 - Escalation is not yet counted in performance figures or linked to Right to Public Services penalties.
 - Approval updates the owner and lender on the sample register; no certificate is issued.
 - Police, insurer, PUC, lender and Aadhaar links are simulated; document upload takes a reference only.
 - Transfer by succession or auction is not covered.
+- Licence register is a sample; test slots and licence card printing are not modelled.

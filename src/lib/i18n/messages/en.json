@@ -192,5 +192,20 @@
  "idForeign": "Visa and FRRO checked (simulated)",
  "visaUntil": "visa until",
  "srcOci": "OCI record (Ministry of Home Affairs)",
- "srcFrro": "Visa and FRRO record"
+ "srcFrro": "Visa and FRRO record",
+ "correct": "Correct",
+ "withdraw": "Withdraw application",
+ "st_withdrawn": "withdrawn",
+ "dealerOnly": "Only dealers can apply for this.",
+ "citizenOnly": "This service is for vehicle owners and licence holders.",
+ "stepLicence": "Your licence",
+ "stepStock": "Vehicle from your stock",
+ "nothingEligible": "Nothing on record qualifies for this request yet.",
+ "catNew": "New registration",
+ "catLicence": "Driving licence",
+ "licenceNav": "Licence",
+ "queue": "Work queue",
+ "myApplications": "My applications",
+ "dealerDesk": "Dealer desk",
+ "confirmations": "Confirmations"
 }

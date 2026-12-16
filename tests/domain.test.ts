@@ -3,11 +3,12 @@ import { test } from "node:test";
 import { applicantFacts, db, saveApplication, seed, submitApplication } from "../src/lib/data/store.ts";
 import { cleanAnswers, questionsFor, requirements } from "../src/lib/domain/requirements.ts";
 import { canDrive, checkRental, statePolicy } from "../src/lib/domain/visitor.ts";
+import * as licenceRules from "../src/lib/domain/licence.ts";
 import { canRespond, escalate, escalationBlock, levelOf, respond } from "../src/lib/domain/escalation.ts";
 import { advanceCase, assess, type PerformanceCase } from "../src/lib/domain/performance.ts";
 import { normaliseVehicle, officesByState, SERVICES, STATES } from "../src/lib/domain/reference.ts";
 import { addWorkingDays, slaState } from "../src/lib/domain/sla.ts";
-import { canAct, markOutage, respondConsent, timeline, transition } from "../src/lib/domain/workflow.ts";
+import { canAct, claim, markOutage, respondConsent, timeline, transition, withdraw } from "../src/lib/domain/workflow.ts";
 
 const at = (s: string) => new Date(s);
 const kycOf = (a: { name: string; careOf: string | null; address: string }) => ({ kind: "aadhaar" as const, aadhaar: a, visaUntil: null });
@@ -131,7 +132,7 @@ test("staff wait for the lender and buyer, then the register is updated", () => 
   app = respondConsent(app, user("financier1"), true, app.version);
   assert.equal(canAct(app, service, user("clerk1")), false);
   app = respondConsent(app, user("citizen2"), true, app.version);
-  app = transition(app, service, user("clerk1"), { action: "forward", expectedVersion: app.version });
+  app = transition(app, service, user("clerk1"), { action: "forward", expectedVersion: app.version, verified: ["buyer_mobile"] });
   app = transition(app, service, user("approver1"), { action: "forward", expectedVersion: app.version });
   saveApplication(app);
   assert.equal(db().vehicles.find((v) => v.regNo === "TN01AB1234")!.ownerId, "citizen2");
@@ -164,7 +165,17 @@ test("Aadhaar supplies corrected names and addresses without documents", () => {
   const app = submitApplication(user("citizen1"), "change-of-address", "TN01EV2025", { aadhaar: "no" },
     { new_address: "99 Lake View, Chennai 600020", address: "RENT-123" });
   const service = SERVICES.find((s) => s.slug === app.service)!;
-  let done = transition(app, service, user("clerk1"), { action: "forward", expectedVersion: app.version });
+  // AC-REV-1: the clerk must verify what the applicant supplied.
+  assert.throws(() => transition(app, service, user("clerk1"), { action: "forward", expectedVersion: app.version }), /Verify every item/);
+  // AC-REV-2: a return names the items to correct; the applicant fixes only those.
+  assert.throws(() => transition(app, service, user("clerk1"), { action: "return", note: "x", expectedVersion: app.version }), /Pick what/);
+  let back = transition(app, service, user("clerk1"), { action: "return", note: "Proof number unreadable", items: ["address"], verified: ["new_address"], expectedVersion: app.version });
+  assert.deepEqual(back.returnItems, ["address"]);
+  assert.throws(() => transition(back, service, user("citizen1"), { action: "resubmit", note: "fixed", expectedVersion: back.version }), /corrected value/);
+  back = transition(back, service, user("citizen1"), { action: "resubmit", note: "fixed", values: { address: "RENT-456" }, expectedVersion: back.version });
+  assert.equal(back.request.address, "RENT-456");
+  assert.deepEqual(Object.keys(back.verified), ["new_address"]);
+  let done = transition(back, service, user("clerk1"), { action: "forward", expectedVersion: back.version, verified: ["address"] });
   done = transition(done, service, user("approver1"), { action: "forward", expectedVersion: done.version });
   saveApplication(done);
   assert.equal(car.address, "99 Lake View, Chennai 600020");
@@ -197,7 +208,8 @@ test("loans, renewals, refusals and no-op requests follow the published criteria
     const service = SERVICES.find((s) => s.slug === app.service)!;
     for (const id of ["clerk1", "inspector1", "approver1"]) {
       if (app.status === "in_progress" && canAct(app, service, user(id))) {
-        app = transition(app, service, user(id), { action: "forward", expectedVersion: app.version });
+        const verified = app.checks.filter((c) => c.status === "upload").map((c) => c.key);
+        app = transition(app, service, user(id), { action: "forward", expectedVersion: app.version, verified, note: id === "inspector1" ? "Vehicle passed" : undefined });
       }
     }
     saveApplication(app);
@@ -275,4 +287,67 @@ test("visitors can check their licence and a rental vehicle, with state rules ap
   assert.equal(checkRental(car, { selfDriveRental: "not_allowed", note: "" }, now).verdict, "stop");
   assert.equal(checkRental(car, statePolicy("KL"), now).verdict, "warn");
   assert.equal(statePolicy("TN").selfDriveRental, "allowed");
+});
+
+test("officers take files; applicants can withdraw; personas apply only for their own services", () => {
+  const app = db().applications.find((a) => a.no === "DEMO-000001")!;
+  const service = SERVICES.find((s) => s.slug === app.service)!;
+  const taken = claim(app, service, user("clerk1"));
+  assert.equal(taken.assigneeId, "clerk1");
+  assert.equal(canAct(taken, service, user("clerk2")), false, "AC-REV-3: a taken file is worked only by its officer");
+  assert.throws(() => claim(taken, service, user("clerk2")), /Another officer/);
+  assert.throws(() => withdraw(taken, user("citizen2"), taken.version), /Only the applicant/);
+  assert.equal(withdraw(taken, user(app.applicantId), taken.version).status, "withdrawn");
+  assert.throws(() => submitApplication(user("citizen1"), "new-registration", "MA1SAMPLE0000001"), /not open to you/);
+  assert.throws(() => submitApplication(user("dealer1"), "learner-licence", "NEW-DEALER1"), /not open to you/);
+});
+
+test("new, temporary and other-state registration assign numbers on approval", () => {
+  const run = (app: ReturnType<typeof submitApplication>) => {
+    const service = SERVICES.find((s) => s.slug === app.service)!;
+    for (const c of app.consents) app = respondConsent(app, user(c.userId), true, app.version);
+    for (const id of ["clerk1", "inspector1", "approver1"]) {
+      if (app.status === "in_progress" && canAct(app, service, user(id))) {
+        app = transition(app, service, user(id), { action: "forward", expectedVersion: app.version,
+          verified: app.checks.filter((c) => c.status === "upload").map((c) => c.key), note: id === "inspector1" ? "Numbers match" : undefined });
+      }
+    }
+    saveApplication(app);
+    return app;
+  };
+  // AC-NEW-1: no invoice, no registration.
+  assert.throws(() => submitApplication(user("dealer1"), "new-registration", "MA1SAMPLE0000003", {}, { buyer_mobile: "9000000002" }), /invoice/);
+  run(submitApplication(user("dealer1"), "temporary-registration", "MA1SAMPLE0000002", { why: "other_state" }, { buyer_mobile: "9000000002" }));
+  assert.match(db().stock.find((v) => v.chassis === "MA1SAMPLE0000002")!.tempRegNo!, /^TN01T/);
+  run(submitApplication(user("dealer1"), "new-registration", "MA1SAMPLE0000001", {}, { buyer_mobile: "9000000002" }));
+  const fresh = db().vehicles.find((v) => v.description === "Sample hatchback, petrol")!;
+  assert.equal(fresh.ownerId, "citizen2");
+  assert.ok(!db().stock.some((v) => v.chassis === "MA1SAMPLE0000001"));
+  // AC-RR-1: re-registration needs the other state's NOC; with it the vehicle gets a local number.
+  assert.throws(() => submitApplication(user("oci1"), "re-registration", "MH12PQ8888", { aadhaar: "yes" }), /No-objection/);
+  run(submitApplication(user("citizen1"), "re-registration", "KA01MN5555", { aadhaar: "yes" }));
+  assert.ok(db().vehicles.some((v) => v.ownerId === "citizen1" && v.description === "Sample sedan, diesel" && v.regNo.startsWith("TN01RR")));
+});
+
+test("licence services follow the waiting period, age and Aadhaar rules", () => {
+  // AC-DL-1: the driving test opens 30 days after the learner's licence.
+  const lic = db().licences.find((l) => l.holderId === "citizen2")!;
+  const early = { ...lic, issuedAt: new Date(Date.now() - 10 * 86_400_000).toISOString() };
+  const svc = SERVICES.find((s) => s.slug === "driving-test")!;
+  assert.ok(svc);
+  const { licenceChecks } = licenceRules;
+  assert.equal(licenceChecks("driving-test", [early], { school: "no" }, applicantFacts(user("citizen2")))[0]!.status, "blocked");
+  assert.equal(licenceChecks("driving-test", [lic], { school: "yes" }, applicantFacts(user("citizen2"))).find((c) => c.key === "test")!.status, "not_needed");
+  // AC-DL-2: without Aadhaar the rules test is at the office.
+  assert.equal(licenceChecks("learner-licence", [], { class: "LMV", aadhaar: "no" }, applicantFacts(user("foreign1"))).find((c) => c.key === "test")!.status, "visit");
+  // AC-DL-3: medical certificate only from 40.
+  const oci = db().licences.filter((l) => l.holderId === "oci1");
+  assert.equal(licenceChecks("dl-renewal", oci, { over40: "yes" }, applicantFacts(user("oci1"))).find((c) => c.key === "medical")!.status, "upload");
+  assert.equal(licenceChecks("dl-renewal", oci, { over40: "no" }, applicantFacts(user("oci1"))).find((c) => c.key === "medical")!.status, "not_needed");
+  // AC-INT-9: a buyer whose visa has expired cannot be named.
+  const buyer = db().users.find((u) => u.id === "foreign1")!;
+  const visa = buyer.profile!.visaUntil;
+  buyer.profile!.visaUntil = "2020-01-01T00:00:00Z";
+  assert.throws(() => submitApplication(user("oci1"), "transfer-of-ownership", "TN01OC3030", {}, { buyer_mobile: buyer.profile!.mobile }), /visa/);
+  buyer.profile!.visaUntil = visa;
 });
