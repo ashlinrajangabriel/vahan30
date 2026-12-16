@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { db, fillVacancy, findUser, offboard, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
+import { escalate, respond } from "../lib/domain/escalation.ts";
 import { QUESTIONS } from "../lib/domain/requirements.ts";
 import { RuleError, type Role, type User } from "../lib/domain/types.ts";
 import { markOutage, respondConsent, transition, type Action } from "../lib/domain/workflow.ts";
@@ -96,6 +97,25 @@ export async function endAllSessions(form: FormData) {
   (await cookies()).delete(SESSION_COOKIE);
   revalidatePath(`/${localeOf(form)}`, "layout");
   redirect(`/${localeOf(form)}`);
+}
+
+export async function escalateFile(form: FormData) {
+  const no = field(form, "no");
+  await run(form, `/track?no=${encodeURIComponent(no)}`, (actor) => {
+    const app = db().applications.find((a) => a.no === no);
+    const service = app && serviceBySlug(app.service);
+    if (!app || !service) throw new RuleError("Application not found.");
+    saveApplication(escalate(app, service, actor));
+  });
+}
+
+export async function respondEscalation(form: FormData) {
+  const back = field(form, "from") === "workbench" ? "/workbench" : "/admin";
+  await run(form, back, (actor) => {
+    const app = db().applications.find((a) => a.no === field(form, "no"));
+    if (!app) throw new RuleError("Application not found.");
+    saveApplication(respond(app, actor, field(form, "note")));
+  });
 }
 
 export async function consent(form: FormData) {

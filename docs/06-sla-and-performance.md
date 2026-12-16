@@ -36,3 +36,15 @@ Safeguards:
 - The person who opens a case cannot issue the final order.
 - Offboarding is blocked until the appeal period has passed.
 - Government employees are covered by constitutional protections and service rules (for the Union, Article 311 and the CCS (CCA) Rules; states have equivalents). The department's legal wing must map these steps to the applicable rules before use. Contract staff follow their contract terms.
+
+## Citizen escalation
+
+| Level | Holder | Time to act |
+| --- | --- | --- |
+| 1 | Office head (RTO) of the file's office | 2 working days |
+| 2 | Transport Commissioner | 2 working days |
+| 3 | Grievance and vigilance cell | Until resolved |
+
+Available to the applicant only after the stage's due date. Actions recorded at
+each level are shown to the applicant. The escalation closes only when the file
+moves. Code: [escalation.ts](../src/lib/domain/escalation.ts).

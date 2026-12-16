@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { db, saveApplication, seed, submitApplication } from "../src/lib/data/store.ts";
 import { requirements } from "../src/lib/domain/requirements.ts";
+import { canRespond, escalate, escalationBlock, levelOf, respond } from "../src/lib/domain/escalation.ts";
 import { advanceCase, assess, type PerformanceCase } from "../src/lib/domain/performance.ts";
 import { normaliseVehicle, officesByState, SERVICES, STATES } from "../src/lib/domain/reference.ts";
 import { addWorkingDays, slaState } from "../src/lib/domain/sla.ts";
@@ -119,7 +120,9 @@ test("staff wait for the lender and buyer, then the register is updated", () => 
   assert.throws(() => submitApplication(user("citizen2"), "duplicate-rc", "TN01AB1234"), /not registered in your name/);
   assert.throws(() => submitApplication(user("citizen1"), "duplicate-rc", "TN01AB1234", { reason: "lost" }), /required/);
 
-  let app = submitApplication(user("citizen1"), "transfer-of-ownership", "TN01AB1234");
+  assert.throws(() => submitApplication(user("citizen1"), "transfer-of-ownership", "TN01AB1234", {}, { buyer_mobile: "9999999999" }), /No registered person/);
+  let app = submitApplication(user("citizen1"), "transfer-of-ownership", "TN01AB1234", {}, { buyer_mobile: "+91 90000 00002" });
+  assert.equal(app.consents.find((c) => c.party === "buyer")!.userId, "citizen2");
   const service = SERVICES.find((s) => s.slug === app.service)!;
   assert.equal(canAct(app, service, user("clerk1")), false);
   assert.throws(() => respondConsent(app, user("clerk1"), true, app.version), /Nothing is waiting/);
@@ -138,6 +141,94 @@ test("the timeline shows done, current and estimated stages", () => {
   const steps = timeline(app, service);
   assert.deepEqual(steps.map((s) => s.state), ["done", "now", "todo", "todo", "todo"]);
   assert.ok(steps[2]!.at! > steps[1]!.at!);
+  const late = timeline({ ...app, stageStartedAt: "2026-01-05T04:00:00Z" }, service, new Date("2026-03-02T04:00:00Z"));
+  assert.ok(late.at(-1)!.at! > new Date("2026-03-02T04:00:00Z"), "estimates never fall in the past");
   const done = timeline({ ...app, status: "approved", history: [] }, service);
   assert.ok(done.every((s) => s.state === "done"));
+});
+
+test("Aadhaar supplies corrected names and addresses without documents", () => {
+  const car = db().vehicles.find((v) => v.regNo === "TN01EV2025")!;
+  const kyc = { name: "Demo Citizen", careOf: "S/O Demo Parent Senior", address: "1 New Road, Chennai 600010" };
+  const named = (answers: Record<string, string>, k: { name: string; careOf: string | null; address: string } = kyc) => requirements("name-correction", { ...car, ownerName: "Demo Citisen" }, answers, k);
+  const fixName = named({ field: "name", aadhaar: "yes" });
+  assert.equal(fixName[1]!.status, "on_record");
+  assert.equal(fixName[1]!.value, "Demo Citizen");
+  assert.equal(named({ field: "father", aadhaar: "yes" })[1]!.value, "Demo Parent Senior");
+  // No care-of on Aadhaar: the applicant types the name and gives proof.
+  assert.deepEqual(named({ field: "father", aadhaar: "yes" }, { ...kyc, careOf: null }).map((c) => c.status), ["on_record", "upload", "upload"]);
+  assert.equal(requirements("name-correction", car, { field: "name", aadhaar: "yes" }, kyc)[1]!.status, "blocked");
+
+  const app = submitApplication(user("citizen1"), "change-of-address", "TN01EV2025", { aadhaar: "no" },
+    { new_address: "99 Lake View, Chennai 600020", address: "RENT-123" });
+  const service = SERVICES.find((s) => s.slug === app.service)!;
+  let done = transition(app, service, user("clerk1"), { action: "forward", expectedVersion: app.version });
+  done = transition(done, service, user("approver1"), { action: "forward", expectedVersion: done.version });
+  saveApplication(done);
+  assert.equal(car.address, "99 Lake View, Chennai 600020");
+});
+
+test("a late file can be escalated and climbs until it moves", () => {
+  const app = db().applications.find((a) => a.no === "DEMO-000003")!;
+  const service = SERVICES.find((s) => s.slug === app.service)!;
+  const start = new Date("2026-12-14T04:00:00Z");
+  const fresh = { ...app, stageStartedAt: start.toISOString(), escalations: [] };
+  assert.match(escalationBlock(fresh, service, user("citizen1"), start)!, /not passed/);
+  const late = new Date("2026-12-17T04:00:00Z");
+  assert.match(escalationBlock(fresh, service, user("citizen2"), late)!, /applicant/);
+  const raised = escalate(fresh, service, user("citizen1"), late);
+  const e = raised.escalations[0]!;
+  assert.equal(levelOf(e, late).level, 0);
+  assert.equal(levelOf(e, new Date("2026-12-21T05:00:00Z")).level, 1);
+  assert.equal(levelOf(e, new Date("2027-01-05T05:00:00Z")).level, 2);
+  assert.equal(levelOf(e, new Date("2027-01-05T05:00:00Z")).nextAt, null);
+  assert.equal(canRespond(raised, user("admin1"), late), false);
+  const answered = respond(raised, user("rto1"), "Clerk told to clear today", late);
+  assert.equal(answered.escalations[0]!.responses.length, 1);
+  const moved = transition(answered, service, user("clerk1"), { action: "forward", expectedVersion: answered.version }, late);
+  assert.ok(moved.escalations[0]!.resolvedAt);
+});
+
+test("loans, renewals, refusals and no-op requests follow the published criteria", () => {
+  const approve = (no: string) => {
+    let app = db().applications.find((a) => a.no === no)!;
+    const service = SERVICES.find((s) => s.slug === app.service)!;
+    for (const id of ["clerk1", "inspector1", "approver1"]) {
+      if (app.status === "in_progress" && canAct(app, service, user(id))) {
+        app = transition(app, service, user(id), { action: "forward", expectedVersion: app.version });
+      }
+    }
+    saveApplication(app);
+    return app;
+  };
+  const scooter = () => db().vehicles.find((v) => v.regNo === "TN01EV2025")!;
+
+  // AC-TRF-1: the seller cannot name themselves as buyer.
+  assert.throws(() => submitApplication(user("citizen1"), "transfer-of-ownership", "TN01EV2025", {}, { buyer_mobile: "9000000001" }), /cannot be the seller/);
+
+  // AC-HYP-1/2: no lender confirmation, no staff action; approval records the loan.
+  let loan = submitApplication(user("citizen1"), "add-hypothecation", "TN01EV2025");
+  const hyp = SERVICES.find((s) => s.slug === "add-hypothecation")!;
+  assert.equal(canAct(loan, hyp, user("clerk1")), false);
+  loan = respondConsent(loan, user("financier1"), true, loan.version);
+  saveApplication(loan);
+  approve(loan.no);
+  assert.equal(scooter().financierId, "financier1");
+  assert.equal(requirements("add-hypothecation", scooter(), {}).find((c) => c.key === "lender")!.status, "blocked");
+
+  // AC-C3: a refusal closes the request.
+  const removal = submitApplication(user("citizen1"), "remove-hypothecation", "TN01EV2025");
+  const refused = respondConsent(removal, user("financier1"), false, removal.version);
+  assert.equal(refused.status, "rejected");
+  assert.match(refused.note!, /lender/);
+
+  // AC-REN-2/3: transport vehicles are sent to fitness; private renewal adds five years.
+  assert.equal(requirements("renewal-of-registration", db().vehicles.find((v) => v.regNo === "TN01TR5678")!, {}).find((c) => c.key === "use")!.status, "blocked");
+  const before = new Date(scooter().registrationUntil).getFullYear();
+  approve(submitApplication(user("citizen1"), "renewal-of-registration", "TN01EV2025").no);
+  assert.equal(new Date(scooter().registrationUntil).getFullYear(), before + 5);
+
+  // AC-ADR-2: an address already on the certificate is not a change.
+  const same = { name: "Demo Citizen", careOf: null, address: scooter().address };
+  assert.equal(requirements("change-of-address", scooter(), { aadhaar: "yes" }, same).find((c) => c.key === "new_address")!.status, "blocked");
 });

@@ -3,7 +3,7 @@
  * resets on restart. Replace with a PostgreSQL adapter (see db/schema.sql).
  */
 import { serviceBySlug } from "../domain/reference.ts";
-import { cleanAnswers, requirements, type VehicleRecord } from "../domain/requirements.ts";
+import { cleanAnswers, requirements, type AadhaarRecord, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
 import { RuleError, type Application, type Complaint, type Profile, type Role, type User } from "../domain/types.ts";
 
@@ -16,6 +16,8 @@ export interface Vacancy {
 
 export interface Store {
   users: User[];
+  /** Synthetic stand-in for Aadhaar e-KYC, by user id. */
+  aadhaar: Record<string, AadhaarRecord>;
   /** Synthetic stand-in for the national vehicle register. */
   vehicles: VehicleRecord[];
   applications: Application[];
@@ -65,6 +67,8 @@ export function seed(now = new Date()): Store {
     outage: null,
     history: [],
     checks: [],
+    request: {},
+    escalations: [],
     consents: [],
     version: 1,
     ...over,
@@ -81,23 +85,34 @@ export function seed(now = new Date()): Store {
     );
 
   const vehicle = (regNo: string, description: string, over: Partial<VehicleRecord> = {}): VehicleRecord => ({
-    regNo, description, ownerId: "citizen1", use: "private", fuel: "petrol",
+    regNo, description, ownerId: "citizen1", ownerName: "Demo Citizen", fatherName: "Demo Parent",
+    address: "12 Sample Street, Chennai 600001", use: "private", fuel: "petrol",
     registrationUntil: ago(-400), insuranceUntil: ago(-200), pucUntil: ago(-90), fitnessUntil: null,
     taxUntil: ago(-400), financierId: null, ...over,
   });
 
   return {
     users,
+    aadhaar: {
+      citizen1: { name: "Demo Citizen", careOf: "S/O Demo Parent Senior", address: "12 Sample Street, Chennai 600001" },
+      citizen2: { name: "Demo Buyer", careOf: null, address: "34 Example Road, Chennai 600002" },
+      dealer1: { name: "Demo Dealer", careOf: null, address: "56 Showroom Lane, Chennai 600003" },
+    },
     vehicles: [
-      vehicle("TN01AB1234", "Petrol car with a bank loan", { financierId: "financier1" }),
+      // The certificate misspells the owner's name and has an old address, so corrections can be tried.
+      vehicle("TN01AB1234", "Petrol car with a bank loan", { financierId: "financier1", ownerName: "Demo Citisen", address: "8 Old Street, Chennai 600005" }),
       vehicle("TN01EV2025", "Electric scooter", { fuel: "electric", pucUntil: null }),
       vehicle("TN01TR5678", "Diesel goods vehicle", { use: "transport", fuel: "diesel", fitnessUntil: ago(-300) }),
       vehicle("TN01CD4321", "Petrol motorcycle, PUC expired", { pucUntil: ago(10) }),
-      vehicle("TN01DL7777", "Dealer's CNG car", { ownerId: "dealer1", fuel: "cng" }),
+      vehicle("TN01DL7777", "Dealer's CNG car", { ownerId: "dealer1", ownerName: "Demo Dealer", fuel: "cng" }),
     ],
     applications: [
-      app(1, "change-of-address"),
-      app(2, "transfer-of-ownership", { stageStartedAt: ago(6), submittedAt: ago(6) }),
+      // Past its time limit but not yet escalated, so the applicant can try the button.
+      app(1, "change-of-address", { stageStartedAt: ago(5), submittedAt: ago(5) }),
+      // Late and escalated by the applicant four days ago, so the climb can be seen.
+      app(2, "transfer-of-ownership", { stageStartedAt: ago(8), submittedAt: ago(8),
+        escalations: [{ raisedAt: ago(4), raisedBy: "citizen1", stageIndex: 0, resolvedAt: null,
+          responses: [{ at: ago(3), by: "rto1", level: 0, note: "Asked the clerk desk to clear it today." }] }] }),
       app(3, "renewal-of-registration"),
       ...closed(100, 24, "clerk1", 1),
       ...closed(200, 24, "clerk2", 11),
@@ -123,8 +138,8 @@ export function seed(now = new Date()): Store {
   };
 }
 
-const holder = globalThis as unknown as { __vahanStore2?: Store };
-export const db = (): Store => (holder.__vahanStore2 ??= seed());
+const holder = globalThis as unknown as { __vahanStore4?: Store };
+export const db = (): Store => (holder.__vahanStore4 ??= seed());
 
 export const findUser = (id: string | null | undefined) => db().users.find((u) => u.id === id && u.active);
 
@@ -148,23 +163,35 @@ export function submitApplication(
   }
   const record = store.vehicles.find((v) => v.regNo === vehicle && v.ownerId === actor.id);
   if (!record) throw new RuleError("This vehicle is not registered in your name.");
-  const checks = requirements(service, record, cleanAnswers(service, answers)).map((c) => {
+  const chosen = cleanAnswers(service, answers);
+  const request: Record<string, string> = { ...chosen };
+  const checks = requirements(service, record, chosen, store.aadhaar[actor.id] ?? null).map((c) => {
     if (c.status === "blocked") throw new RuleError(`${c.label}: ${c.detail}`);
+    if (c.value) request[c.key] = c.value;
     if (c.status !== "upload") return c;
-    const reference = references[c.key]?.trim().slice(0, 60);
-    if (!reference) throw new RuleError(`${c.label} is required.`);
-    return { ...c, detail: `Given: ${reference}` };
+    const given = references[c.key]?.trim().replace(/\s+/g, " ").slice(0, c.key === "new_address" ? 200 : 60);
+    if (!given) throw new RuleError(`${c.label} is required.`);
+    request[c.key] = given;
+    return { ...c, detail: `Given: ${given}` };
   });
+  let buyerId: string | null = null;
+  if (request.buyer_mobile) {
+    const mobile = request.buyer_mobile.replace(/[\s-]/g, "").replace(/^(\+91|0)/, "");
+    const buyer = store.users.find((u) => u.active && u.profile?.mobile === mobile);
+    if (!buyer) throw new RuleError("No registered person has that mobile number. Ask the buyer to register first.");
+    if (buyer.id === actor.id) throw new RuleError("The buyer cannot be the seller.");
+    buyerId = buyer.id;
+  }
   const consents: Application["consents"] = checks
     .filter((c) => c.status === "consent")
-    .map((c) => ({ party: c.party!, userId: c.party === "buyer" ? "citizen2" : record.financierId ?? "financier1", givenAt: null }));
+    .map((c) => ({ party: c.party!, userId: c.party === "buyer" ? buyerId! : record.financierId ?? "financier1", givenAt: null }));
   if (store.applications.length >= 5000) throw new RuleError("Demo capacity reached. Restart to reset.");
   const at = new Date().toISOString();
   const created: Application = {
     no: `DEMO-${String(store.applications.length + 1000).padStart(6, "0")}`,
     service, applicantId: actor.id, vehicle, office: DEMO_OFFICE, status: "in_progress",
     stageIndex: 0, assigneeId: null, stageStartedAt: at, submittedAt: at, note: null, outage: null,
-    history: [], checks, consents, version: 1,
+    history: [], checks, request, escalations: [], consents, version: 1,
   };
   store.applications.push(created);
   return created;
@@ -180,6 +207,17 @@ export function saveApplication(next: Application): void {
   if (next.service === "transfer-of-ownership") v.ownerId = next.consents.find((c) => c.party === "buyer")?.userId ?? v.ownerId;
   if (next.service === "add-hypothecation") v.financierId = next.consents.find((c) => c.party === "financier")?.userId ?? v.financierId;
   if (next.service === "remove-hypothecation") v.financierId = null;
+  if (next.service === "change-of-address" && next.request.new_address) v.address = next.request.new_address;
+  if (next.service === "name-correction" && next.request.new_value) {
+    if (next.request.field === "father") v.fatherName = next.request.new_value;
+    else v.ownerName = next.request.new_value;
+  }
+  if (next.service === "renewal-of-registration") {
+    // Private vehicle registration is renewed for five years (CMVR rule 52).
+    const until = new Date(v.registrationUntil);
+    until.setFullYear(until.getFullYear() + 5);
+    v.registrationUntil = until.toISOString();
+  }
 }
 
 export function offboard(caseId: string): void {

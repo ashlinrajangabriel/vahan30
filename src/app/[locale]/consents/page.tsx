@@ -22,10 +22,24 @@ export default async function Consents({ params, searchParams }: {
     <>
       <h1>{t("consents")}</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      {waiting.map((a) => (
+      {waiting.map((a) => {
+        const party = a.consents.find((c) => c.userId === user.id && !c.givenAt)!.party;
+        const vehicle = db().vehicles.find((v) => v.regNo === a.vehicle);
+        const applicant = db().users.find((u) => u.id === a.applicantId);
+        return (
         <section className="card" key={a.no}>
-          <h2>{a.no} · {serviceName(serviceBySlug(a.service)!, locale)}</h2>
-          <p>{a.vehicle}</p>
+          <h2>{serviceName(serviceBySlug(a.service)!, locale)}</h2>
+          <p className="mono">{a.no} · {a.vehicle}</p>
+          <dl>
+            <dt>{t("consentAsk")}</dt><dd>{t(party === "buyer" ? "consentBuyer" : "consentLender")}</dd>
+            <dt>{t("applicantLabel")}</dt><dd>{applicant?.name}</dd>
+            {vehicle && <><dt>{t("vehicleLabel")}</dt><dd>{vehicle.description}</dd></>}
+          </dl>
+          <ul className="ready">
+            {a.checks.filter((c) => c.status === "on_record").map((c) => (
+              <li key={c.key}><span>{c.label}<small className="muted"> · {c.detail}</small></span><span className={`pill-tag ${c.status}`}>{t(`ck_${c.status}`)}</span></li>
+            ))}
+          </ul>
           <form className="row" action={consent}>
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="no" value={a.no} />
@@ -34,7 +48,8 @@ export default async function Consents({ params, searchParams }: {
             <button name="decision" value="refuse">{t("refuse")}</button>
           </form>
         </section>
-      ))}
+        );
+      })}
       {waiting.length === 0 && <p className="panel">{t("noConsents")}</p>}
     </>
   );

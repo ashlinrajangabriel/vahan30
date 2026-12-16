@@ -5,6 +5,10 @@
 export interface VehicleRecord {
   regNo: string;
   ownerId: string;
+  /** As printed on the certificate. */
+  ownerName: string;
+  fatherName: string;
+  address: string;
   description: string;
   use: "private" | "transport";
   fuel: "petrol" | "diesel" | "cng" | "electric";
@@ -26,8 +30,17 @@ export interface Check {
   label: string;
   status: CheckStatus;
   detail: string;
+  /** A new value for the register, when the check supplies one. */
+  value?: string;
   /** Who must confirm online, for consent checks. */
   party?: "financier" | "buyer";
+}
+
+/** What Aadhaar e-KYC returns with the holder's consent. Care-of is often "S/O <father's name>" but may be empty. */
+export interface AadhaarRecord {
+  name: string;
+  careOf: string | null;
+  address: string;
 }
 
 export interface Question {
@@ -43,9 +56,12 @@ export const QUESTIONS: Record<string, Question[]> = {
     { value: "lost", label: "Lost" }, { value: "stolen", label: "Stolen" }, { value: "damaged", label: "Damaged or torn" }, { value: "faded", label: "Faded or unreadable" },
   ] }],
   "change-of-address": [{ name: "aadhaar", label: "Is the new address already on your Aadhaar?", options: yesNo }],
-  "name-correction": [{ name: "kind", label: "What needs to change?", options: [
-    { value: "spelling", label: "Spelling mistake in my name" }, { value: "legal", label: "I legally changed my name" },
-  ] }],
+  "name-correction": [
+    { name: "field", label: "What needs to change?", options: [
+      { value: "name", label: "Owner's name" }, { value: "father", label: "Father's or spouse's name" },
+    ] },
+    { name: "aadhaar", label: "Is it already correct on your Aadhaar?", options: yesNo },
+  ],
 };
 
 /** Keeps only known answers, falling back to the first option. */
@@ -62,11 +78,17 @@ const NEEDS_FITNESS = ["duplicate-rc", "change-of-address", "transfer-of-ownersh
 const NEEDS_TAX = ["transfer-of-ownership", "renewal-of-registration", "no-objection-certificate"];
 const NEEDS_LENDER = ["duplicate-rc", "change-of-address", "transfer-of-ownership", "no-objection-certificate", "remove-hypothecation"];
 
-export function requirements(service: string, v: VehicleRecord, answers: Record<string, string>, now = new Date()): Check[] {
+export function requirements(
+  service: string,
+  v: VehicleRecord,
+  answers: Record<string, string>,
+  aadhaar: AadhaarRecord | null = null,
+  now = new Date(),
+): Check[] {
   const checks: Check[] = [{ key: "rc", label: "Vehicle and owner details", status: "on_record",
     detail: `${v.description}. Read from the register; nothing to type or upload.` }];
-  const add = (key: string, label: string, status: CheckStatus, detail: string, party?: Check["party"]) =>
-    checks.push({ key, label, status, detail, ...(party && { party }) });
+  const add = (key: string, label: string, status: CheckStatus, detail: string, party?: Check["party"], value?: string) =>
+    checks.push({ key, label, status, detail, ...(party && { party }), ...(value && { value }) });
   const validity = (key: string, label: string, until: string, fix: string) =>
     new Date(until) >= now
       ? add(key, label, "on_record", `Valid until ${day(until)}.`)
@@ -106,14 +128,33 @@ export function requirements(service: string, v: VehicleRecord, answers: Record<
     add("affidavit", "Stamp-paper affidavit", "not_needed", "Not asked here. Some states may require one; to be confirmed.");
   }
   if (service === "change-of-address") {
-    if (answers.aadhaar === "yes") add("address", "New address", "on_record", "Fetched from Aadhaar with your consent (simulated here).");
-    else add("address", "Proof of new address", "upload", "For example a rent agreement or utility bill.");
+    if (answers.aadhaar === "yes" && aadhaar) {
+      if (aadhaar.address === v.address) add("new_address", "New address", "blocked", "The certificate already shows your Aadhaar address.");
+      else add("new_address", "New address", "on_record", `From Aadhaar e-KYC with your consent (simulated): ${aadhaar.address}`, undefined, aadhaar.address);
+    } else {
+      add("new_address", "New address", "upload", "Type it as it should be printed.");
+      add("address", "Proof of new address", "upload", "Number of a rent agreement, utility bill or passport.");
+    }
   }
   if (service === "name-correction") {
-    if (answers.kind === "legal") add("name", "Gazette notification or marriage certificate number", "upload", "Proof of the legal change.");
-    else add("name", "Correct spelling", "on_record", "Matched with Aadhaar with your consent (simulated here).");
+    const father = answers.field === "father";
+    const label = father ? "Father's or spouse's name" : "Owner's name";
+    const current = father ? v.fatherName : v.ownerName;
+    // Aadhaar care-of usually reads "S/O Name"; the relation prefix is dropped.
+    const fromAadhaar = !aadhaar ? null : father ? aadhaar.careOf?.replace(/^(S|D|W|C)\/O\s*/i, "") ?? null : aadhaar.name;
+    if (answers.aadhaar === "yes" && fromAadhaar) {
+      if (fromAadhaar === current) add("new_value", label, "blocked", `The certificate already reads "${current}", as on Aadhaar.`);
+      else add("new_value", label, "on_record", `Aadhaar shows "${fromAadhaar}"; the certificate reads "${current}". Matched with your consent (simulated); no document needed.`, undefined, fromAadhaar);
+    } else {
+      add("new_value", `Correct ${label.toLowerCase()}`, "upload",
+        answers.aadhaar === "yes" ? "Your Aadhaar has no care-of entry, so type it and give proof." : `The certificate reads "${current}".`);
+      add("proof", "Proof of the correct name", "upload", father
+        ? "Number of a birth certificate, passport or marriage certificate."
+        : "Number of a passport, gazette notification or marriage certificate.");
+    }
   }
   if (service === "transfer-of-ownership") {
+    add("buyer_mobile", "Buyer's registered mobile number", "upload", "The buyer gets a request to confirm online.");
     add("buyer", "Buyer confirmation", "consent", "The buyer signs in and confirms. Neither side visits the office.", "buyer");
   }
   if (service === "renewal-of-registration") {

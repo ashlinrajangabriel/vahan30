@@ -2,31 +2,50 @@
 
 ## Goal
 
-Let a citizen finish a vehicle service on a phone without a branch visit wherever the law allows, and let each office see and meet its time limits.
+Let a citizen finish a vehicle service on a phone without an office visit wherever the law allows, and let each office see and meet its time limits.
 
-## Success measures
+## For policy makers: one page
 
-| Measure | Target |
-| --- | --- |
-| Start to submission, simple service | under 5 minutes |
-| Stages completed within SLA | at least 95% |
-| Applications returned for missing documents | down 50% from baseline |
-| Page weight, first visit | under 200 KB compressed |
-| Availability | 99.9% monthly |
+**What changes for the citizen**
+
+1. **Ask only for what the government does not hold.** Each request is checked against the vehicle register first. Insurance, PUC, fitness, tax and loan status are read, not uploaded. Typical requests need nothing, or one reference number.
+2. **Confirmations happen online.** Lenders and buyers confirm on their own screen. No signed Form 29/30/35 or paper NOC to carry.
+3. **Aadhaar replaces documents where it already holds the fact.** Name, father's or spouse's name (from the Aadhaar "care of" field) and address are matched by e-KYC with consent. Aadhaar stays voluntary; a document route remains for everyone else.
+4. **The citizen sees who has the file and when it is due.** Each stage shows the desk, the due date and an estimated decision date.
+5. **Late files can be escalated by the citizen.** The file goes to the office head, then the Transport Commissioner, then the grievance and vigilance cell, every 2 working days, until staff act on it. Every action taken is shown to the citizen.
+
+**What changes for the department**
+
+1. Time limits per stage, measured in working days, excused during recorded outages.
+2. Officer performance from facts (late stages, confirmed complaints), with a due-process path to improvement plans, separation and rehiring.
+3. One rule set per service, in code, that states and auditors can read.
+
+**Decisions needed from the department**
+
+| # | Decision | Why it matters |
+| --- | --- | --- |
+| D1 | Accept Aadhaar e-KYC as proof for name, father's name and address corrections | Removes the document step for most corrections |
+| D2 | Drop the stamp-paper affidavit for duplicate certificates where states still ask for it | Rule 53 names only a police report and Form 26 |
+| D3 | Adopt the escalation ladder and the 2-working-day time per level; link it to the state Right to Public Services Act appeals and penalties | Gives the escalation legal force |
+| D4 | Treat lender and buyer online confirmation as equal to signed forms | Removes office visits for transfers and loans |
+| D5 | Publish per-stage time limits and the holiday calendar for each state | The clock depends on both |
 
 ## Roles
 
 | Role | Main jobs |
 | --- | --- |
-| Citizen / vehicle owner | Apply, pay, track, respond to returns, complain |
+| Citizen / vehicle owner | Apply, track, respond to returns, escalate late files, complain |
 | Dealer | New and temporary registration, hypothecation |
+| Buyer | Confirm a purchase online |
+| Lender (financier) | Confirm loan position online |
 | Scrutiny clerk | Check documents, forward or return |
 | Motor vehicle inspector | Inspect where required |
 | Approving officer (ARTO) | Approve or reject |
-| Registering authority (RTO) | Office queue, escalations, staffing |
-| Vigilance officer | Inquire into complaints |
+| Registering authority (RTO) | Office queue, first escalation level, outages, staffing |
+| Vigilance officer | Inquire into complaints; third escalation level |
 | HR officer | Performance cases and vacancies |
-| State administrator (appointing authority) | Configuration, final orders |
+| State administrator (Transport Commissioner) | Second escalation level, configuration, final orders |
+
 
 ## Function inventory
 
@@ -80,6 +99,140 @@ Legend: **P** in this prototype, **N** next, **L** later.
 - N Holiday calendar, state-wise rules and fees configuration
 - N Audit search and export
 
+
+## Rules that apply to every service
+
+Each rule has acceptance criteria (AC). "Verified by" says how this prototype checks it: **T** automated test, **B** run by hand in the browser against a production build.
+
+### Register first ([requirements](../src/lib/domain/requirements.ts#L81))
+
+- AC-R1. Given a vehicle in the applicant's name, when they open a service, then every fact the register holds is shown as "On record" or "Not needed" and is not asked for. *T, B*
+- AC-R2. Given an expired insurance, PUC, fitness or tax, then the request cannot be submitted and the page says what to fix. *T, B*
+- AC-R3. Battery-electric vehicles are never asked for PUC; private vehicles are never asked for fitness. *T, B*
+- AC-R4. A vehicle not registered to the applicant is refused. *T*
+- AC-R5. Before applying, the page states whether an office visit is needed. *B*
+
+### Online confirmations ([respondConsent](../src/lib/domain/workflow.ts#L20))
+
+- AC-C1. Given a recorded loan, the lender's confirmation is requested automatically; given none, it is "Not needed". *T, B*
+- AC-C2. Staff cannot act until every confirmation is given; the stage clock starts after the last one. *T*
+- AC-C3. A refusal closes the request with the reason shown. *T*
+- AC-C4. The person confirming sees who asked, the vehicle and what was verified. *B*
+
+### Time limits and timeline ([timeline](../src/lib/domain/workflow.ts#L117), [sla](../src/lib/domain/sla.ts))
+
+- AC-S1. Time limits count working days, skipping Sundays and listed holidays. *T*
+- AC-S2. The applicant sees each stage as done, current (with due date) or upcoming (with estimate). *T, B*
+- AC-S3. Estimates never fall in the past; once a stage is late, they count from today. *T, B*
+- AC-S4. A stage affected by a recorded outage is excused from performance figures. *T*
+
+### Escalation ([escalation](../src/lib/domain/escalation.ts))
+
+- AC-E1. The escalate button appears only to the applicant, only after the current stage's due date, and only while the file is with the office. *T, B*
+- AC-E2. Escalation goes first to the office head; if the file has not moved, it climbs every 2 working days to the Transport Commissioner and then the grievance and vigilance cell. *T, B*
+- AC-E3. Only the current level holder (of that office, for the office head) can record action; the note is shown to the applicant. *T, B*
+- AC-E4. Recording action does not stop the climb; only moving the file (clear, return or reject) closes the escalation. *T*
+- AC-E5. One open escalation per file; escalated files are listed on the workbench and in administration. *B*
+
+### Officer workflow ([transition](../src/lib/domain/workflow.ts#L43))
+
+- AC-W1. Only the role of the current stage, in the file's office, can act; an officer who acted in another role on the file cannot act again (maker-checker). *T*
+- AC-W2. Return and reject need a reason; a resubmission needs a note saying what changed. *T*
+- AC-W3. Two people acting on the same file at once cannot both succeed (version check). *T*
+- AC-W4. Approval updates the register, so the next request starts from the new facts. *T, B*
+
+### Complaints and performance ([performance](../src/lib/domain/performance.ts))
+
+- AC-P1. A complaint counts against an officer only after vigilance confirms it with a recorded finding. *T*
+- AC-P2. A review is possible only when the published threshold is met; separation needs plan, reply, hearing, order and a completed appeal period. *T*
+- AC-P3. Offboarding opens a vacancy for the same role and office; HR records the hire. *B*
+
+## Workflows
+
+Each workflow lists today's process (from the live portal and state guidance), the proposed process, acceptance criteria, code and remaining gaps.
+
+### Duplicate registration certificate (Form 26, rule 53)
+
+- **Today:** Form 26, police report, insurance, PUC, address proof, tax receipt, financier NOC on paper; some states also ask for a stamp-paper affidavit; office visit common.
+- **Proposed:** pick vehicle and reason. Lost or stolen: police report number only. Damaged or faded: photo, old card posted back. Lender confirms online if a loan exists. Everything else from the register.
+- **Code:** [rules](../src/lib/domain/requirements.ts#L120), [submit](../src/lib/data/store.ts#L146).
+- AC-DUP-1. Lost asks for a lost-document report number; stolen asks for an FIR number; damaged or faded asks for neither. *T, B*
+- AC-DUP-2. No affidavit is asked for (pending D2). *B*
+- **Gaps:** police report number is not checked with the police system; the old certificate is not marked as replaced.
+
+### Change of address (Form 33, rule 59)
+
+- **Today:** Form 33, address proof, RC, insurance, PUC, financier NOC; listed among the Aadhaar-authenticated faceless services.
+- **Proposed:** if Aadhaar shows the new address, it is fetched with consent; otherwise type it and give a proof number. Lender confirms online if a loan exists.
+- **Code:** [rules](../src/lib/domain/requirements.ts#L130), [register update](../src/lib/data/store.ts#L210).
+- AC-ADR-1. With Aadhaar, nothing is typed or uploaded; the address to be printed is shown before submitting. *T, B*
+- AC-ADR-2. If the certificate already shows the Aadhaar address, the request is stopped as unnecessary. *T*
+- AC-ADR-3. On approval the register address changes. *T*
+- **Gaps:** moving to another state needs the NOC and re-registration flow.
+
+### Name correction (owner's or father's/spouse's name)
+
+- **Today:** state procedure, usually an application with an affidavit and identity documents, decided at the office.
+- **Proposed:** choose which name. If Aadhaar is already correct, the name (or the care-of name, with "S/O" removed) is matched by e-KYC and no document is needed. If Aadhaar has no care-of entry, or the applicant prefers, type it and give a proof number.
+- **Code:** [rules](../src/lib/domain/requirements.ts#L139), [register update](../src/lib/data/store.ts#L211).
+- AC-NAM-1. With Aadhaar, the old and new names are both shown before submitting. *T, B*
+- AC-NAM-2. If the certificate already matches Aadhaar, the request is stopped. *T, B*
+- AC-NAM-3. On approval the register name changes. *T, B*
+- **Gaps:** pending D1; the central form for this service needs confirming.
+
+### Transfer of ownership on sale (Forms 29 and 30)
+
+- **Today:** seller and buyer sign Forms 29 and 30 (Aadhaar OTP signing exists in some states), plus insurance, PUC, address proof, PAN or Form 60, financier NOC.
+- **Proposed:** seller enters the buyer's registered mobile number; the buyer and, if any, the lender confirm online; the register changes owner on approval.
+- **Code:** [rules](../src/lib/domain/requirements.ts#L156), [buyer lookup](../src/lib/data/store.ts#L146), [owner update](../src/lib/data/store.ts#L207).
+- AC-TRF-1. An unknown mobile number, or the seller's own, is refused. *T*
+- AC-TRF-2. The buyer sees the seller, vehicle and verified facts before confirming. *B*
+- AC-TRF-3. On approval the buyer owns the vehicle. *T*
+- **Gaps:** succession and auction transfers; pending traffic challans are not checked; insurance is not moved to the buyer; the buyer's tax-residence rules for another state.
+
+### Add or remove hypothecation (Forms 34 and 35, rules 60 and 61)
+
+- **Today:** forms signed by owner and financier, plus NOC for removal, submitted at the office.
+- **Proposed:** the lender confirms online; adding is stopped if a loan is already recorded, removing if none is.
+- **Code:** [rules](../src/lib/domain/requirements.ts#L110), [register update](../src/lib/data/store.ts#L208).
+- AC-HYP-1. Add without a lender confirmation never reaches staff. *T*
+- AC-HYP-2. On approval the register loan entry is added or cleared. *T*
+- **Gaps:** the lender is fixed in the demo; a real flow needs the lender chosen from a registered list.
+
+### Renewal of registration (Form 25, rule 52)
+
+- **Today:** Form 25, insurance, PUC, tax receipt and a vehicle inspection.
+- **Proposed:** documents from the register; one inspection visit, stated up front.
+- **Code:** [rules](../src/lib/domain/requirements.ts#L160), [register update](../src/lib/data/store.ts#L215).
+- AC-REN-1. The page says one visit is needed. *T, B*
+- AC-REN-2. Transport vehicles are directed to fitness renewal instead. *T*
+- AC-REN-3. On approval registration is extended by five years. *T*
+- **Gaps:** inspection booking.
+
+### No objection certificate (Form 28, rule 54)
+
+- **Today:** Form 28, RC, insurance, tax and PUC; police clearance in some states.
+- **Proposed:** facts from the register; lender confirms online if a loan exists.
+- **Code:** [rules](../src/lib/domain/requirements.ts#L75).
+- **Gaps:** pending challans and police clearance are not checked; the receiving state's flow is not modelled.
+
+## End-to-end check
+
+| Flow | How it was checked |
+| --- | --- |
+| Duplicate, lost, with loan: apply, lender confirms, clerk sees verified checklist | Browser |
+| Name correction by Aadhaar: apply, clerk, ARTO, register shows new name | Browser and test |
+| Sale: seller gives buyer mobile, buyer confirms with details shown | Browser and test |
+| Late file: applicant escalates, office head records action, Transport Commissioner sees it at the next level | Browser and test |
+| Change of address without Aadhaar: apply, approve, register updated | Test |
+| Return, resubmit, complaint, outage, performance case, offboarding, rehire | Browser and test (earlier rounds) |
+
+Run the tests with `npm test`; see [domain tests](../tests/domain.test.ts).
+
+## Not built yet
+
+Fee payment and receipts; document upload (reference numbers only); certificate issue and dispatch; SMS and email sending; withdrawal by the applicant; named assignment of files to officers; linking escalation to performance figures and Right to Public Services penalties; Hindi and Tamil text for service questions and checklist lines.
+
 ## Non-functional
 
 - Mobile first, installable, usable on slow networks
@@ -90,7 +243,7 @@ Legend: **P** in this prototype, **N** next, **L** later.
 
 ## Out of scope for the prototype
 
-Real identity verification, payments, document upload, integration with any government system.
+Real identity verification (Aadhaar is simulated), payments, document upload, integration with any government system.
 
 ## Open questions for the department
 
@@ -98,3 +251,5 @@ Real identity verification, payments, document upload, integration with any gove
 2. Which statutory time limits apply per state, and what is the holiday calendar?
 3. Who is the appointing and appellate authority for each staff category?
 4. Can the department expose APIs to existing registration data, or is migration expected?
+5. Which officer holds each escalation level in each state, and should the time per level differ?
+6. Do states accept Aadhaar care-of as proof of father's name when it is present?

@@ -27,6 +27,7 @@ create table applications (
   note text,
   outage text,
   checks jsonb not null default '[]',
+  request jsonb not null default '{}',
   version int not null default 1
 );
 create unique index one_open_request on applications (vehicle, service)
@@ -39,6 +40,26 @@ create table consents (
   party text not null check (party in ('financier','buyer')),
   given_at timestamptz,
   primary key (application_no, party)
+);
+
+-- Applicant escalation of a late stage; the level is derived from raised_at and the ladder.
+create table escalations (
+  id bigserial primary key,
+  application_no text not null references applications(no),
+  stage_index int not null,
+  raised_by uuid not null references users(id),
+  raised_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+create unique index one_open_escalation on escalations (application_no) where resolved_at is null;
+
+create table escalation_responses (
+  id bigserial primary key,
+  escalation_id bigint not null references escalations(id),
+  level int not null,
+  responder_id uuid not null references users(id),
+  at timestamptz not null default now(),
+  note text not null check (length(note) <= 500)
 );
 
 create table stage_history (

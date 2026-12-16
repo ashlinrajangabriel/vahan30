@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { act, complain } from "../../actions.ts";
+import { act, complain, escalateFile } from "../../actions.ts";
+import { escalationBlock, LADDER, levelOf, openEscalation } from "../../../lib/domain/escalation.ts";
 import { Icon } from "../../../components/icon.tsx";
 import { db } from "../../../lib/data/store.ts";
 import { normaliseVehicle, serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
@@ -113,6 +114,38 @@ export default async function Track({ params, searchParams }: {
                   </li>
                 ))}
               </ol>
+              {app.status === "in_progress" && !awaitingConsent(app) && (() => {
+                const stage = currentStage(app, service);
+                const steps = timeline(app, service);
+                const esc = openEscalation(app);
+                const lvl = esc && levelOf(esc);
+                const block = escalationBlock(app, service, user);
+                return (
+                  <div className={`escalation ${state ?? ""}`}>
+                    <dl>
+                      <dt>{t("deskNow")}</dt><dd>{t(`tl_${stage.role}` as MessageKey)} · {app.office}</dd>
+                      <dt>{t("due")}</dt><dd className="mono">{date(steps.find((s) => s.state === "now")!.at!)}</dd>
+                      <dt>{t("estDecision")}</dt><dd className="mono">{date(steps.at(-1)!.at!)}</dd>
+                    </dl>
+                    {esc && lvl ? (
+                      <>
+                        <p><strong>{t("escalatedTo")}: {LADDER[lvl.level]!.title}</strong>{lvl.nextAt && <> · {t("nextLevelAt")} <span className="mono">{date(lvl.nextAt)}</span></>}</p>
+                        <ol className="ladder">
+                          {LADDER.map((l, i) => <li key={l.role} className={i < lvl.level ? "done" : i === lvl.level ? "now" : ""}>{l.title}</li>)}
+                        </ol>
+                        {esc.responses.map((r) => <p key={r.at} className="hint">{LADDER[r.level]!.title}: {r.note} · {date(new Date(r.at))}</p>)}
+                      </>
+                    ) : own && !block ? (
+                      <form action={escalateFile}>
+                        <input type="hidden" name="locale" value={locale} />
+                        <input type="hidden" name="no" value={app.no} />
+                        <p>{t("escalateHint")}</p>
+                        <button className="danger"><Icon name="arrow" /> {t("escalate")}</button>
+                      </form>
+                    ) : own ? <p className="hint">{t("escalateLater")}</p> : null}
+                  </div>
+                );
+              })()}
               {app.checks.length > 0 && (own || user?.office === app.office) && (
                 <>
                   <h3>{t("checksMade")}</h3>

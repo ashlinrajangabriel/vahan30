@@ -28,11 +28,12 @@ export default async function ServicePage({ params, searchParams }: {
   const record = mine.find((v) => v.regNo === query.vehicle) ?? mine[0];
   const questions = QUESTIONS[slug] ?? [];
   const answers = cleanAnswers(slug, query);
-  const checks = record ? requirements(slug, record, answers) : [];
+  const checks = record ? requirements(slug, record, answers, db().aadhaar[user!.id] ?? null) : [];
   const blocked = checks.some((c) => c.status === "blocked");
   const visits = checks.some((c) => c.status === "visit");
   const toProvide = checks.filter((c) => c.status === "upload" || c.status === "consent" || c.status === "visit");
-  const settled = checks.filter((c) => c.status === "on_record" || c.status === "not_needed");
+  const changes = checks.filter((c) => c.value);
+  const settled = checks.filter((c) => (c.status === "on_record" || c.status === "not_needed") && !c.value);
 
   /** Choices are plain links-as-forms, so the page works without JavaScript. */
   const choose = (name: string, value: string) => {
@@ -114,6 +115,9 @@ export default async function ServicePage({ params, searchParams }: {
               {checks.filter((c) => c.status === "blocked").map((c) => (
                 <p key={c.key} className="error">{c.label}: {c.detail}</p>
               ))}
+              {changes.map((c) => (
+                <div key={c.key} className="tip"><strong>{t("willChange")}: {c.label}</strong><br />{c.detail}</div>
+              ))}
               {toProvide.length === 0 && !blocked && <p className="muted">{t("nothingToUpload")}</p>}
               <div className="provide">
                 {toProvide.map((c) => (
@@ -122,7 +126,10 @@ export default async function ServicePage({ params, searchParams }: {
                     <strong>{c.label}</strong>
                     <small>{c.detail}{c.status === "consent" && <> {t("consentNote")}</>}</small>
                     {c.status === "upload" && !blocked && (
-                      <input form={FORM_ID} name={`ref_${c.key}`} required maxLength={60} placeholder={t("refHint")} aria-label={c.label} />
+                      c.key === "new_address"
+                        ? <textarea form={FORM_ID} name={`ref_${c.key}`} required maxLength={200} rows={2} aria-label={c.label} />
+                        : <input form={FORM_ID} name={`ref_${c.key}`} required maxLength={60} placeholder={c.key.startsWith("new_") || c.key === "buyer_mobile" ? "" : t("refHint")}
+                            inputMode={c.key === "buyer_mobile" ? "tel" : undefined} aria-label={c.label} />
                     )}
                   </div>
                 ))}

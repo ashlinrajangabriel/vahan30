@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { act } from "../../actions.ts";
+import { act, respondEscalation } from "../../actions.ts";
+import { canRespond, LADDER, levelOf, openEscalation } from "../../../lib/domain/escalation.ts";
 import { CheckList } from "../../../components/check-list.tsx";
 import { translator } from "../../../lib/i18n/index.ts";
 import { db } from "../../../lib/data/store.ts";
@@ -46,6 +47,26 @@ export default async function Workbench({ params, searchParams }: {
             </p>
             {awaitingConsent(app) && <p className="hint">{t("waitingConsent")}</p>}
             {app.checks.length > 0 && <CheckList checks={app.checks} t={t} />}
+            {(() => {
+              const esc = openEscalation(app);
+              if (!esc) return null;
+              const lvl = levelOf(esc);
+              return (
+                <div className="escalation breached">
+                  <p><strong>Escalated by the applicant · now with {LADDER[lvl.level]!.title}</strong>{lvl.nextAt && <> · climbs on {lvl.nextAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</>}</p>
+                  {esc.responses.map((r) => <p key={r.at} className="hint">{LADDER[r.level]!.title}: {r.note}</p>)}
+                  {canRespond(app, user) && (
+                    <form className="row" action={respondEscalation}>
+                      <input type="hidden" name="locale" value={locale} />
+                      <input type="hidden" name="from" value="workbench" />
+                      <input type="hidden" name="no" value={app.no} />
+                      <label>Action taken (shown to the applicant)<input name="note" required maxLength={500} /></label>
+                      <button>Record action</button>
+                    </form>
+                  )}
+                </div>
+              );
+            })()}
             {app.outage && <p className="hint">System outage recorded, not counted against staff: {app.outage}</p>}
             {app.note && <p className="hint">Latest note: {app.note}</p>}
             {user.role === "rto" && !app.outage && (

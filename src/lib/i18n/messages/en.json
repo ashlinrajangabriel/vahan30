@@ -171,5 +171,18 @@
  "openRequest": "Open request",
  "insuranceUntil": "Insurance until",
  "vehiclesCount": "vehicles",
- "vehicleActive": "Active"
+ "vehicleActive": "Active",
+ "deskNow": "Now with",
+ "estDecision": "Estimated decision",
+ "escalate": "Escalate",
+ "escalateHint": "The time limit has passed. Escalating sends the file to the office head, and higher up every 2 working days until it moves.",
+ "escalateLater": "You can escalate if the due date passes.",
+ "escalatedTo": "Escalated, now with",
+ "nextLevelAt": "goes higher on",
+ "consentAsk": "You are asked to",
+ "consentBuyer": "Confirm that you are buying this vehicle and want it in your name.",
+ "consentLender": "Confirm the loan position for this request, as the recorded lender.",
+ "applicantLabel": "Requested by",
+ "willChange": "Will change",
+ "vehicleLabel": "Vehicle"
 }

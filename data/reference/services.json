@@ -12,9 +12,9 @@
   "rule": "CMVR rule 59",
   "fee": "Half of the registration fee for the vehicle class (CMVR rule 81)",
   "documents": [
-   "Proof of new address, only if Aadhaar does not have it",
-   "Lender confirmation online, if there is a loan",
-   "Insurance and PUC: read from the register"
+   "Nothing, if Aadhaar already shows the new address",
+   "Otherwise the new address and a proof number",
+   "Lender confirmation online, if there is a loan"
   ],
   "stages": [
    {
@@ -51,6 +51,7 @@
   "rule": "MV Act chapter IV; CMVR",
   "fee": "As per CMVR rule 81, plus state tax",
   "documents": [
+   "Buyer's registered mobile number",
    "Buyer confirmation online",
    "Lender confirmation online, if there is a loan",
    "Insurance, PUC, tax and fitness: read from the register"
@@ -122,7 +123,8 @@
   "rule": "State procedure (central form to be confirmed)",
   "fee": "As notified by the state",
   "documents": [
-   "Gazette notification or marriage certificate, only for a legal name change"
+   "Nothing, if Aadhaar already shows the correct name",
+   "Otherwise the correct name and a proof number"
   ],
   "stages": [
    {

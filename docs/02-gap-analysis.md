@@ -41,8 +41,8 @@ checked against the register first; the applicant supplies only the remainder.
 | Duplicate certificate, lost or stolen | Police report number | Lender, if any | None |
 | Duplicate certificate, damaged | Photo; old card posted back | Lender, if any | None |
 | Change of address | Proof, only if Aadhaar lacks it | Lender, if any | None |
-| Transfer on sale | Nothing from the seller | Buyer; lender, if any | None |
-| Name correction | Proof, only for a legal name change | None | None |
+| Transfer on sale | Buyer's mobile number | Buyer; lender, if any | None |
+| Name or father's name correction | Nothing if Aadhaar is correct; otherwise name and proof | None | None |
 | Loan added or removed | Nothing | Lender | None |
 | Renewal of registration | Nothing | None | Vehicle inspection |
 
@@ -57,6 +57,14 @@ To confirm with the department before real use (secondary sources only):
   voluntary, so an office route must remain for people without it.
 - The PUC exemption wording under rule 115 and fitness rules under rule 62.
 - The form and documents for name correction.
+
+## Escalation of late files
+
+Citizens today can complain but cannot push a late file up the chain. Here the
+applicant escalates once the due date passes; the file goes to the office head,
+then the Transport Commissioner, then the grievance and vigilance cell, 2 working
+days per level, until staff act. This mirrors the first and second appeal in the
+state Right to Public Services Acts. See the escalation rules in the [PRD](03-prd.md).
 
 ## Audit of this prototype
 
@@ -76,7 +84,8 @@ To confirm with the department before real use (secondary sources only):
 - No notifications; alert preferences are saved but nothing is sent.
 - Improvement plan check-ins at 30, 60 and 90 days are not recorded.
 - The appeal is decided by the same role that issued the order; a separate appellate authority is needed.
-- No work reassignment to a named officer; files sit in a role queue.
+- No work reassignment to a named officer; files sit in a role queue, so escalation names the desk, not a person.
+- Escalation is not yet counted in performance figures or linked to Right to Public Services penalties.
 - Approval updates the owner and lender on the sample register; no certificate is issued.
 - Police, insurer, PUC, lender and Aadhaar links are simulated; document upload takes a reference only.
 - Transfer by succession or auction is not covered.

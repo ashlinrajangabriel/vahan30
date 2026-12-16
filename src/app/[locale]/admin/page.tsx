@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
-import { caseEvent, decideComplaint, hire, openCase } from "../../actions.ts";
+import Link from "next/link";
+import { caseEvent, decideComplaint, hire, openCase, respondEscalation } from "../../actions.ts";
+import { canRespond, LADDER, levelOf, openEscalation } from "../../../lib/domain/escalation.ts";
 import { db } from "../../../lib/data/store.ts";
 import { assess, availableEvents, CASE_RULES, THRESHOLDS } from "../../../lib/domain/performance.ts";
 import { currentUser } from "../../../lib/session-user.ts";
@@ -21,6 +23,36 @@ export default async function Admin({ params, searchParams }: {
     <>
       <h1>Administration</h1>
       {error && <p className="error" role="alert">{error}</p>}
+
+      <h2>Escalated files</h2>
+      {(() => {
+        const open = applications.filter((a) => openEscalation(a) && (!user.office || a.office === user.office));
+        if (open.length === 0) return <p>No open escalations.</p>;
+        return open.map((a) => {
+          const esc = openEscalation(a)!;
+          const lvl = levelOf(esc);
+          return (
+            <section className="card" key={a.no}>
+              <p>
+                <Link href={`/${locale}/track?no=${a.no}`}><strong className="mono">{a.no}</strong></Link> · {a.office} · stage {a.stageIndex + 1}
+                {" "}· now with <strong>{LADDER[lvl.level]!.title}</strong>
+                {lvl.nextAt ? <> · climbs on {lvl.nextAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}</> : <> · top level</>}
+              </p>
+              <ol className="ladder">
+                {LADDER.map((l, i) => <li key={l.role} className={i < lvl.level ? "done" : i === lvl.level ? "now" : ""}>{l.title}</li>)}
+              </ol>
+              {esc.responses.map((r) => <p key={r.at} className="hint">{LADDER[r.level]!.title} ({name(r.by)}): {r.note}</p>)}
+              {canRespond(a, user) && (
+                <form className="row" action={respondEscalation}>
+                  {hidden}<input type="hidden" name="no" value={a.no} />
+                  <label>Action taken (shown to the applicant)<input name="note" required maxLength={500} /></label>
+                  <button>Record action</button>
+                </form>
+              )}
+            </section>
+          );
+        });
+      })()}
 
       <h2>Performance, last {THRESHOLDS.windowDays} days</h2>
       <div className="scroll">

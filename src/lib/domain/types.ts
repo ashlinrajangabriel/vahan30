@@ -1,3 +1,4 @@
+import type { Escalation } from "./escalation.ts";
 import type { Check } from "./requirements.ts";
 
 export type Role =
@@ -54,6 +55,9 @@ export interface Application {
   /** What was verified, asked for and waived when the request was made. */
   checks: Check[];
   /** Online confirmations from other people; staff cannot act until all are given. */
+  /** Answers and new values the applicant asked for, applied to the register on approval. */
+  request: Record<string, string>;
+  escalations: Escalation[];
   consents: { userId: string; party: "financier" | "buyer"; givenAt: string | null }[];
   version: number;
 }

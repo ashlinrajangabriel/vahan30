@@ -1,3 +1,4 @@
+import { resolveEscalations } from "./escalation.ts";
 import { addWorkingDays, slaState } from "./sla.ts";
 import { RuleError, type Application, type Role, type Service, type User } from "./types.ts";
 
@@ -79,6 +80,7 @@ export function transition(
     },
   ];
   base.outage = null;
+  base.escalations = resolveEscalations(app, now);
 
   if (input.action === "return") return { ...base, history, status: "with_applicant", assigneeId: null };
   if (input.action === "reject") return { ...base, history, status: "rejected", assigneeId: null };
@@ -112,7 +114,7 @@ export interface TimelineStep {
 }
 
 /** One line per stage of the service, with recorded, due or estimated dates. */
-export function timeline(app: Application, service: Service): TimelineStep[] {
+export function timeline(app: Application, service: Service, now = new Date()): TimelineStep[] {
   const steps: TimelineStep[] = [{ key: "submitted", kind: "submitted", state: "done", at: new Date(app.submittedAt), planned: false }];
   const pending = app.consents.filter((c) => !c.givenAt);
   if (app.consents.length) {
@@ -121,12 +123,14 @@ export function timeline(app: Application, service: Service): TimelineStep[] {
       at: pending.length ? null : new Date(last!), planned: false, waitingFor: pending.map((c) => c.party) });
   }
   const open = app.status === "in_progress" || app.status === "with_applicant";
-  let next: Date | null = open && !pending.length ? dueAt(app, service) : null;
+  const due = open && !pending.length ? dueAt(app, service) : null;
+  // Once a stage is late, later estimates count from today rather than from the missed date.
+  let next: Date | null = due && due < now ? now : due;
   service.stages.forEach((stage, i) => {
     const cleared = app.history.findLast((h) => h.role === stage.role && h.action === "forward");
     const base = { key: `stage-${i}`, kind: stage.role, slaDays: stage.slaDays };
     if (i < app.stageIndex || app.status === "approved") steps.push({ ...base, state: "done", at: cleared ? new Date(cleared.endedAt) : null, planned: false });
-    else if (i === app.stageIndex && open && !pending.length) steps.push({ ...base, state: "now", at: next, planned: true });
+    else if (i === app.stageIndex && open && !pending.length) steps.push({ ...base, state: "now", at: due, planned: true });
     else {
       if (next) next = addWorkingDays(next, stage.slaDays);
       steps.push({ ...base, state: "todo", at: next, planned: true });

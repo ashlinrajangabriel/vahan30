@@ -246,3 +246,12 @@ button.danger:hover:enabled { background:var(--error-bg); border-color:var(--err
 .saved { padding:.75rem 1rem; border-radius:.625rem; background:var(--ok-bg); color:var(--ok); font-weight:600; }
 .avatar { flex:none; }
 .identity > .avatar { display:grid; } .identity > .meta { display:inline-flex; }
+
+.escalation { margin-block:1rem; padding:1rem; border:1px solid var(--line); border-radius:.875rem; background:var(--low); }
+.escalation.breached { border-color:var(--error); background:color-mix(in srgb, var(--error-bg) 45%, var(--card)); }
+.escalation dl { grid-template-columns:auto 1fr; gap:.25rem 1rem; margin:0 0 .5rem; }
+.escalation p { margin:.5rem 0; }
+.ladder { display:flex; flex-wrap:wrap; gap:.4rem; list-style:none; margin:.5rem 0; padding:0; font-size:.8125rem; font-weight:600; }
+.ladder li { padding:.2rem .6rem; border-radius:99px; background:var(--card); border:1px solid var(--line); color:var(--ink-2); }
+.ladder li.done { background:var(--low); text-decoration:line-through; }
+.ladder li.now { background:var(--error); border-color:var(--error); color:#fff; }
