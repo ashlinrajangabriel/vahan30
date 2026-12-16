@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { caseEvent, decideComplaint, hire, openCase, respondEscalation } from "../../actions.ts";
+import { caseEvent, decideComplaint, hire, openCase, respondEscalation, updatePassCap } from "../../actions.ts";
+import { ROUTES } from "../../../lib/domain/passes.ts";
 import { canRespond, LADDER, levelOf, openEscalation } from "../../../lib/domain/escalation.ts";
-import { db } from "../../../lib/data/store.ts";
+import { db, passesLeft } from "../../../lib/data/store.ts";
 import { assess, availableEvents, CASE_RULES, THRESHOLDS } from "../../../lib/domain/performance.ts";
 import { currentUser } from "../../../lib/session-user.ts";
 
@@ -14,7 +15,8 @@ export default async function Admin({ params, searchParams }: {
   const { error } = await searchParams;
   const user = await currentUser();
   if (!user || !["rto", "vigilance", "hr", "state_admin"].includes(user.role)) notFound();
-  const { users, applications, complaints, cases, vacancies } = db();
+  const { users, applications, complaints, cases, vacancies, passCaps, capLog } = db();
+  const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
   const name = (id: string | null) => (id ? users.find((u) => u.id === id)?.name ?? id : "Office (no officer yet)");
   const staff = users.filter((u) => ["clerk", "inspector", "approver"].includes(u.role) && (!user.office || u.office === user.office));
   const hidden = <input type="hidden" name="locale" value={locale} />;
@@ -116,6 +118,36 @@ export default async function Admin({ params, searchParams }: {
           )}
         </section>
       ))}
+
+      {["state_admin", "rto"].includes(user.role) && (
+        <section id="pass-limits">
+          <h2>Travel pass limits</h2>
+          <p className="muted">Passes per day for each route. Blank means no limit. Weekend figures apply on Saturday and Sunday.</p>
+          <ul className="list">
+            {ROUTES.filter((r) => r.passNeeded).map((r) => {
+              const cap = passCaps[r.id]!;
+              const left = passesLeft(r.id, today);
+              return (
+                <li key={r.id}>
+                  <strong>{r.name}</strong> · weekday {cap.weekday ?? "no limit"} · weekend {cap.weekend ?? "no limit"} · left today {left ?? "no limit"}
+                  {user.role === "state_admin" && (
+                    <form className="row" action={updatePassCap}>
+                      {hidden}<input type="hidden" name="route" value={r.id} />
+                      <label>Weekday<input name="weekday" type="number" min={0} max={100000} defaultValue={cap.weekday ?? ""} /></label>
+                      <label>Weekend<input name="weekend" type="number" min={0} max={100000} defaultValue={cap.weekend ?? ""} /></label>
+                      <label>Reason<input name="reason" required maxLength={300} /></label>
+                      <button>Save limits</button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {capLog.length > 0 && (
+            <ol>{capLog.slice().reverse().map((c) => <li key={c.at + c.route}>{c.at.slice(0, 10)} · {ROUTES.find((r) => r.id === c.route)?.name}: weekday {c.cap.weekday ?? "no limit"}, weekend {c.cap.weekend ?? "no limit"} · {name(c.by)}: {c.reason}</li>)}</ol>
+          )}
+        </section>
+      )}
 
       <h2>Vacancies</h2>
       {vacancies.length === 0 ? <p>No vacancies.</p> : (

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applicantFacts, db, issuePass, payDue, saveApplication, seed, submitApplication } from "../src/lib/data/store.ts";
+import { applicantFacts, db, issuePass, passesLeft, payDue, saveApplication, seed, setPassCap, submitApplication } from "../src/lib/data/store.ts";
 import { passCheck, routeById } from "../src/lib/domain/passes.ts";
 import { taxStatus } from "../src/lib/domain/dues.ts";
 import { cleanAnswers, questionsFor, requirements } from "../src/lib/domain/requirements.ts";
@@ -397,4 +397,23 @@ test("forest and hill route passes follow the time window, exemptions and the re
   assert.equal(issuePass(citizen, "valparai-athirappilly", "TN01EV2025", date, "09:00").no, pass.no);
   assert.ok(issuePass(db().users.find((u) => u.id === "foreign1")!, "valparai-athirappilly", "TN01RC1111", date, "08:00").no);
   assert.throws(() => issuePass(citizen, "valparai-athirappilly", "TN01OC3030", date, "09:00"), /own vehicle/);
+});
+
+test("the state administrator sets daily pass limits; issue stops when a day is full", () => {
+  const admin = db().users.find((u) => u.id === "admin1")!;
+  const citizen = db().users.find((u) => u.id === "citizen1")!;
+  const date = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  // AC-PASS-5: only the state administrator, with a reason, within bounds.
+  assert.throws(() => setPassCap(db().users.find((u) => u.id === "rto1")!, "nilgiris", 1, 1, "x"), /state administrator/);
+  assert.throws(() => setPassCap(admin, "nilgiris", -1, 1, "x"), /whole numbers/);
+  assert.throws(() => setPassCap(admin, "nilgiris", 1, 1, " "), /reason/);
+  setPassCap(admin, "nilgiris", 1, 1, "Landslide on the ghat road");
+  assert.equal(db().capLog.at(-1)!.reason, "Landslide on the ghat road");
+  assert.equal(passesLeft("nilgiris", date), 1);
+  // AC-PASS-6: once the day is full, no more passes; blank means no limit.
+  issuePass(citizen, "nilgiris", "TN01EV2025", date, "10:00");
+  assert.equal(passesLeft("nilgiris", date), 0);
+  assert.throws(() => issuePass(db().users.find((u) => u.id === "foreign1")!, "nilgiris", "TN01RC1111", date, "10:00"), /All passes/);
+  setPassCap(admin, "nilgiris", null, null, "Season over");
+  assert.equal(passesLeft("nilgiris", date), null);
 });

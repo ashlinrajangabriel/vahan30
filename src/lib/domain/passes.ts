@@ -5,6 +5,19 @@ import type { VehicleRecord } from "./requirements.ts";
 export interface Route {
   id: string; name: string; states: string[]; kind: "forest_transit" | "hill_epass" | "night_closure"; authority: string;
   opens: string; closes: string; maxMinutes: number | null; passNeeded: boolean; exemptPrefixes: string[]; rules: string[]; status: string;
+  /** Default passes per day; null means no limit. */
+  dailyCap: DailyCap;
+}
+
+export interface DailyCap { weekday: number | null; weekend: number | null }
+
+/** A change to a route's daily limit, kept for the audit trail. */
+export interface CapChange { route: string; cap: DailyCap; by: string; at: string; reason: string }
+
+/** The limit that applies on a date: weekend figures for Saturday and Sunday. */
+export function capFor(cap: DailyCap, date: string): number | null {
+  const weekday = new Date(`${date}T12:00:00+05:30`).getUTCDay();
+  return weekday === 0 || weekday === 6 ? cap.weekend : cap.weekday;
 }
 
 export interface TravelPass { no: string; route: string; regNo: string; holderId: string; date: string; entry: string; issuedAt: string }

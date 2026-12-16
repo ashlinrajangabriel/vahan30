@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { db, fillVacancy, findUser, issuePass, offboard, payDue, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
+import { db, fillVacancy, findUser, issuePass, offboard, payDue, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
 import { escalate, respond } from "../lib/domain/escalation.ts";
@@ -225,5 +225,12 @@ export async function requestPass(form: FormData) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(field(form, "date")) || !/^\d{2}:\d{2}$/.test(field(form, "entry"))) throw new RuleError("Give a date and entry time.");
     const pass = issuePass(actor, field(form, "route"), normaliseVehicle(field(form, "vehicle")) ?? "", field(form, "date"), field(form, "entry"));
     return `/passes?pass=${pass.no}`;
+  });
+}
+
+export async function updatePassCap(form: FormData) {
+  await run(form, "/admin", (actor) => {
+    const num = (name: string) => (field(form, name) === "" ? null : Number(field(form, name)));
+    setPassCap(actor, field(form, "route"), num("weekday"), num("weekend"), field(form, "reason"));
   });
 }

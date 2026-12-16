@@ -1,6 +1,6 @@
 import { requestPass } from "../../actions.ts";
 import { Icon } from "../../../components/icon.tsx";
-import { db } from "../../../lib/data/store.ts";
+import { db, passesLeft } from "../../../lib/data/store.ts";
 import { passCheck, routeById, ROUTES } from "../../../lib/domain/passes.ts";
 import { normaliseVehicle } from "../../../lib/domain/reference.ts";
 import { translator } from "../../../lib/i18n/index.ts";
@@ -24,7 +24,8 @@ export default async function Passes({ params, searchParams }: {
   const vehicle = regNo ? store.vehicles.find((v) => v.regNo === regNo) : undefined;
   const result = q.vehicle ? passCheck(route, vehicle, date, entry) : null;
   const mine = user ? store.vehicles.filter((v) => v.ownerId === user.id) : [];
-  const canIssue = !!user && !!vehicle && (vehicle.ownerId === user.id || !!vehicle.rentalLicence) && result?.verdict === "ok";
+  const left = passesLeft(route.id, date);
+  const canIssue = !!user && !!vehicle && (vehicle.ownerId === user.id || !!vehicle.rentalLicence) && result?.verdict === "ok" && left !== 0;
   const myPasses = user ? store.passes.filter((p) => p.holderId === user.id).reverse() : [];
   const issued = q.pass ? myPasses.find((p) => p.no === q.pass) : undefined;
   const fmt = (d: string) => new Date(`${d}T00:00:00+05:30`).toLocaleDateString(locale, { dateStyle: "medium", timeZone: "Asia/Kolkata" });
@@ -74,6 +75,7 @@ export default async function Passes({ params, searchParams }: {
                   <button className="wide-button"><Icon name="send" /> {t("getPass")}</button>
                 </form>
               )}
+              {result.verdict === "ok" && left !== null && <p className={left === 0 ? "error" : "hint"}>{left === 0 ? t("passesFull") : `${t("passesLeft")}: ${left}`}</p>}
               {result.verdict === "ok" && !user && <p className="hint">{t("signInForPass")}</p>}
             </div>
           )}

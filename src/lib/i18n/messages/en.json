@@ -242,5 +242,7 @@
  "passShow": "Show the pass number at the checkpost. Officers see the same record. Sample only; not valid for travel.",
  "hours": "Hours",
  "routeToConfirm": "Rules gathered from news and travel sources; to be confirmed with the forest department or district.",
- "yourPasses": "Your passes"
+ "yourPasses": "Your passes",
+ "passesLeft": "Passes left for that day",
+ "passesFull": "All passes for that day have been issued. Pick another date."
 }

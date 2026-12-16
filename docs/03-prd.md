@@ -331,7 +331,9 @@ These are not RTO permits. Forest departments and district administrations run t
 - AC-PASS-2. Insurance, PUC and fitness must be valid on the travel date. *T*
 - AC-PASS-3. Exempt registrations and routes with no pass say so instead of issuing one. *T, B*
 - AC-PASS-4. Anyone can check; a pass is issued only for the person's own vehicle or a licensed rental, once per route per day. *T, B*
-- **Gaps:** daily caps and slot counts; checkpost officer view; residents' exemption by address; each route's rules are from news and travel sources.
+- AC-PASS-5. The state administrator sets each route's daily limit, separately for weekdays and weekends, with a reason; every change is logged; the office head can see the limits but not change them. *T, B*
+- AC-PASS-6. Drivers see how many passes are left for their date; when a day is full no pass is issued; a blank limit means none. *T, B*
+- **Gaps:** limits per time slot; separate quotas for residents and visitors; checkpost officer view; residents' exemption by address; each route's rules are from news and travel sources.
 
 ## Foreign nationals and OCI cardholders
 
@@ -372,6 +374,7 @@ Code: [identity rules](../src/lib/domain/requirements.ts#L122), [applicant facts
 | Menus for each persona | Browser |
 | Dues: pay quarterly tax and a toll; challans stop a dealer's transfer | Browser and test |
 | Pass: too-late entry refused; rental pass issued to a foreign resident; Tamil page on a phone | Browser and test |
+| Pass limit: administrator sets 1 per day with a reason; first driver gets it; second is told the day is full | Browser and test |
 | Return, resubmit, complaint, outage, performance case, offboarding, rehire | Browser and test (earlier rounds) |
 
 Run the tests with `npm test`; see [domain tests](../tests/domain.test.ts).

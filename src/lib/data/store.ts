@@ -4,7 +4,7 @@
  */
 import { duesChecks, nextQuarter, taxStatus, type Challan, type Receipt, type TollDue } from "../domain/dues.ts";
 import { licenceChecks, type LicenceRecord } from "../domain/licence.ts";
-import { passCheck, routeById, type TravelPass } from "../domain/passes.ts";
+import { capFor, passCheck, ROUTES, routeById, type CapChange, type DailyCap, type TravelPass } from "../domain/passes.ts";
 import { newVehicleChecks, reRegistrationChecks, type NewVehicle, type OtherStateVehicle } from "../domain/registration.ts";
 import { serviceBySlug } from "../domain/reference.ts";
 import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type Check, type VehicleRecord } from "../domain/requirements.ts";
@@ -32,6 +32,9 @@ export interface Store {
   tolls: TollDue[];
   receipts: Receipt[];
   passes: TravelPass[];
+  /** Daily pass limits per route, set by the state administrator. */
+  passCaps: Record<string, DailyCap>;
+  capLog: CapChange[];
   /** Serial for numbers this office assigns. */
   serial: number;
   /** Synthetic stand-in for the driving licence register. */
@@ -149,6 +152,8 @@ export function seed(now = new Date()): Store {
     tolls: [{ id: "TOLL-0001", regNo: "TN01TR5678", plaza: "Sample toll plaza, NH 44", amount: 345, since: ago(30), paid: false }],
     receipts: [],
     passes: [],
+    passCaps: Object.fromEntries(ROUTES.map((r) => [r.id, { ...r.dailyCap }])),
+    capLog: [],
     licences: [
       { no: "TN0120150001234", holderId: "citizen1", kind: "driving", classes: ["LMV", "MCWG"], issuedAt: ago(4000), validUntil: ago(-2000),
         address: "12 Sample Street, Chennai 600001", idpUntil: null },
@@ -505,8 +510,29 @@ export function issuePass(person: User, routeId: string, regNo: string, date: st
   if (check.verdict === "exempt") throw new RuleError("No pass is needed for this vehicle on this route.");
   const existing = store.passes.find((p) => p.route === routeId && p.regNo === regNo && p.date === date);
   if (existing) return existing;
+  const left = passesLeft(routeId, date);
+  if (left !== null && left <= 0) throw new RuleError("All passes for that day have been issued. Pick another date.");
   if (store.passes.length >= 5000) throw new RuleError("Demo capacity reached. Restart to reset.");
   const pass: TravelPass = { no: `DEMO-PASS-${String(store.passes.length + 1).padStart(5, "0")}`, route: routeId, regNo, holderId: person.id, date, entry, issuedAt: new Date().toISOString() };
   store.passes.push(pass);
   return pass;
+}
+
+/** Passes still available on a route for a date; null when there is no limit. */
+export function passesLeft(routeId: string, date: string): number | null {
+  const store = db();
+  const cap = store.passCaps[routeId] && capFor(store.passCaps[routeId]!, date);
+  if (cap === null || cap === undefined) return null;
+  return Math.max(0, cap - store.passes.filter((p) => p.route === routeId && p.date === date).length);
+}
+
+/** The state administrator sets a route's daily limits; every change is logged with a reason. */
+export function setPassCap(person: User, routeId: string, weekday: number | null, weekend: number | null, reason: string): void {
+  if (!person.active || person.role !== "state_admin") throw new RuleError("Only the state administrator can set pass limits.");
+  if (!routeById(routeId)) throw new RuleError("Unknown route.");
+  for (const n of [weekday, weekend]) if (n !== null && (!Number.isInteger(n) || n < 0 || n > 100_000)) throw new RuleError("Limits must be whole numbers from 0 to 100000, or blank for no limit.");
+  if (!reason.trim()) throw new RuleError("Give a reason for the change.");
+  const store = db();
+  store.passCaps[routeId] = { weekday, weekend };
+  store.capLog.push({ route: routeId, cap: { weekday, weekend }, by: person.id, at: new Date().toISOString(), reason: reason.trim().slice(0, 300) });
 }
