@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { pay } from "../../actions.ts";
+import { contest, pay } from "../../actions.ts";
 import { Icon } from "../../../components/icon.tsx";
 import { db } from "../../../lib/data/store.ts";
 import { taxStatus } from "../../../lib/domain/dues.ts";
@@ -52,14 +52,25 @@ export default async function Dues({ params, searchParams }: {
               <p className="muted">{v.description} · <span className={`pill-tag ${clear ? "on_record" : "blocked"}`}>{clear ? t("noDues") : t("duesPending")}</span></p>
               <h3>{t("roadTax")}</h3>
               <p>{tax.mode === "lifetime" ? t("lifetimeTax") : `${t("quarterlyTax")} · ${t("paidUntil")} ${day(tax.until)}`}<br /><small className="muted">{tax.note}</small></p>
-              {tax.due && tax.mode === "quarterly" && payButton("tax", v.regNo, "quarter", tax.amount)}
+              {tax.due && tax.mode === "quarterly" && payButton("tax", v.regNo, "quarter", tax.amount + tax.penalty)}
               <h3>{t("challans")}</h3>
               {challans.length === 0 && <p className="muted">{t("noneFound")}</p>}
               <ul className="ready">
                 {challans.map((c) => (
                   <li key={c.no} className="check-row">
                     <span><span className="mono">{c.no}</span> · {c.offence} · {day(c.issuedAt)}</span>
-                    {c.status === "court" ? <span className="pill-tag blocked">{t("withCourt")}</span> : payButton("challan", v.regNo, c.no, c.amount)}
+                    {c.status === "court" ? <span className="pill-tag blocked">{c.contested ? t("contested") : t("withCourt")}</span> : payButton("challan", v.regNo, c.no, c.amount)}
+                    {c.status === "pending" && (
+                      <details className="contest">
+                        <summary>{t("contestChallan")}</summary>
+                        <form action={contest}>
+                          <input type="hidden" name="locale" value={locale} /><input type="hidden" name="vehicle" value={v.regNo} /><input type="hidden" name="ref" value={c.no} />
+                          <label>{t("contestWhy")}<input name="reason" required maxLength={300} /></label>
+                          <button className="button secondary">{t("sendToCourt")}</button>
+                        </form>
+                      </details>
+                    )}
+                    {c.contested && <small className="muted">{t("yourGrounds")}: {c.contested}</small>}
                   </li>
                 ))}
               </ul>

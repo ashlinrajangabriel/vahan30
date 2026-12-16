@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applicantFacts, db, issuePass, passesLeft, payDue, saveApplication, seed, setPassCap, submitApplication } from "../src/lib/data/store.ts";
-import { passCheck, routeById } from "../src/lib/domain/passes.ts";
+import { applicantFacts, contestChallan, db, issuePass, passesLeft, payDue, recordCheckpost, saveApplication, seed, setPassCap, submitApplication, todayIST } from "../src/lib/data/store.ts";
+import { availability, passCheck, passState, routeById, slotOf } from "../src/lib/domain/passes.ts";
 import { taxStatus } from "../src/lib/domain/dues.ts";
 import { cleanAnswers, questionsFor, requirements } from "../src/lib/domain/requirements.ts";
 import { canDrive, checkRental, statePolicy } from "../src/lib/domain/visitor.ts";
@@ -404,16 +404,71 @@ test("the state administrator sets daily pass limits; issue stops when a day is 
   const citizen = db().users.find((u) => u.id === "citizen1")!;
   const date = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
   // AC-PASS-5: only the state administrator, with a reason, within bounds.
-  assert.throws(() => setPassCap(db().users.find((u) => u.id === "rto1")!, "nilgiris", 1, 1, "x"), /state administrator/);
-  assert.throws(() => setPassCap(admin, "nilgiris", -1, 1, "x"), /whole numbers/);
-  assert.throws(() => setPassCap(admin, "nilgiris", 1, 1, " "), /reason/);
-  setPassCap(admin, "nilgiris", 1, 1, "Landslide on the ghat road");
+  assert.throws(() => setPassCap(db().users.find((u) => u.id === "rto1")!, "nilgiris", { weekday: 1, weekend: 1, perSlot: null, residentReserve: 0 }, "x"), /state administrator/);
+  assert.throws(() => setPassCap(admin, "nilgiris", { weekday: -1, weekend: 1, perSlot: null, residentReserve: 0 }, "x"), /whole numbers/);
+  assert.throws(() => setPassCap(admin, "nilgiris", { weekday: 1, weekend: 1, perSlot: null, residentReserve: 0 }, " "), /reason/);
+  setPassCap(admin, "nilgiris", { weekday: 1, weekend: 1, perSlot: null, residentReserve: 0 }, "Landslide on the ghat road");
   assert.equal(db().capLog.at(-1)!.reason, "Landslide on the ghat road");
   assert.equal(passesLeft("nilgiris", date), 1);
   // AC-PASS-6: once the day is full, no more passes; blank means no limit.
   issuePass(citizen, "nilgiris", "TN01EV2025", date, "10:00");
   assert.equal(passesLeft("nilgiris", date), 0);
   assert.throws(() => issuePass(db().users.find((u) => u.id === "foreign1")!, "nilgiris", "TN01RC1111", date, "10:00"), /All passes/);
-  setPassCap(admin, "nilgiris", null, null, "Season over");
+  setPassCap(admin, "nilgiris", { weekday: null, weekend: null, perSlot: null, residentReserve: 0 }, "Season over");
   assert.equal(passesLeft("nilgiris", date), null);
+});
+
+test("slot limits, residents' reserve and checkpost records", () => {
+  const forest = routeById("valparai-athirappilly")!;
+  const admin = db().users.find((u) => u.id === "admin1")!;
+  const date = new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10);
+  assert.equal(slotOf(forest, "07:30"), "06:00–08:00");
+  // AC-PASS-7: slot limits apply only to routes with slots; the reserve needs resident areas and cannot exceed the day.
+  assert.throws(() => setPassCap(admin, "nilgiris", { weekday: 10, weekend: 10, perSlot: 1, residentReserve: 0 }, "x"), /no entry slots/);
+  assert.throws(() => setPassCap(admin, "nilgiris", { weekday: 10, weekend: 10, perSlot: null, residentReserve: 2 }, "x"), /resident areas/);
+  assert.throws(() => setPassCap(admin, "valparai-athirappilly", { weekday: 2, weekend: 2, perSlot: 1, residentReserve: 3 }, "x"), /exceed/);
+  setPassCap(admin, "valparai-athirappilly", { weekday: 2, weekend: 2, perSlot: 1, residentReserve: 1 }, "Elephant movement");
+  const limits = db().passCaps["valparai-athirappilly"]!;
+  const p = (regNo: string, entry: string, resident: boolean) => ({ no: regNo, route: forest.id, regNo, holderId: "x", date, entry, issuedAt: "", resident, enteredAt: null, exitedAt: null, checkedBy: null });
+  // One visitor in the 06:00 slot: that slot is full, and with one kept for residents the visitors' share is used.
+  const issued = [p("TN01AA0001", "06:30", false)];
+  assert.deepEqual(availability(forest, limits, issued, date, "07:00", false), { left: 0, bound: "visitors" });
+  assert.deepEqual(availability(forest, limits, issued, date, "07:00", true), { left: 0, bound: "slot" });
+  // AC-PASS-8: a resident can still get the reserved pass in another slot.
+  assert.deepEqual(availability(forest, limits, issued, date, "09:00", true), { left: 1, bound: "day" });
+  setPassCap(admin, "valparai-athirappilly", { weekday: null, weekend: null, perSlot: null, residentReserve: 0 }, "Back to normal");
+
+  // AC-CHK-1: only checkpost staff record entry and exit, on the pass's own date, in order.
+  const citizen = db().users.find((u) => u.id === "citizen1")!;
+  const guard = db().users.find((u) => u.id === "checkpost1")!;
+  const pass = issuePass(citizen, forest.id, "TN01EV2025", todayIST(), "08:00");
+  const at = (hhmm: string) => new Date(`${todayIST()}T${hhmm}:00+05:30`);
+  assert.throws(() => recordCheckpost(citizen, pass.no, "enter", at("09:00")), /checkpost officers/);
+  assert.throws(() => recordCheckpost(guard, pass.no, "exit", at("09:00")), /entry first/);
+  // AC-CHK-3: no entry once there is not enough time to get through before closing.
+  assert.throws(() => recordCheckpost(guard, pass.no, "enter", at("16:30")), /closed for entry/);
+  recordCheckpost(guard, pass.no, "enter", at("09:00"));
+  assert.ok(["inside", "overstayed"].includes(passState(forest, pass)), "inside until the time allowed runs out");
+  // AC-CHK-2: a vehicle still inside after the time allowed is flagged.
+  assert.equal(passState(forest, { ...pass, enteredAt: new Date(Date.now() - 3 * 3_600_000).toISOString() }), "overstayed");
+  recordCheckpost(guard, pass.no, "exit", at("10:30"));
+  assert.equal(passState(forest, pass), "exited");
+  assert.throws(() => recordCheckpost(guard, pass.no, "exit", at("10:40")), /already/);
+  // Out after more than two hours counts as an overstay.
+  assert.equal(passState(forest, { ...pass, exitedAt: at("11:30").toISOString() }), "overstayed");
+});
+
+test("late tax carries a penalty; contested challans go to court and still block", () => {
+  const truck = { ...db().vehicles.find((v) => v.regNo === "TN01TR5678")!, taxUntil: new Date(Date.now() - 45 * 86_400_000).toISOString() };
+  // AC-DUE-5: two months or part late at 10% a month on ₹3000.
+  assert.equal(taxStatus(truck).penalty, 600);
+  assert.equal(taxStatus({ ...truck, taxUntil: "2020-01-01T00:00:00Z" }).penalty, 3000, "capped at the tax");
+  // AC-DUE-6: contesting needs grounds, sends it to court, and the transfer stays blocked.
+  const owner = db().users.find((u) => u.id === "citizen1")!;
+  db().challans.push({ no: "TN-CH-0099", regNo: "TN01EV2025", offence: "Sample", amount: 500, issuedAt: new Date().toISOString(), status: "pending" });
+  assert.throws(() => contestChallan(owner, "TN01EV2025", "TN-CH-0099", " "), /why/);
+  contestChallan(owner, "TN01EV2025", "TN-CH-0099", "I was not driving; vehicle was parked");
+  assert.equal(db().challans.find((c) => c.no === "TN-CH-0099")!.status, "court");
+  assert.throws(() => payDue(owner, "challan", "TN01EV2025", "TN-CH-0099"), /court/);
+  assert.throws(() => submitApplication(owner, "transfer-of-ownership", "TN01EV2025", {}, { buyer_mobile: "9000000002" }), /court/);
 });

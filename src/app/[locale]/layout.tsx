@@ -45,6 +45,7 @@ function navFor(user: Awaited<ReturnType<typeof currentUser>>, t: ReturnType<typ
       ["/track", t("myApplications"), "track"], ["/dues", t("duesNav"), "receipt"], ["/consents", t("confirmations"), "check"], ["/profile", t("profile"), "users"]];
   }
   if (role === "financier") return [["/consents", t("confirmations"), "check"]];
+  if (role === "checkpost") return [["/checkpost", t("checkpostNav"), "pin"]];
   if (role === "rto") return [["/workbench", t("queue"), "work"], ["/admin", t("admin"), "admin"]];
   if (["clerk", "inspector", "approver"].includes(role)) return [["/workbench", t("queue"), "work"], ["/record", t("myRecord"), "file"]];
   return [["/admin", t("admin"), "admin"]];

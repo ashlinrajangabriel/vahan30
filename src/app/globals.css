@@ -272,3 +272,7 @@ button.danger:hover:enabled { background:var(--error-bg); border-color:var(--err
 /* Long option text must not widen grid columns on small screens. */
 .layout > *, .grid > * { min-width: 0; }
 select { max-width: 100%; text-overflow: ellipsis; }
+
+.contest { flex-basis: 100%; font-size: .875rem; }
+.contest form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: .5rem; }
+.row > label { min-width: 0; max-width: 100%; }

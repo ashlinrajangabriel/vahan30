@@ -1,7 +1,7 @@
 import { requestPass } from "../../actions.ts";
 import { Icon } from "../../../components/icon.tsx";
-import { db, passesLeft } from "../../../lib/data/store.ts";
-import { passCheck, routeById, ROUTES } from "../../../lib/domain/passes.ts";
+import { db } from "../../../lib/data/store.ts";
+import { availability, isResident, passCheck, routeById, ROUTES, slotOf } from "../../../lib/domain/passes.ts";
 import { normaliseVehicle } from "../../../lib/domain/reference.ts";
 import { translator } from "../../../lib/i18n/index.ts";
 import { currentUser } from "../../../lib/session-user.ts";
@@ -24,7 +24,10 @@ export default async function Passes({ params, searchParams }: {
   const vehicle = regNo ? store.vehicles.find((v) => v.regNo === regNo) : undefined;
   const result = q.vehicle ? passCheck(route, vehicle, date, entry) : null;
   const mine = user ? store.vehicles.filter((v) => v.ownerId === user.id) : [];
-  const left = passesLeft(route.id, date);
+  const resident = regNo ? isResident(route, regNo) : false;
+  const room = availability(route, store.passCaps[route.id]!, store.passes, date, entry, resident);
+  const left = room.left;
+  const slot = slotOf(route, entry);
   const canIssue = !!user && !!vehicle && (vehicle.ownerId === user.id || !!vehicle.rentalLicence) && result?.verdict === "ok" && left !== 0;
   const myPasses = user ? store.passes.filter((p) => p.holderId === user.id).reverse() : [];
   const issued = q.pass ? myPasses.find((p) => p.no === q.pass) : undefined;
@@ -75,7 +78,12 @@ export default async function Passes({ params, searchParams }: {
                   <button className="wide-button"><Icon name="send" /> {t("getPass")}</button>
                 </form>
               )}
-              {result.verdict === "ok" && left !== null && <p className={left === 0 ? "error" : "hint"}>{left === 0 ? t("passesFull") : `${t("passesLeft")}: ${left}`}</p>}
+              {result.verdict === "ok" && (left !== null || slot) && (
+                <p className={left === 0 ? "error" : "hint"}>
+                  {slot && <>{t("entrySlot")} {slot}{resident ? ` · ${t("residentQuota")}` : ""}. </>}
+                  {left === 0 ? t(room.bound === "slot" ? "slotFull" : room.bound === "visitors" ? "visitorsFull" : "passesFull") : left !== null ? `${t("passesLeft")}: ${left}` : ""}
+                </p>
+              )}
               {result.verdict === "ok" && !user && <p className="hint">{t("signInForPass")}</p>}
             </div>
           )}

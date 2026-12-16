@@ -10,6 +10,8 @@ export interface Challan {
   issuedAt: string;
   /** "court" means it was sent to a court or Lok Adalat and cannot be paid online. */
   status: "pending" | "court" | "paid";
+  /** The owner's grounds, when they contested it; contesting sends it to the virtual court. */
+  contested?: string;
 }
 
 export interface TollDue {
@@ -35,16 +37,22 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { dateSty
 const DAY = 86_400_000;
 
 /** What tax is due now. Private vehicles pay once for life; transport vehicles each quarter. */
-export function taxStatus(v: VehicleRecord, now = new Date()): { mode: "lifetime" | "quarterly"; due: boolean; amount: number; until: string; note: string } {
+export function taxStatus(v: VehicleRecord, now = new Date()): { mode: "lifetime" | "quarterly"; due: boolean; amount: number; penalty: number; until: string; note: string } {
   const rule = policy.tax[v.use];
   const lapsed = new Date(v.taxUntil) < now;
   if (rule.mode === "lifetime") {
-    return { mode: "lifetime", due: lapsed, amount: 0, until: v.taxUntil, note: lapsed ? "Lifetime tax shows as unpaid. Contact the office to correct the record." : rule.note };
+    return { mode: "lifetime", due: lapsed, amount: 0, penalty: 0, until: v.taxUntil, note: lapsed ? "Lifetime tax shows as unpaid. Contact the office to correct the record." : rule.note };
   }
   // A quarter can be paid from 15 days before it starts.
   const due = new Date(v.taxUntil).getTime() - 15 * DAY <= now.getTime();
   const amount = "amount" in rule ? rule.amount : 0;
-  return { mode: "quarterly", due, amount, until: v.taxUntil, note: lapsed ? `Lapsed on ${day(v.taxUntil)}; a late penalty may apply.` : rule.note };
+  // Each month or part of a month late adds a share of the tax, up to a cap.
+  const months = lapsed ? Math.ceil((now.getTime() - Date.parse(v.taxUntil)) / (30 * DAY)) : 0;
+  const rate = "latePenaltyPercentPerMonth" in rule ? rule.latePenaltyPercentPerMonth : 0;
+  const cap = "latePenaltyCapPercent" in rule ? rule.latePenaltyCapPercent : 0;
+  const penalty = Math.round((amount * Math.min(months * rate, cap)) / 100);
+  return { mode: "quarterly", due, amount, penalty, until: v.taxUntil,
+    note: lapsed ? `Lapsed on ${day(v.taxUntil)}; late penalty ₹${penalty} for ${months} month(s).` : rule.note };
 }
 
 /** The next tax end date after paying one quarter, counted from today if it has lapsed. */

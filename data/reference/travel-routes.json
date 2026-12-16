@@ -1,5 +1,5 @@
 {
-  "note": "Rules gathered from news reports and travel sources; each is to be confirmed with the forest department or district administration. Default caps for the Nilgiris and Kodaikanal follow figures reported for the 2025 summer season; the state administrator can change any route's caps.",
+  "note": "Rules gathered from news reports and travel sources; each is to be confirmed with the forest department or district administration. Default caps for the Nilgiris and Kodaikanal follow figures reported for the 2025 summer season; the state administrator can change any route's caps. Resident registration prefixes are samples (TN41 Pollachi, KL64 Chalakudy) for the reserve quota.",
   "routes": [
     {
       "id": "valparai-athirappilly",
@@ -23,8 +23,15 @@
       "status": "to_confirm",
       "dailyCap": {
         "weekday": null,
-        "weekend": null
-      }
+        "weekend": null,
+        "perSlot": null,
+        "residentReserve": 0
+      },
+      "slotMinutes": 120,
+      "residentPrefixes": [
+        "TN41",
+        "KL64"
+      ]
     },
     {
       "id": "nilgiris",
@@ -49,8 +56,12 @@
       "status": "to_confirm",
       "dailyCap": {
         "weekday": 6000,
-        "weekend": 8000
-      }
+        "weekend": 8000,
+        "perSlot": null,
+        "residentReserve": 0
+      },
+      "slotMinutes": null,
+      "residentPrefixes": []
     },
     {
       "id": "kodaikanal",
@@ -73,8 +84,12 @@
       "status": "to_confirm",
       "dailyCap": {
         "weekday": 4000,
-        "weekend": 6000
-      }
+        "weekend": 6000,
+        "perSlot": null,
+        "residentReserve": 0
+      },
+      "slotMinutes": null,
+      "residentPrefixes": []
     },
     {
       "id": "bandipur-mudumalai",
@@ -98,8 +113,12 @@
       "status": "to_confirm",
       "dailyCap": {
         "weekday": null,
-        "weekend": null
-      }
+        "weekend": null,
+        "perSlot": null,
+        "residentReserve": 0
+      },
+      "slotMinutes": null,
+      "residentPrefixes": []
     }
   ]
 }

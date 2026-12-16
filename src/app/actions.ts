@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { db, fillVacancy, findUser, issuePass, offboard, payDue, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
+import { contestChallan, db, fillVacancy, findUser, issuePass, offboard, payDue, recordCheckpost, setPassCap, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
 import { escalate, respond } from "../lib/domain/escalation.ts";
@@ -34,7 +34,7 @@ async function run(form: FormData, back: string, work: (actor: User) => string |
 }
 
 const landing = (role: Role) =>
-  role === "citizen" ? "/track" : role === "dealer" ? "/services?category=new" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
+  role === "checkpost" ? "/checkpost" : role === "citizen" ? "/track" : role === "dealer" ? "/services?category=new" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
 
 export async function switchUser(form: FormData) {
   const locale = localeOf(form);
@@ -231,6 +231,19 @@ export async function requestPass(form: FormData) {
 export async function updatePassCap(form: FormData) {
   await run(form, "/admin", (actor) => {
     const num = (name: string) => (field(form, name) === "" ? null : Number(field(form, name)));
-    setPassCap(actor, field(form, "route"), num("weekday"), num("weekend"), field(form, "reason"));
+    setPassCap(actor, field(form, "route"), { weekday: num("weekday"), weekend: num("weekend"), perSlot: num("perSlot"), residentReserve: num("residentReserve") ?? 0 }, field(form, "reason"));
   });
+}
+
+export async function checkpostEvent(form: FormData) {
+  const back = `/checkpost?route=${encodeURIComponent(field(form, "route"))}`;
+  await run(form, back, (actor) => {
+    const event = field(form, "event");
+    if (event !== "enter" && event !== "exit") throw new RuleError("Unknown event.");
+    recordCheckpost(actor, field(form, "pass"), event);
+  });
+}
+
+export async function contest(form: FormData) {
+  await run(form, "/dues", (actor) => contestChallan(actor, field(form, "vehicle"), field(form, "ref"), field(form, "reason")));
 }

@@ -4,7 +4,7 @@
  */
 import { duesChecks, nextQuarter, taxStatus, type Challan, type Receipt, type TollDue } from "../domain/dues.ts";
 import { licenceChecks, type LicenceRecord } from "../domain/licence.ts";
-import { capFor, passCheck, ROUTES, routeById, type CapChange, type DailyCap, type TravelPass } from "../domain/passes.ts";
+import { availability, canEnterNow, capFor, isResident, passCheck, ROUTES, routeById, type CapChange, type DailyCap, type TravelPass } from "../domain/passes.ts";
 import { newVehicleChecks, reRegistrationChecks, type NewVehicle, type OtherStateVehicle } from "../domain/registration.ts";
 import { serviceBySlug } from "../domain/reference.ts";
 import { cleanAnswers, requirements, type AadhaarRecord, type Applicant, type Check, type VehicleRecord } from "../domain/requirements.ts";
@@ -75,6 +75,8 @@ export function seed(now = new Date()): Store {
     user("vigilance1", "Demo Vigilance Officer", "vigilance", null),
     user("hr1", "Demo HR Officer", "hr", null),
     user("admin1", "Demo State Administrator", "state_admin", null),
+    // Forest checkpost staff work for the forest department, not the RTO.
+    user("checkpost1", "Demo Forest Checkpost", "checkpost", null),
   ];
 
   const app = (n: number, service: string, over: Partial<Application> = {}): Application => ({
@@ -478,9 +480,9 @@ export function payDue(person: User, kind: Receipt["kind"], regNo: string, ref: 
   if (kind === "tax") {
     const tax = taxStatus(v);
     if (tax.mode !== "quarterly" || !tax.due) throw new RuleError("No tax is due for this vehicle now.");
-    amount = tax.amount;
+    amount = tax.amount + tax.penalty;
     v.taxUntil = nextQuarter(v.taxUntil);
-    ref = `Quarter to ${v.taxUntil.slice(0, 10)}`;
+    ref = `Quarter to ${v.taxUntil.slice(0, 10)}${tax.penalty ? `, incl. late penalty ₹${tax.penalty}` : ""}`;
   } else if (kind === "challan") {
     const c = store.challans.find((x) => x.no === ref && x.regNo === regNo);
     if (!c || c.status === "paid") throw new RuleError("Challan not found or already paid.");
@@ -510,10 +512,12 @@ export function issuePass(person: User, routeId: string, regNo: string, date: st
   if (check.verdict === "exempt") throw new RuleError("No pass is needed for this vehicle on this route.");
   const existing = store.passes.find((p) => p.route === routeId && p.regNo === regNo && p.date === date);
   if (existing) return existing;
-  const left = passesLeft(routeId, date);
-  if (left !== null && left <= 0) throw new RuleError("All passes for that day have been issued. Pick another date.");
+  const resident = isResident(route, regNo);
+  const room = availability(route, store.passCaps[routeId]!, store.passes, date, entry, resident);
+  if (room.left === 0) throw new RuleError(FULL[room.bound!]);
   if (store.passes.length >= 5000) throw new RuleError("Demo capacity reached. Restart to reset.");
-  const pass: TravelPass = { no: `DEMO-PASS-${String(store.passes.length + 1).padStart(5, "0")}`, route: routeId, regNo, holderId: person.id, date, entry, issuedAt: new Date().toISOString() };
+  const pass: TravelPass = { no: `DEMO-PASS-${String(store.passes.length + 1).padStart(5, "0")}`, route: routeId, regNo, holderId: person.id, date, entry,
+    issuedAt: new Date().toISOString(), resident, enteredAt: null, exitedAt: null, checkedBy: null };
   store.passes.push(pass);
   return pass;
 }
@@ -526,13 +530,56 @@ export function passesLeft(routeId: string, date: string): number | null {
   return Math.max(0, cap - store.passes.filter((p) => p.route === routeId && p.date === date).length);
 }
 
-/** The state administrator sets a route's daily limits; every change is logged with a reason. */
-export function setPassCap(person: User, routeId: string, weekday: number | null, weekend: number | null, reason: string): void {
+const FULL = {
+  day: "All passes for that day have been issued. Pick another date.",
+  visitors: "Visitor passes for that day are used up; the rest are kept for local residents. Pick another date.",
+  slot: "That entry slot is full. Pick another time.",
+};
+
+/** The state administrator sets a route's limits; every change is logged with a reason. */
+export function setPassCap(person: User, routeId: string, limits: DailyCap, reason: string): void {
   if (!person.active || person.role !== "state_admin") throw new RuleError("Only the state administrator can set pass limits.");
-  if (!routeById(routeId)) throw new RuleError("Unknown route.");
-  for (const n of [weekday, weekend]) if (n !== null && (!Number.isInteger(n) || n < 0 || n > 100_000)) throw new RuleError("Limits must be whole numbers from 0 to 100000, or blank for no limit.");
+  const route = routeById(routeId);
+  if (!route) throw new RuleError("Unknown route.");
+  const bounded = (n: number | null) => n === null || (Number.isInteger(n) && n >= 0 && n <= 100_000);
+  if (![limits.weekday, limits.weekend, limits.perSlot, limits.residentReserve].every(bounded)) throw new RuleError("Limits must be whole numbers from 0 to 100000, or blank for no limit.");
+  if (limits.perSlot !== null && !route.slotMinutes) throw new RuleError("This route has no entry slots.");
+  if (limits.residentReserve > Math.min(limits.weekday ?? Infinity, limits.weekend ?? Infinity)) throw new RuleError("The residents' reserve cannot exceed the day's limit.");
+  if (limits.residentReserve > 0 && !route.residentPrefixes.length) throw new RuleError("No resident areas are set for this route.");
   if (!reason.trim()) throw new RuleError("Give a reason for the change.");
   const store = db();
-  store.passCaps[routeId] = { weekday, weekend };
-  store.capLog.push({ route: routeId, cap: { weekday, weekend }, by: person.id, at: new Date().toISOString(), reason: reason.trim().slice(0, 300) });
+  store.passCaps[routeId] = { ...limits };
+  store.capLog.push({ route: routeId, cap: { ...limits }, by: person.id, at: new Date().toISOString(), reason: reason.trim().slice(0, 300) });
+}
+
+/** Today's date in India, as the checkpost sees it. */
+export const todayIST = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
+/** A checkpost officer records a vehicle entering or leaving the route on today's pass. */
+export function recordCheckpost(person: User, passNo: string, event: "enter" | "exit", now = new Date()): TravelPass {
+  if (!person.active || person.role !== "checkpost") throw new RuleError("Only checkpost officers record entries.");
+  const pass = db().passes.find((p) => p.no === passNo);
+  if (!pass) throw new RuleError("No such pass.");
+  if (pass.date !== todayIST()) throw new RuleError(`This pass is for ${pass.date}, not today.`);
+  if (event === "enter") {
+    if (pass.enteredAt) throw new RuleError("Entry already recorded.");
+    if (!canEnterNow(routeById(pass.route)!, now)) throw new RuleError("The route is closed for entry now; there is not enough time to get through before closing.");
+    pass.enteredAt = now.toISOString();
+  } else {
+    if (!pass.enteredAt) throw new RuleError("Record the entry first.");
+    if (pass.exitedAt) throw new RuleError("Exit already recorded.");
+    pass.exitedAt = now.toISOString();
+  }
+  pass.checkedBy = person.id;
+  return pass;
+}
+
+/** The owner contests a challan; it goes to the virtual court and stays unpaid until decided. */
+export function contestChallan(person: User, regNo: string, no: string, reason: string): void {
+  ownVehicle(person, regNo);
+  const c = db().challans.find((x) => x.no === no && x.regNo === regNo);
+  if (!c || c.status !== "pending") throw new RuleError("Only an unpaid challan can be contested.");
+  if (!reason.trim()) throw new RuleError("Say why you contest it.");
+  c.status = "court";
+  c.contested = reason.trim().slice(0, 300);
 }

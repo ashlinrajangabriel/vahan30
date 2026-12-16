@@ -129,12 +129,17 @@ export default async function Admin({ params, searchParams }: {
               const left = passesLeft(r.id, today);
               return (
                 <li key={r.id}>
-                  <strong>{r.name}</strong> · weekday {cap.weekday ?? "no limit"} · weekend {cap.weekend ?? "no limit"} · left today {left ?? "no limit"}
+                  <strong>{r.name}</strong> · weekday {cap.weekday ?? "no limit"} · weekend {cap.weekend ?? "no limit"}
+                  {r.slotMinutes && <> · per {r.slotMinutes}-minute slot {cap.perSlot ?? "no limit"}</>}
+                  {r.residentPrefixes.length > 0 && <> · kept for residents ({r.residentPrefixes.join(", ")}) {cap.residentReserve}</>}
+                  {" "}· left today {left ?? "no limit"}
                   {user.role === "state_admin" && (
                     <form className="row" action={updatePassCap}>
                       {hidden}<input type="hidden" name="route" value={r.id} />
                       <label>Weekday<input name="weekday" type="number" min={0} max={100000} defaultValue={cap.weekday ?? ""} /></label>
                       <label>Weekend<input name="weekend" type="number" min={0} max={100000} defaultValue={cap.weekend ?? ""} /></label>
+                      {r.slotMinutes && <label>Per slot<input name="perSlot" type="number" min={0} max={100000} defaultValue={cap.perSlot ?? ""} /></label>}
+                      {r.residentPrefixes.length > 0 && <label>For residents<input name="residentReserve" type="number" min={0} max={100000} defaultValue={cap.residentReserve} /></label>}
                       <label>Reason<input name="reason" required maxLength={300} /></label>
                       <button>Save limits</button>
                     </form>
@@ -144,7 +149,7 @@ export default async function Admin({ params, searchParams }: {
             })}
           </ul>
           {capLog.length > 0 && (
-            <ol>{capLog.slice().reverse().map((c) => <li key={c.at + c.route}>{c.at.slice(0, 10)} · {ROUTES.find((r) => r.id === c.route)?.name}: weekday {c.cap.weekday ?? "no limit"}, weekend {c.cap.weekend ?? "no limit"} · {name(c.by)}: {c.reason}</li>)}</ol>
+            <ol>{capLog.slice().reverse().map((c) => <li key={c.at + c.route}>{c.at.slice(0, 10)} · {ROUTES.find((r) => r.id === c.route)?.name}: weekday {c.cap.weekday ?? "no limit"}, weekend {c.cap.weekend ?? "no limit"}{c.cap.perSlot !== null ? `, per slot ${c.cap.perSlot}` : ""}{c.cap.residentReserve ? `, residents ${c.cap.residentReserve}` : ""} · {name(c.by)}: {c.reason}</li>)}</ol>
           )}
         </section>
       )}

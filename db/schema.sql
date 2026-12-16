@@ -7,7 +7,7 @@ create table offices (
 
 create table users (
   id uuid primary key default gen_random_uuid(),
-  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin','financier')),
+  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin','financier','checkpost')),
   office_code text references offices(code),
   display_name text not null,
   active boolean not null default true
@@ -141,3 +141,57 @@ create table dealer_stock (
   temp_reg_no text unique,
   temp_until timestamptz
 );
+
+-- Read from the e-challan system in production.
+create table challans (
+  no text primary key,
+  reg_no text not null,
+  offence text not null,
+  amount int not null check (amount >= 0),
+  issued_at timestamptz not null,
+  status text not null check (status in ('pending','court','paid')),
+  contested text
+);
+
+create table receipts (
+  no text primary key,
+  reg_no text not null,
+  kind text not null check (kind in ('tax','challan','toll')),
+  ref text not null,
+  amount int not null,
+  paid_at timestamptz not null default now(),
+  paid_by uuid not null references users(id)
+);
+
+create table pass_limits (
+  route text primary key,
+  weekday int check (weekday >= 0),
+  weekend int check (weekend >= 0),
+  per_slot int check (per_slot >= 0),
+  resident_reserve int not null default 0 check (resident_reserve >= 0)
+);
+
+create table pass_limit_changes (
+  id bigserial primary key,
+  route text not null,
+  limits jsonb not null,
+  changed_by uuid not null references users(id),
+  changed_at timestamptz not null default now(),
+  reason text not null
+);
+
+create table travel_passes (
+  no text primary key,
+  route text not null,
+  reg_no text not null,
+  holder_id uuid not null references users(id),
+  travel_date date not null,
+  entry time not null,
+  resident boolean not null default false,
+  entered_at timestamptz,
+  exited_at timestamptz,
+  checked_by uuid references users(id),
+  issued_at timestamptz not null default now(),
+  unique (route, reg_no, travel_date)
+);
+create index passes_by_day on travel_passes (route, travel_date);

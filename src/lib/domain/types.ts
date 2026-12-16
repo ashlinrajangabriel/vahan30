@@ -3,7 +3,7 @@ import type { Check, IdentityKind } from "./requirements.ts";
 
 export type Role =
   | "citizen" | "dealer" | "clerk" | "inspector" | "approver"
-  | "rto" | "vigilance" | "hr" | "state_admin" | "financier";
+  | "rto" | "vigilance" | "hr" | "state_admin" | "financier" | "checkpost";
 
 export interface User {
   id: string;

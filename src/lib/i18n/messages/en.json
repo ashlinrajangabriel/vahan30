@@ -244,5 +244,15 @@
  "routeToConfirm": "Rules gathered from news and travel sources; to be confirmed with the forest department or district.",
  "yourPasses": "Your passes",
  "passesLeft": "Passes left for that day",
- "passesFull": "All passes for that day have been issued. Pick another date."
+ "passesFull": "All passes for that day have been issued. Pick another date.",
+ "entrySlot": "Entry slot",
+ "residentQuota": "resident quota",
+ "slotFull": "That entry slot is full. Pick another time.",
+ "visitorsFull": "Visitor passes for that day are used up; the rest are kept for local residents.",
+ "contested": "Contested, with court",
+ "contestChallan": "Contest",
+ "contestWhy": "Why do you contest it?",
+ "sendToCourt": "Send to virtual court",
+ "yourGrounds": "Your grounds",
+ "checkpostNav": "Checkpost"
 }

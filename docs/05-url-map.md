@@ -11,6 +11,7 @@
 | Dealer desk | Separate dealer login | `/{lang}/services?category=new` |
 | Tax, challans and tolls | Separate tax, e-challan and toll sites | `/{lang}/dues` |
 | Forest and hill route passes | District and forest department sites | `/{lang}/passes?route=&vehicle=&date=&entry=` |
+| Forest checkpost | Paper registers at checkposts | `/{lang}/checkpost?route=&q=` |
 | Administration | Separate logins | `/{lang}/admin` |
 | Officer's own record | n/a | `/{lang}/record` |
 | Lender and buyer confirmations | Signed paper forms | `/{lang}/consents` |
