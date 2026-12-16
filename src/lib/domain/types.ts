@@ -10,6 +10,17 @@ export interface User {
   role: Role;
   office: string | null;
   active: boolean;
+  profile?: Profile;
+}
+
+/** Contact details an applicant keeps up to date. Identity fields come from the register. */
+export interface Profile {
+  mobile: string;
+  email: string;
+  address: string;
+  alerts: { sms: boolean; email: boolean };
+  /** Sessions issued before this time are no longer accepted ("sign out everywhere"). */
+  sessionsValidAfter: number;
 }
 
 export type ApplicationStatus = "in_progress" | "with_applicant" | "approved" | "rejected";

@@ -10,6 +10,7 @@
 | Administration | Separate logins | `/{lang}/admin` |
 | Officer's own record | n/a | `/{lang}/record` |
 | Lender and buyer confirmations | Signed paper forms | `/{lang}/consents` |
+| Profile and settings | Separate account pages | `/{lang}/profile` |
 | Health | n/a | `/api/v1/health` |
 | Offices API | n/a | `/api/v1/offices/{state}` |
 

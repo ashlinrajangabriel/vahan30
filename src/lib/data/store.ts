@@ -5,7 +5,7 @@
 import { serviceBySlug } from "../domain/reference.ts";
 import { cleanAnswers, requirements, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
-import { RuleError, type Application, type Complaint, type Role, type User } from "../domain/types.ts";
+import { RuleError, type Application, type Complaint, type Profile, type Role, type User } from "../domain/types.ts";
 
 export const DEMO_OFFICE = "TN01";
 
@@ -27,13 +27,18 @@ export interface Store {
 const user = (id: string, name: string, role: Role, office: string | null = DEMO_OFFICE): User =>
   ({ id, name, role, office, active: true });
 
+const contact = (mobile: string, mail: string, address: string): Profile => ({
+  mobile: mobile.replace(/\s/g, ""), email: `${mail}@demo.invalid`, address,
+  alerts: { sms: true, email: false }, sessionsValidAfter: 0,
+});
+
 export function seed(now = new Date()): Store {
   const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
   const users = [
-    user("citizen1", "Demo Citizen", "citizen", null),
-    user("citizen2", "Demo Buyer", "citizen", null),
+    { ...user("citizen1", "Demo Citizen", "citizen", null), profile: contact("90000 00001", "citizen1", "12 Sample Street, Chennai 600001") },
+    { ...user("citizen2", "Demo Buyer", "citizen", null), profile: contact("90000 00002", "buyer", "34 Example Road, Chennai 600002") },
     user("financier1", "Demo Bank (lender)", "financier", null),
-    user("dealer1", "Demo Dealer", "dealer"),
+    { ...user("dealer1", "Demo Dealer", "dealer"), profile: contact("90000 00003", "dealer", "56 Showroom Lane, Chennai 600003") },
     user("clerk1", "Demo Clerk A", "clerk"),
     user("clerk2", "Demo Clerk B", "clerk"),
     user("clerk3", "Demo Clerk C", "clerk"),
@@ -203,4 +208,27 @@ export function fillVacancy(vacancyId: string): User {
   store.users.push(hired);
   vacancy.filledBy = hired.id;
   return hired;
+}
+
+const MOBILE = /^[6-9][0-9]{9}$/;
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+
+/** Validates and saves an applicant's contact details. */
+export function saveProfile(actor: User, input: { mobile: string; email: string; address: string; sms: boolean; email_alerts: boolean }): void {
+  const target = db().users.find((u) => u.id === actor.id);
+  if (!target?.profile) throw new RuleError("Only applicants have a profile.");
+  const mobile = input.mobile.replace(/[\s-]/g, "").replace(/^(\+91|0)/, "");
+  const email = input.email.trim();
+  const address = input.address.trim().replace(/\s+/g, " ");
+  if (!MOBILE.test(mobile)) throw new RuleError("Enter a 10-digit Indian mobile number.");
+  if (email && !EMAIL.test(email)) throw new RuleError("Enter a valid email address, or leave it empty.");
+  if (address.length < 10 || address.length > 200) throw new RuleError("Enter the full address (10 to 200 characters).");
+  if (input.email_alerts && !email) throw new RuleError("Add an email address to get email alerts.");
+  target.profile = { ...target.profile, mobile, email, address, alerts: { sms: input.sms, email: input.email_alerts } };
+}
+
+export function signOutEverywhere(actor: User, now = Date.now()): void {
+  const target = db().users.find((u) => u.id === actor.id);
+  if (!target?.profile) throw new RuleError("Only applicants have a profile.");
+  target.profile = { ...target.profile, sessionsValidAfter: now };
 }

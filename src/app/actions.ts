@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { db, fillVacancy, findUser, offboard, saveApplication, submitApplication } from "../lib/data/store.ts";
+import { db, fillVacancy, findUser, offboard, saveApplication, saveProfile, signOutEverywhere, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
 import { QUESTIONS } from "../lib/domain/requirements.ts";
@@ -80,6 +80,22 @@ export async function act(form: FormData) {
       ? markOutage(app, actor, field(form, "note"), expectedVersion)
       : transition(app, service, actor, { action: action as Action, note: field(form, "note"), expectedVersion }));
   });
+}
+
+export async function updateProfile(form: FormData) {
+  await run(form, "/profile", (actor) => {
+    saveProfile(actor, { mobile: field(form, "mobile"), email: field(form, "email"), address: field(form, "address"),
+      sms: form.get("sms") === "on", email_alerts: form.get("email_alerts") === "on" });
+    return "/profile?saved=1";
+  });
+}
+
+export async function endAllSessions(form: FormData) {
+  const actor = await currentUser();
+  if (actor) signOutEverywhere(actor);
+  (await cookies()).delete(SESSION_COOKIE);
+  revalidatePath(`/${localeOf(form)}`, "layout");
+  redirect(`/${localeOf(form)}`);
 }
 
 export async function consent(form: FormData) {

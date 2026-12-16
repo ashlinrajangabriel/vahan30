@@ -20,6 +20,12 @@ export function issueSession(userId: string, now = Date.now()): string {
   return `${payload}.${sign(payload)}`;
 }
 
+/** When a valid token was issued, so older sessions can be revoked. */
+export function issuedAt(token: string | undefined): number | null {
+  const expires = Number(token?.split(".")[1]);
+  return Number.isFinite(expires) ? expires - SESSION_SECONDS * 1000 : null;
+}
+
 export function readSession(token: string | undefined, now = Date.now()): string | null {
   if (!token) return null;
   const [userId, expires, mac, extra] = token.split(".");

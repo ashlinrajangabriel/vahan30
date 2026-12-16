@@ -18,3 +18,18 @@ test("session rejects tampering and expiry", () => {
   assert.equal(readSession(`${token}.x`, 1), null);
   assert.equal(readSession(token, SESSION_SECONDS * 1000 + 1), null);
 });
+
+test("profile input is validated and sign-out-everywhere revokes older sessions", async () => {
+  const { db, saveProfile, signOutEverywhere } = await import("../src/lib/data/store.ts");
+  const { issueSession, issuedAt } = await import("../src/lib/security/session.ts");
+  const me = db().users.find((u) => u.id === "citizen1")!;
+  const base = { mobile: "+91 98765 43210", email: "", address: "1 Test Street, Chennai", sms: true, email_alerts: false };
+  saveProfile(me, base);
+  assert.equal(me.profile!.mobile, "9876543210");
+  assert.throws(() => saveProfile(me, { ...base, mobile: "12345" }), /mobile/);
+  assert.throws(() => saveProfile(me, { ...base, email_alerts: true }), /email/);
+  assert.throws(() => saveProfile(db().users.find((u) => u.id === "clerk1")!, base), /applicants/);
+  const old = issueSession("citizen1", 1_000);
+  signOutEverywhere(me, 2_000);
+  assert.ok(issuedAt(old)! <= me.profile!.sessionsValidAfter);
+});

@@ -73,7 +73,7 @@ To confirm with the department before real use (secondary sources only):
 
 - No document upload, fee payment or receipt.
 - Ownership is matched against a synthetic register; identity (Aadhaar) is not integrated.
-- No notifications; people must look.
+- No notifications; alert preferences are saved but nothing is sent.
 - Improvement plan check-ins at 30, 60 and 90 days are not recorded.
 - The appeal is decided by the same role that issued the order; a separate appellate authority is needed.
 - No work reassignment to a named officer; files sit in a role queue.
