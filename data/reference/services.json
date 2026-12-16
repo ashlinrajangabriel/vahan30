@@ -12,11 +12,9 @@
   "rule": "CMVR rule 59",
   "fee": "Half of the registration fee for the vehicle class (CMVR rule 81)",
   "documents": [
-   "Registration certificate",
-   "Proof of new address",
-   "Insurance certificate",
-   "PUC certificate",
-   "Financier NOC if hypothecated"
+   "Proof of new address, only if Aadhaar does not have it",
+   "Lender confirmation online, if there is a loan",
+   "Insurance and PUC: read from the register"
   ],
   "stages": [
    {
@@ -53,11 +51,9 @@
   "rule": "MV Act chapter IV; CMVR",
   "fee": "As per CMVR rule 81, plus state tax",
   "documents": [
-   "Registration certificate",
-   "Insurance certificate",
-   "PUC certificate",
-   "Proof of address",
-   "PAN or Form 60"
+   "Buyer confirmation online",
+   "Lender confirmation online, if there is a loan",
+   "Insurance, PUC, tax and fitness: read from the register"
   ],
   "stages": [
    {
@@ -91,10 +87,9 @@
   "rule": "CMVR rule 53",
   "fee": "Half of the registration fee for the vehicle class (CMVR rule 81)",
   "documents": [
-   "Police report if lost or stolen",
-   "PUC certificate",
-   "Insurance certificate",
-   "Proof of address"
+   "Police report number, only if lost or stolen",
+   "Lender confirmation online, if there is a loan",
+   "Insurance, PUC and fitness: read from the register"
   ],
   "stages": [
    {
@@ -115,6 +110,39 @@
   }
  },
  {
+  "slug": "name-correction",
+  "name": {
+   "en": "Name correction",
+   "hi": "नाम सुधार",
+   "ta": "பெயர் திருத்தம்"
+  },
+  "forms": [
+   "Online request"
+  ],
+  "rule": "State procedure (central form to be confirmed)",
+  "fee": "As notified by the state",
+  "documents": [
+   "Gazette notification or marriage certificate, only for a legal name change"
+  ],
+  "stages": [
+   {
+    "role": "clerk",
+    "slaDays": 2
+   },
+   {
+    "role": "approver",
+    "slaDays": 2
+   }
+  ],
+  "category": "rc",
+  "icon": "file",
+  "summary": {
+   "en": "Fix a spelling mistake or record a changed name.",
+   "hi": "वर्तनी की गलती सुधारें या बदला हुआ नाम दर्ज करें।",
+   "ta": "எழுத்துப் பிழையைத் திருத்தவும் அல்லது மாறிய பெயரைப் பதியவும்."
+  }
+ },
+ {
   "slug": "add-hypothecation",
   "name": {
    "en": "Add hypothecation",
@@ -127,9 +155,7 @@
   "rule": "CMVR rule 60",
   "fee": "₹500 motorcycle; ₹1,500 light vehicle; ₹3,000 medium or heavy",
   "documents": [
-   "Registration certificate",
-   "Form signed by owner and financier",
-   "Proof of address"
+   "Lender confirmation online"
   ],
   "stages": [
    {
@@ -162,10 +188,8 @@
   "rule": "CMVR rule 61",
   "fee": "No separate fee for cancellation",
   "documents": [
-   "Registration certificate",
-   "Form signed by owner and financier",
-   "Financier NOC",
-   "Insurance certificate"
+   "Lender no-objection, confirmed online",
+   "Insurance: read from the register"
   ],
   "stages": [
    {
@@ -198,11 +222,8 @@
   "rule": "CMVR rule 52",
   "fee": "By vehicle class and age (CMVR rule 81); late fee applies",
   "documents": [
-   "Registration certificate",
-   "PUC certificate",
-   "Insurance certificate",
-   "Road tax receipt",
-   "Fitness certificate where required"
+   "One vehicle inspection visit",
+   "Insurance, PUC and tax: read from the register"
   ],
   "stages": [
    {
@@ -240,10 +261,8 @@
   "rule": "CMVR rule 54",
   "fee": "As per CMVR rule 81",
   "documents": [
-   "Registration certificate",
-   "Insurance certificate",
-   "Tax paid up to date",
-   "PUC certificate"
+   "Lender confirmation online, if there is a loan",
+   "Insurance, PUC, tax and fitness: read from the register"
   ],
   "stages": [
    {

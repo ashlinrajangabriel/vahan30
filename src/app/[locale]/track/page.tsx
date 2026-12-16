@@ -1,8 +1,9 @@
 import { act, complain } from "../../actions.ts";
+import { CheckList } from "../../../components/check-list.tsx";
 import { db } from "../../../lib/data/store.ts";
 import { normaliseVehicle, serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
 import { slaState } from "../../../lib/domain/sla.ts";
-import { currentStage, dueAt } from "../../../lib/domain/workflow.ts";
+import { awaitingConsent, currentStage, dueAt } from "../../../lib/domain/workflow.ts";
 import { translator } from "../../../lib/i18n/index.ts";
 import { demoMode } from "../../../lib/security/session.ts";
 import { currentUser } from "../../../lib/session-user.ts";
@@ -40,13 +41,17 @@ export default async function Track({ params, searchParams }: {
         <section className="card">
           <h2>{app.no} · {serviceName(service, locale)}</h2>
           <p>{app.vehicle} · {t("status")}: <strong>{app.status.replaceAll("_", " ")}</strong></p>
-          {app.status === "in_progress" && (
+          {app.status === "in_progress" && awaitingConsent(app) && (
+            <p><strong>{t("waitingConsent")}</strong> {app.consents.filter((c) => !c.givenAt).map((c) => t(`party_${c.party}`)).join(", ")}</p>
+          )}
+          {app.status === "in_progress" && !awaitingConsent(app) && (
             <p>
               {t("stage")}: {currentStage(app, service).role} · {t("due")} {date(dueAt(app, service))}{" "}
               <Badge state={slaState(new Date(app.stageStartedAt), currentStage(app, service).slaDays, new Date())} label={t} />
             </p>
           )}
           {app.note && <p>{app.note}</p>}
+          {app.checks.length > 0 && (app.applicantId === user?.id || (user?.office === app.office)) && <CheckList checks={app.checks} t={t} />}
           <ol className="timeline">
             <li>{t("act_submitted")} · {date(new Date(app.submittedAt))}</li>
             {app.history.map((h) => <li key={h.endedAt + h.role}>{t(`act_${h.action}`)} · {h.role} · {date(new Date(h.endedAt))}</li>)}

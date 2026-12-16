@@ -3,6 +3,7 @@
  * resets on restart. Replace with a PostgreSQL adapter (see db/schema.sql).
  */
 import { serviceBySlug } from "../domain/reference.ts";
+import { cleanAnswers, requirements, type VehicleRecord } from "../domain/requirements.ts";
 import type { PerformanceCase } from "../domain/performance.ts";
 import { RuleError, type Application, type Complaint, type Role, type User } from "../domain/types.ts";
 
@@ -15,6 +16,8 @@ export interface Vacancy {
 
 export interface Store {
   users: User[];
+  /** Synthetic stand-in for the national vehicle register. */
+  vehicles: VehicleRecord[];
   applications: Application[];
   complaints: Complaint[];
   cases: PerformanceCase[];
@@ -28,6 +31,8 @@ export function seed(now = new Date()): Store {
   const ago = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
   const users = [
     user("citizen1", "Demo Citizen", "citizen", null),
+    user("citizen2", "Demo Buyer", "citizen", null),
+    user("financier1", "Demo Bank (lender)", "financier", null),
     user("dealer1", "Demo Dealer", "dealer"),
     user("clerk1", "Demo Clerk A", "clerk"),
     user("clerk2", "Demo Clerk B", "clerk"),
@@ -54,6 +59,8 @@ export function seed(now = new Date()): Store {
     note: null,
     outage: null,
     history: [],
+    checks: [],
+    consents: [],
     version: 1,
     ...over,
   });
@@ -68,8 +75,21 @@ export function seed(now = new Date()): Store {
       }),
     );
 
+  const vehicle = (regNo: string, description: string, over: Partial<VehicleRecord> = {}): VehicleRecord => ({
+    regNo, description, ownerId: "citizen1", use: "private", fuel: "petrol",
+    registrationUntil: ago(-400), insuranceUntil: ago(-200), pucUntil: ago(-90), fitnessUntil: null,
+    taxUntil: ago(-400), financierId: null, ...over,
+  });
+
   return {
     users,
+    vehicles: [
+      vehicle("TN01AB1234", "Petrol car with a bank loan", { financierId: "financier1" }),
+      vehicle("TN01EV2025", "Electric scooter", { fuel: "electric", pucUntil: null }),
+      vehicle("TN01TR5678", "Diesel goods vehicle", { use: "transport", fuel: "diesel", fitnessUntil: ago(-300) }),
+      vehicle("TN01CD4321", "Petrol motorcycle, PUC expired", { pucUntil: ago(10) }),
+      vehicle("TN01DL7777", "Dealer's CNG car", { ownerId: "dealer1", fuel: "cng" }),
+    ],
     applications: [
       app(1, "change-of-address"),
       app(2, "transfer-of-ownership", { stageStartedAt: ago(6), submittedAt: ago(6) }),
@@ -98,12 +118,18 @@ export function seed(now = new Date()): Store {
   };
 }
 
-const holder = globalThis as unknown as { __store?: Store };
-export const db = (): Store => (holder.__store ??= seed());
+const holder = globalThis as unknown as { __vahanStore2?: Store };
+export const db = (): Store => (holder.__vahanStore2 ??= seed());
 
 export const findUser = (id: string | null | undefined) => db().users.find((u) => u.id === id && u.active);
 
-export function submitApplication(actor: User, service: string, vehicle: string): Application {
+export function submitApplication(
+  actor: User,
+  service: string,
+  vehicle: string,
+  answers: Record<string, string | undefined> = {},
+  references: Record<string, string | undefined> = {},
+): Application {
   if (actor.role !== "citizen" && actor.role !== "dealer") throw new RuleError("Only applicants can apply.");
   if (!serviceBySlug(service)) throw new RuleError("Unknown service.");
   const store = db();
@@ -115,20 +141,40 @@ export function submitApplication(actor: User, service: string, vehicle: string)
     if (open.applicantId !== actor.id) throw new RuleError("A request for this vehicle is already open.");
     return open;
   }
+  const record = store.vehicles.find((v) => v.regNo === vehicle && v.ownerId === actor.id);
+  if (!record) throw new RuleError("This vehicle is not registered in your name.");
+  const checks = requirements(service, record, cleanAnswers(service, answers)).map((c) => {
+    if (c.status === "blocked") throw new RuleError(`${c.label}: ${c.detail}`);
+    if (c.status !== "upload") return c;
+    const reference = references[c.key]?.trim().slice(0, 60);
+    if (!reference) throw new RuleError(`${c.label} is required.`);
+    return { ...c, detail: `Given: ${reference}` };
+  });
+  const consents: Application["consents"] = checks
+    .filter((c) => c.status === "consent")
+    .map((c) => ({ party: c.party!, userId: c.party === "buyer" ? "citizen2" : record.financierId ?? "financier1", givenAt: null }));
   if (store.applications.length >= 5000) throw new RuleError("Demo capacity reached. Restart to reset.");
   const at = new Date().toISOString();
   const created: Application = {
     no: `DEMO-${String(store.applications.length + 1000).padStart(6, "0")}`,
     service, applicantId: actor.id, vehicle, office: DEMO_OFFICE, status: "in_progress",
-    stageIndex: 0, assigneeId: null, stageStartedAt: at, submittedAt: at, note: null, outage: null, history: [], version: 1,
+    stageIndex: 0, assigneeId: null, stageStartedAt: at, submittedAt: at, note: null, outage: null,
+    history: [], checks, consents, version: 1,
   };
   store.applications.push(created);
   return created;
 }
 
 export function saveApplication(next: Application): void {
-  const list = db().applications;
-  list[list.findIndex((a) => a.no === next.no)] = next;
+  const store = db();
+  store.applications[store.applications.findIndex((a) => a.no === next.no)] = next;
+  if (next.status !== "approved") return;
+  // Approval changes the register, so the next request starts from the new facts.
+  const v = store.vehicles.find((x) => x.regNo === next.vehicle);
+  if (!v) return;
+  if (next.service === "transfer-of-ownership") v.ownerId = next.consents.find((c) => c.party === "buyer")?.userId ?? v.ownerId;
+  if (next.service === "add-hypothecation") v.financierId = next.consents.find((c) => c.party === "financier")?.userId ?? v.financierId;
+  if (next.service === "remove-hypothecation") v.financierId = null;
 }
 
 export function offboard(caseId: string): void {

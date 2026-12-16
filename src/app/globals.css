@@ -135,3 +135,10 @@ th { background:var(--low); font-size:.875rem; }
   .search button { width:100%; }
   .search input { flex:1 1 60%; }
 }
+
+.checks { list-style:none; padding:0; margin:1rem 0; }
+.checks li { display:flex; flex-wrap:wrap; gap:.25rem .75rem; padding:.6rem 0; border-top:1px solid var(--line); }
+.checks .tag { flex:0 0 10rem; font-size:.875rem; font-weight:700; color:var(--ink-2); }
+.checks .tag.on_record { color:var(--ok); } .checks .tag.blocked { color:#ba1a1a; } .checks .tag.upload, .checks .tag.consent, .checks .tag.visit { color:var(--link); }
+.checks div { flex:1 1 15rem; }
+.checks small { display:block; color:var(--ink-2); }

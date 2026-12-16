@@ -31,6 +31,33 @@ Proposed:
 
 The time limits above are proposed targets. Statutory limits are set by each state.
 
+## Ask only for what government systems do not hold
+
+The registration record already identifies the vehicle and owner. Each request is
+checked against the register first; the applicant supplies only the remainder.
+
+| Request | Applicant supplies | Confirmed online by | Visit |
+|---|---|---|---|
+| Duplicate certificate, lost or stolen | Police report number | Lender, if any | None |
+| Duplicate certificate, damaged | Photo; old card posted back | Lender, if any | None |
+| Change of address | Proof, only if Aadhaar lacks it | Lender, if any | None |
+| Transfer on sale | Nothing from the seller | Buyer; lender, if any | None |
+| Name correction | Proof, only for a legal name change | None | None |
+| Loan added or removed | Nothing | Lender | None |
+| Renewal of registration | Nothing | None | Vehicle inspection |
+
+Battery-electric vehicles need no PUC certificate. Fitness certificates apply to
+transport vehicles, electric ones included; private vehicles hold none.
+
+To confirm with the department before real use (secondary sources only):
+
+- Whether a state requires a stamp-paper affidavit for a duplicate. Rule 53
+  names a police report and Form 26.
+- The current notification listing Aadhaar-based faceless services. Aadhaar is
+  voluntary, so an office route must remain for people without it.
+- The PUC exemption wording under rule 115 and fitness rules under rule 62.
+- The form and documents for name correction.
+
 ## Audit of this prototype
 
 ### Closed
@@ -45,9 +72,11 @@ The time limits above are proposed targets. Statutory limits are set by each sta
 ### Still open
 
 - No document upload, fee payment or receipt.
-- No proof that the applicant owns the vehicle, and no buyer confirmation for transfers.
+- Ownership is matched against a synthetic register; identity (Aadhaar) is not integrated.
 - No notifications; people must look.
 - Improvement plan check-ins at 30, 60 and 90 days are not recorded.
 - The appeal is decided by the same role that issued the order; a separate appellate authority is needed.
 - No work reassignment to a named officer; files sit in a role queue.
-- Approval does not update any vehicle record or issue a certificate.
+- Approval updates the owner and lender on the sample register; no certificate is issued.
+- Police, insurer, PUC, lender and Aadhaar links are simulated; document upload takes a reference only.
+- Transfer by succession or auction is not covered.

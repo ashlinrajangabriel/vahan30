@@ -13,10 +13,24 @@ export function dueAt(app: Application, service: Service): Date {
   return addWorkingDays(new Date(app.stageStartedAt), currentStage(app, service).slaDays);
 }
 
+export const awaitingConsent = (app: Application) => app.consents.some((c) => !c.givenAt);
+
+/** A lender or buyer confirms or refuses. The officer's clock starts after the last confirmation. */
+export function respondConsent(app: Application, actor: User, accept: boolean, expectedVersion: number, now = new Date()): Application {
+  if (expectedVersion !== app.version) throw new RuleError("The file changed. Reload and try again.");
+  const pending = app.consents.find((c) => c.userId === actor.id && !c.givenAt);
+  if (!actor.active || app.status !== "in_progress" || !pending) throw new RuleError("Nothing is waiting for your confirmation.");
+  const version = app.version + 1;
+  if (!accept) return { ...app, version, status: "rejected", note: `Refused by the ${pending.party === "buyer" ? "buyer" : "lender"}.` };
+  const consents = app.consents.map((c) => (c === pending ? { ...c, givenAt: now.toISOString() } : c));
+  const done = consents.every((c) => c.givenAt);
+  return { ...app, version, consents, stageStartedAt: done ? now.toISOString() : app.stageStartedAt };
+}
+
 export function canAct(app: Application, service: Service, actor: User): boolean {
   if (!actor.active) return false;
   if (app.status === "with_applicant") return actor.id === app.applicantId;
-  if (app.status !== "in_progress") return false;
+  if (app.status !== "in_progress" || awaitingConsent(app)) return false;
   return (
     actor.role === currentStage(app, service).role &&
     actor.office === app.office &&

@@ -7,7 +7,7 @@ create table offices (
 
 create table users (
   id uuid primary key default gen_random_uuid(),
-  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin')),
+  role text not null check (role in ('citizen','dealer','clerk','inspector','approver','rto','vigilance','hr','state_admin','financier')),
   office_code text references offices(code),
   display_name text not null,
   active boolean not null default true
@@ -26,11 +26,20 @@ create table applications (
   submitted_at timestamptz not null default now(),
   note text,
   outage text,
+  checks jsonb not null default '[]',
   version int not null default 1
 );
 create unique index one_open_request on applications (vehicle, service)
   where status in ('in_progress','with_applicant');
 create index work_queue on applications (office_code, stage_started_at) where status = 'in_progress';
+
+create table consents (
+  application_no text not null references applications(no),
+  user_id uuid not null references users(id),
+  party text not null check (party in ('financier','buyer')),
+  given_at timestamptz,
+  primary key (application_no, party)
+);
 
 create table stage_history (
   id bigserial primary key,

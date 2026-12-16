@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { act } from "../../actions.ts";
+import { CheckList } from "../../../components/check-list.tsx";
+import { translator } from "../../../lib/i18n/index.ts";
 import { db } from "../../../lib/data/store.ts";
 import { serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
 import { slaState } from "../../../lib/domain/sla.ts";
-import { canAct, currentStage, dueAt } from "../../../lib/domain/workflow.ts";
+import { awaitingConsent, canAct, currentStage, dueAt } from "../../../lib/domain/workflow.ts";
 import { currentUser } from "../../../lib/session-user.ts";
 
 export default async function Workbench({ params, searchParams }: {
@@ -15,6 +17,8 @@ export default async function Workbench({ params, searchParams }: {
   const { error } = await searchParams;
   const user = await currentUser();
   if (!user || !["clerk", "inspector", "approver", "rto"].includes(user.role)) notFound();
+
+  const t = translator(locale);
 
   // Soonest due first. Supervisors see the whole office; others see their stage.
   const queue = db().applications
@@ -40,6 +44,8 @@ export default async function Workbench({ params, searchParams }: {
               {app.vehicle} · {stage.role} · due {dueAt(app, service).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}{" "}
               <span className={`badge ${state}`}>{state === "breached" ? "Escalated" : state === "atRisk" ? "At risk" : "On track"}</span>
             </p>
+            {awaitingConsent(app) && <p className="hint">{t("waitingConsent")}</p>}
+            {app.checks.length > 0 && <CheckList checks={app.checks} t={t} />}
             {app.outage && <p className="hint">System outage recorded, not counted against staff: {app.outage}</p>}
             {app.note && <p className="hint">Latest note: {app.note}</p>}
             {user.role === "rto" && !app.outage && (

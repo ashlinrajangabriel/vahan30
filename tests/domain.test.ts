@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { seed } from "../src/lib/data/store.ts";
+import { db, saveApplication, seed, submitApplication } from "../src/lib/data/store.ts";
+import { requirements } from "../src/lib/domain/requirements.ts";
 import { advanceCase, assess, type PerformanceCase } from "../src/lib/domain/performance.ts";
 import { normaliseVehicle, officesByState, SERVICES, STATES } from "../src/lib/domain/reference.ts";
 import { addWorkingDays, slaState } from "../src/lib/domain/sla.ts";
-import { canAct, markOutage, transition } from "../src/lib/domain/workflow.ts";
+import { canAct, markOutage, respondConsent, transition } from "../src/lib/domain/workflow.ts";
 
 const at = (s: string) => new Date(s);
 const store = seed();
@@ -92,4 +93,41 @@ test("an officer may only file a reply on their own case", () => {
   const c: PerformanceCase = { id: "P9", officerId: "clerk2", step: "show_cause", openedBy: "hr1", orderedAt: null, log: [] };
   assert.equal(advanceCase(c, user("clerk2"), "record_reply", "My reply").step, "reply_received");
   assert.throws(() => advanceCase({ ...c, step: "review" }, user("clerk2"), "dismiss", "x"), /Not allowed/);
+});
+
+test("only what the register cannot supply is asked for", () => {
+  const vehicle = (no: string) => store.vehicles.find((v) => v.regNo === no)!;
+  const status = (service: string, no: string, answers = {}) =>
+    Object.fromEntries(requirements(service, vehicle(no), answers).map((c) => [c.key, c.status]));
+
+  const lost = status("duplicate-rc", "TN01AB1234", { reason: "lost" });
+  assert.equal(lost.police, "upload");
+  assert.equal(lost.lender, "consent");
+  assert.equal(lost.insurance, "on_record");
+  assert.equal(status("duplicate-rc", "TN01AB1234", { reason: "damaged" }).police, "not_needed");
+
+  const electric = status("transfer-of-ownership", "TN01EV2025");
+  assert.equal(electric.puc, "not_needed");
+  assert.equal(electric.fitness, "not_needed");
+  assert.equal(electric.lender, "not_needed");
+  assert.equal(status("transfer-of-ownership", "TN01TR5678").fitness, "on_record");
+  assert.equal(status("transfer-of-ownership", "TN01CD4321").puc, "blocked");
+  assert.equal(status("renewal-of-registration", "TN01EV2025").inspection, "visit");
+});
+
+test("staff wait for the lender and buyer, then the register is updated", () => {
+  assert.throws(() => submitApplication(user("citizen2"), "duplicate-rc", "TN01AB1234"), /not registered in your name/);
+  assert.throws(() => submitApplication(user("citizen1"), "duplicate-rc", "TN01AB1234", { reason: "lost" }), /required/);
+
+  let app = submitApplication(user("citizen1"), "transfer-of-ownership", "TN01AB1234");
+  const service = SERVICES.find((s) => s.slug === app.service)!;
+  assert.equal(canAct(app, service, user("clerk1")), false);
+  assert.throws(() => respondConsent(app, user("clerk1"), true, app.version), /Nothing is waiting/);
+  app = respondConsent(app, user("financier1"), true, app.version);
+  assert.equal(canAct(app, service, user("clerk1")), false);
+  app = respondConsent(app, user("citizen2"), true, app.version);
+  app = transition(app, service, user("clerk1"), { action: "forward", expectedVersion: app.version });
+  app = transition(app, service, user("approver1"), { action: "forward", expectedVersion: app.version });
+  saveApplication(app);
+  assert.equal(db().vehicles.find((v) => v.regNo === "TN01AB1234")!.ownerId, "citizen2");
 });

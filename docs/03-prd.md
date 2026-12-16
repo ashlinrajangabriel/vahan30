@@ -45,6 +45,7 @@ Legend: **P** in this prototype, **N** next, **L** later.
 - P Duplicate registration certificate
 - P Hypothecation addition
 - P Hypothecation termination
+- P Name correction on the registration certificate
 - P Renewal of registration
 - P No objection certificate
 - N Temporary and permanent registration

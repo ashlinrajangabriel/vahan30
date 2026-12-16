@@ -1,6 +1,8 @@
+import type { Check } from "./requirements.ts";
+
 export type Role =
   | "citizen" | "dealer" | "clerk" | "inspector" | "approver"
-  | "rto" | "vigilance" | "hr" | "state_admin";
+  | "rto" | "vigilance" | "hr" | "state_admin" | "financier";
 
 export interface User {
   id: string;
@@ -38,6 +40,10 @@ export interface Application {
   /** Set by the registering authority when a system outage affects the current stage. */
   outage: string | null;
   history: StageRecord[];
+  /** What was verified, asked for and waived when the request was made. */
+  checks: Check[];
+  /** Online confirmations from other people; staff cannot act until all are given. */
+  consents: { userId: string; party: "financier" | "buyer"; givenAt: string | null }[];
   version: number;
 }
 

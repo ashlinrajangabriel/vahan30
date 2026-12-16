@@ -6,8 +6,9 @@ import { revalidatePath } from "next/cache";
 import { db, fillVacancy, findUser, offboard, saveApplication, submitApplication } from "../lib/data/store.ts";
 import { advanceCase, assess, type CaseEvent } from "../lib/domain/performance.ts";
 import { normaliseVehicle, serviceBySlug, SERVICES } from "../lib/domain/reference.ts";
+import { QUESTIONS } from "../lib/domain/requirements.ts";
 import { RuleError, type Role, type User } from "../lib/domain/types.ts";
-import { markOutage, transition, type Action } from "../lib/domain/workflow.ts";
+import { markOutage, respondConsent, transition, type Action } from "../lib/domain/workflow.ts";
 import { DEFAULT_LOCALE, isLocale } from "../lib/i18n/index.ts";
 import { demoMode, issueSession, SESSION_COOKIE, SESSION_SECONDS } from "../lib/security/session.ts";
 import { currentUser } from "../lib/session-user.ts";
@@ -32,7 +33,7 @@ async function run(form: FormData, back: string, work: (actor: User) => string |
 }
 
 const landing = (role: Role) =>
-  role === "citizen" || role === "dealer" ? "/track" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
+  role === "citizen" || role === "dealer" ? "/track" : role === "financier" ? "/consents" : ["clerk", "inspector", "approver", "rto"].includes(role) ? "/workbench" : "/admin";
 
 export async function switchUser(form: FormData) {
   const locale = localeOf(form);
@@ -60,8 +61,10 @@ export async function apply(form: FormData) {
   if (!serviceBySlug(slug)) redirect(`/${localeOf(form)}/services`);
   await run(form, `/services/${slug}`, (actor) => {
     const vehicle = normaliseVehicle(field(form, "vehicle"));
-    if (!vehicle) throw new RuleError("Enter a valid registration number, for example TN01AB1234.");
-    return `/track?no=${submitApplication(actor, slug, vehicle).no}`;
+    if (!vehicle) throw new RuleError("Choose one of your vehicles.");
+    const answers = Object.fromEntries((QUESTIONS[slug] ?? []).map((q) => [q.name, field(form, q.name)]));
+    const references = Object.fromEntries([...form.keys()].filter((k) => k.startsWith("ref_")).map((k) => [k.slice(4), field(form, k)]));
+    return `/track?no=${submitApplication(actor, slug, vehicle, answers, references).no}`;
   });
 }
 
@@ -76,6 +79,14 @@ export async function act(form: FormData) {
     saveApplication(action === "outage"
       ? markOutage(app, actor, field(form, "note"), expectedVersion)
       : transition(app, service, actor, { action: action as Action, note: field(form, "note"), expectedVersion }));
+  });
+}
+
+export async function consent(form: FormData) {
+  await run(form, "/consents", (actor) => {
+    const app = db().applications.find((a) => a.no === field(form, "no"));
+    if (!app) throw new RuleError("Application not found.");
+    saveApplication(respondConsent(app, actor, field(form, "decision") === "accept", Number(field(form, "version"))));
   });
 }
 

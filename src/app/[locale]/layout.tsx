@@ -31,6 +31,7 @@ export default async function Layout({ children, params }: { children: ReactNode
     ["", t("home"), "home"], ["/services", t("services"), "grid"],
     ["/track", t("track"), "track"], ["/offices", t("offices"), "office"],
   ];
+  if (user && ["citizen", "dealer", "financier"].includes(user.role)) nav.push(["/consents", t("consents"), "check"]);
   if (user && ["clerk", "inspector", "approver", "rto"].includes(user.role)) nav.push(["/workbench", t("workbench"), "work"]);
   if (user && ["clerk", "inspector", "approver"].includes(user.role)) nav.push(["/record", t("myRecord"), "file"]);
   if (user && ["rto", "vigilance", "hr", "state_admin"].includes(user.role)) nav.push(["/admin", t("admin"), "admin"]);
