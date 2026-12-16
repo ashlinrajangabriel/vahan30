@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { act, complain } from "../../actions.ts";
 import { db } from "../../../lib/data/store.ts";
-import { serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
+import { normaliseVehicle, serviceBySlug, serviceName } from "../../../lib/domain/reference.ts";
 import { slaState } from "../../../lib/domain/sla.ts";
 import { currentStage, dueAt } from "../../../lib/domain/workflow.ts";
 import { translator } from "../../../lib/i18n/index.ts";
+import { demoMode } from "../../../lib/security/session.ts";
 import { currentUser } from "../../../lib/session-user.ts";
 
 export default async function Track({ params, searchParams }: {
@@ -14,10 +16,13 @@ export default async function Track({ params, searchParams }: {
   const { no, error } = await searchParams;
   const t = translator(locale);
   const user = await currentUser();
-  const found = db().applications.find((a) => a.no === no?.trim().toUpperCase());
+  const query = no?.trim().toUpperCase();
+  const vehicle = query ? normaliseVehicle(query) : null;
+  const matches = db().applications.filter((a) => a.no === query || a.vehicle === vehicle);
   // A file is visible only to its applicant, the handling office and oversight roles.
-  const visible = found && user && (found.applicantId === user.id || (user.role !== "citizen" && user.role !== "dealer" && (user.office === null || user.office === found.office)));
-  const app = visible ? found : undefined;
+  const app = user && matches.reverse().find((a) =>
+    a.applicantId === user.id ||
+    (user.role !== "citizen" && user.role !== "dealer" && (user.office === null || user.office === a.office)));
   const service = app && serviceBySlug(app.service);
   const mine = db().applications.filter((a) => a.applicantId === user?.id).slice(-10).reverse();
   const date = (d: Date) => d.toLocaleDateString(locale, { dateStyle: "medium", timeZone: "Asia/Kolkata" });
@@ -25,12 +30,12 @@ export default async function Track({ params, searchParams }: {
   return (
     <>
       <h1>{t("trackTitle")}</h1>
-      <form className="row">
-        <label>{t("applicationNo")}<input name="no" required maxLength={20} defaultValue={no} /></label>
+      <form className="row panel">
+        <label>{t("lookupHint")}<input name="no" required maxLength={20} defaultValue={no} /></label>
         <button>{t("search")}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-      {no && !app && <p>{t("notFound")}</p>}
+      {no && !app && <p className="panel">{t("notFound")}{!user && demoMode() && <> · <Link href={`/${locale}/demo`}>{t("signInDemo")}</Link></>}</p>}
       {app && service && (
         <section className="card">
           <h2>{app.no} · {serviceName(service, locale)}</h2>
@@ -42,7 +47,7 @@ export default async function Track({ params, searchParams }: {
             </p>
           )}
           {app.note && <p>{app.note}</p>}
-          <ol>{app.history.map((h) => <li key={h.endedAt + h.role}>{h.role} · {date(new Date(h.endedAt))}</li>)}</ol>
+          <ol className="timeline">{app.history.map((h) => <li key={h.endedAt + h.role}>{h.role} · {date(new Date(h.endedAt))}</li>)}</ol>
           {app.applicantId === user?.id && app.status === "with_applicant" && (
             <form action={act}>
               <input type="hidden" name="locale" value={locale} />
@@ -63,7 +68,7 @@ export default async function Track({ params, searchParams }: {
         </section>
       )}
       {mine.length > 0 && (
-        <ul>{mine.map((a) => <li key={a.no}><a href={`?no=${a.no}`}>{a.no}</a> · {a.vehicle} · {a.status.replaceAll("_", " ")}</li>)}</ul>
+        <ul className="list">{mine.map((a) => <li key={a.no}><a href={`?no=${a.no}`}>{a.no}</a> · {a.vehicle} · {a.status.replaceAll("_", " ")}</li>)}</ul>
       )}
     </>
   );

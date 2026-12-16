@@ -41,6 +41,9 @@ export interface Application {
 export interface Service {
   slug: string;
   name: Record<string, string>;
+  summary: Record<string, string>;
+  category: "rc" | "loan";
+  icon: string;
   forms: string[];
   rule: string;
   fee: string;

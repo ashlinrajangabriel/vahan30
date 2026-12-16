@@ -28,7 +28,14 @@
     "slaDays": 2
    }
   ],
-  "applyWithin": "14 days of moving"
+  "applyWithin": "14 days of moving",
+  "category": "rc",
+  "icon": "pin",
+  "summary": {
+   "en": "Record your new address on the registration certificate.",
+   "hi": "पंजीकरण प्रमाणपत्र पर अपना नया पता दर्ज करें।",
+   "ta": "பதிவுச் சான்றிதழில் புதிய முகவரியைப் பதியுங்கள்."
+  }
  },
  {
   "slug": "transfer-of-ownership",
@@ -62,7 +69,14 @@
     "slaDays": 2
    }
   ],
-  "applyWithin": "14 days within the state, 45 days outside"
+  "applyWithin": "14 days within the state, 45 days outside",
+  "category": "rc",
+  "icon": "swap",
+  "summary": {
+   "en": "Sale, succession or auction transfer to a new owner.",
+   "hi": "बिक्री, उत्तराधिकार या नीलामी पर नए मालिक को हस्तांतरण।",
+   "ta": "விற்பனை, வாரிசு அல்லது ஏலம் மூலம் புதிய உரிமையாளருக்கு மாற்றம்."
+  }
  },
  {
   "slug": "duplicate-rc",
@@ -91,7 +105,14 @@
     "role": "approver",
     "slaDays": 2
    }
-  ]
+  ],
+  "category": "rc",
+  "icon": "file",
+  "summary": {
+   "en": "Replace a lost, stolen or damaged certificate.",
+   "hi": "खोए, चोरी या क्षतिग्रस्त प्रमाणपत्र की प्रति पाएँ।",
+   "ta": "தொலைந்த, திருடப்பட்ட அல்லது சேதமடைந்த சான்றிதழுக்கு மாற்று."
+  }
  },
  {
   "slug": "add-hypothecation",
@@ -119,7 +140,14 @@
     "role": "approver",
     "slaDays": 2
    }
-  ]
+  ],
+  "category": "loan",
+  "icon": "bank",
+  "summary": {
+   "en": "Record a vehicle loan on your certificate.",
+   "hi": "प्रमाणपत्र पर वाहन ऋण दर्ज करें।",
+   "ta": "வாகனக் கடனை சான்றிதழில் பதியுங்கள்."
+  }
  },
  {
   "slug": "remove-hypothecation",
@@ -148,7 +176,14 @@
     "role": "approver",
     "slaDays": 2
    }
-  ]
+  ],
+  "category": "loan",
+  "icon": "check",
+  "summary": {
+   "en": "Remove the lender once the loan is repaid.",
+   "hi": "ऋण चुकने के बाद ऋणदाता का नाम हटाएँ।",
+   "ta": "கடன் முடிந்ததும் நிதி நிறுவனத்தின் பதிவை நீக்குங்கள்."
+  }
  },
  {
   "slug": "renewal-of-registration",
@@ -183,7 +218,14 @@
     "slaDays": 2
    }
   ],
-  "applyWithin": "up to 60 days before expiry"
+  "applyWithin": "up to 60 days before expiry",
+  "category": "rc",
+  "icon": "refresh",
+  "summary": {
+   "en": "Renew before your registration expires.",
+   "hi": "पंजीकरण समाप्त होने से पहले नवीनीकरण करें।",
+   "ta": "பதிவு காலாவதியாகும் முன் புதுப்பியுங்கள்."
+  }
  },
  {
   "slug": "no-objection-certificate",
@@ -212,6 +254,13 @@
     "role": "approver",
     "slaDays": 2
    }
-  ]
+  ],
+  "category": "loan",
+  "icon": "shield",
+  "summary": {
+   "en": "Move or sell your vehicle outside this office's area.",
+   "hi": "वाहन को इस कार्यालय के क्षेत्र से बाहर ले जाएँ या बेचें।",
+   "ta": "இந்த அலுவலகப் பகுதிக்கு வெளியே வாகனத்தை மாற்ற அல்லது விற்க."
+  }
  }
 ]

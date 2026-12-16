@@ -11,7 +11,7 @@ export default async function Offices({ params, searchParams }: {
   return (
     <>
       <h1>{t("offices")}</h1>
-      <form className="row">
+      <form className="row panel">
         <label>{t("selectState")}
           <select name="state" defaultValue={state}>
             {STATES.map((s) => <option key={s.code} value={s.code}>{s.name} ({s.offices})</option>)}

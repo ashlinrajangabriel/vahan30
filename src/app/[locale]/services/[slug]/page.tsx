@@ -21,7 +21,7 @@ export default async function ServicePage({ params, searchParams }: {
     <>
       <h1>{serviceName(service, locale)}</h1>
       {error && <p className="error" role="alert">{error}</p>}
-      <dl>
+      <dl className="panel">
         <dt>{t("forms")}</dt><dd>{service.forms.join(", ")}</dd>
         <dt>{t("fee")}</dt><dd>{service.fee}</dd>
         <dt>{t("rule")}</dt><dd>{service.rule}</dd>
